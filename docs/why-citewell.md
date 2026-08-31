@@ -79,8 +79,8 @@ These are rules in the repository, not intentions (D26, D35).
 The app build has no Node dependency. The root npm tree (about 398 MB), package metadata, Babel,
 Browserify, Node Sass, the Node build runner and the FTL/ESLint tooling are gone. `xtask build`
 copies and patches the application JavaScript, creates the source links, and compiles Sass with the
-Rust `grass` compiler. React, Monaco, Ace, the CSL validator and the citeproc WASM are vendored in
-`resource/`, so a build does not read `node_modules`.
+Rust `grass` compiler. React, Monaco, Ace and the CSL validator are vendored in `resource/`, so a
+build does not read `node_modules`. The abandoned citeproc-rs WASM bridge was removed in D75.
 
 There is no Java runtime, no PDF.js, no third-party Python package in the LibreOffice extension and
 no install step. There is also no npm tree anywhere: the last one left with the connector (D47). A

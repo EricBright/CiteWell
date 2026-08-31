@@ -26,7 +26,6 @@ const SYMLINK_DIRS: &[&str] = &[
 const SPECIAL_JS: &[&str] = &[
     "resource/react-virtualized.js",
     "resource/SingleFile/lib/single-file.js",
-    "resource/citeproc_rs_wasm.js",
     "resource/vs/language/typescript/tsWorker.js",
     "resource/monacopilot.mjs",
     "resource/monacopilot-core.mjs",
@@ -175,7 +174,6 @@ fn link_sources(root: &Path, build: &Path) -> Result<usize, String> {
 
 fn is_resource_symlink(rel: &str) -> bool {
     if rel == "resource/react-virtualized.js"
-        || rel == "resource/citeproc_rs_wasm.js"
         || rel == "resource/vs/language/typescript/tsWorker.js"
         || rel == "resource/monacopilot.mjs"
         || rel == "resource/monacopilot-core.mjs"

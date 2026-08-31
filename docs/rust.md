@@ -19,9 +19,10 @@ plan rather than a slogan.
 are conflict-free additions that never touch upstream's build. AppImage packaging is the first
 finished example ([packaging.md](packaging.md)).
 
-**2. WASM.** Zotero already ships Rust-compiled WASM: `citeproc_rs_wasm` and
-`csl-validator-wasm`, with `citeprocRsBridge.js` in front. This door is proven in this exact
-application, so pure logic (parsing, formatting, validation) can move without a native ABI.
+**2. WASM.** CiteWell ships the Rust-compiled `csl-validator-wasm` as a style-editor worker.
+The older `citeproc_rs_wasm` bridge was removed on 2026-12-05 (D75) because it was hidden,
+unmaintained and disabled; CSL formatting remains citeproc-js. WASM is still a proven door for
+pure logic (validation and similar) without a native ABI.
 
 **3. Sidecar processes.** `Zotero.Utilities.Internal.subprocess` exists and is used by the app.
 Rust binaries can serve indexing, extraction, file work or backups over stdio or a socket.
@@ -179,7 +180,7 @@ build completed with no browserify task, and the staging build succeeded.
   against the previous Node output was empty.
 - **`resource/` no longer points into `node_modules`.** React, ReactDOM, PropTypes, pako,
   classnames, jspath, react-virtualized, react-autosuggest, react-intl, Monaco, the eight used Ace
-  files, the CSL validator and the citeproc WASM are vendored under D41. A clean build does not read
+  files and the CSL validator are vendored under D41. A clean build does not read
   `node_modules`.
 - **Node invocations are gone from the build.** `build_and_run` and `test/runtests.sh` call
   `cargo run -p xtask -- build`; `.signatures.json` and the watcher are gone. The root `node_modules`,

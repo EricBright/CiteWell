@@ -1773,3 +1773,23 @@ Rejected: renaming internal identifiers — breaks the data model and agent/API 
 user-visible gain. Rejected: all eight locales now — no translation review capacity. Rejected:
 maintaining four copies of the same labels — see [vocabulary.md](vocabulary.md); the single-source
 consolidation is a separate decision, not part of this rename.
+
+## D75 — Remove the abandoned citeproc-rs bridge
+
+**Date:** 2026-12-05 · **Status:** accepted · **Reversible:** yes, by restoring the upstream files
+
+`citeproc_rs_wasm` was a second CSL engine behind the hidden `cite.useCiteprocRs` preference,
+with a 285-line bridge, a 4.99 MB WASM binary and a skipped test suite. It was disabled by
+default. Upstream Zotero removed it in `e679473db` because the project was no longer maintained
+and users who enabled the hidden preference hit errors.
+
+- **Remove instead of revive.** Citation formatting stays on vendored citeproc-js, which is the
+  test oracle and the supported engine. Reviving an abandoned engine is a new project, not a
+  cleanup.
+- **No user-visible change.** Citation output, styles, locators and bibliography formatting are
+  unchanged; the default engine was already citeproc-js.
+- **Payload and surface shrink.** The bridge, its loader entry, the preference, the integration
+  and style branches, the skipped test and the 4.99 MB WASM leave the build. The AppImage is
+  smaller and there is no hidden second engine to mistake for a supported path.
+- **Docs corrected.** [rust.md](rust.md) no longer presents citeproc-rs as a precedent; the CSL
+  validator remains the live Rust/WASM example.

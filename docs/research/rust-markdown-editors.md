@@ -22,7 +22,7 @@ vendor documentation. ⚠ marks inference rather than documentation.
 | Search indexes a note by parsing it as HTML | [fulltext.js:1695](../../chrome/content/zotero/xpcom/fulltext.js) |
 | Note titles are extracted from HTML with regexes | [notesBox.js:166](../../chrome/content/zotero/elements/notesBox.js) |
 | The Markdown exporter flattens citations to links | [Note Markdown.js:1567-1596](../../translators/Note%20Markdown.js) |
-| Rust already runs as WASM and as a subprocess | [citeprocRsBridge.js:40](../../chrome/content/zotero/xpcom/citeprocRsBridge.js), [utilities_internal.js:709](../../chrome/content/zotero/xpcom/utilities_internal.js) |
+| Rust already runs as WASM and as a subprocess | [csl-validator.mjs](../../resource/csl-validator-wasm/csl-validator.mjs), [utilities_internal.js:709](../../chrome/content/zotero/xpcom/utilities_internal.js) |
 | Sync is off, so there is no protocol interop to preserve | [decisions.md D14](../decisions.md) |
 
 The JS half of a Markdown pipeline already exists. What is missing is a dialect, a save path and
@@ -90,7 +90,7 @@ published, but it is a framework: the editor has to be written.
 - **WASM** is the right door for parsing, serializing and indexing: Gecko exposes the ordinary JS
   `WebAssembly` API ([MDN](https://developer.mozilla.org/en-US/docs/WebAssembly)), Rust arrives
   behind wasm-bindgen glue, and CiteWell already does exactly this with citeproc
-  ([citeprocRsBridge.js](../../chrome/content/zotero/xpcom/citeprocRsBridge.js)). It is the wrong
+  ([csl-validator.mjs](../../resource/csl-validator-wasm/csl-validator.mjs)). It is the wrong
   door for a UI: a canvas-drawn editor takes IME, selection, spell-checking and screen-reader support
   away from Gecko and makes them the canvas's problem ⚠.
 - **A native window** cannot be a child of a XUL document: no XUL element hosts a foreign native
