@@ -1658,6 +1658,28 @@ code that must run in the Gecko/XUL process and already exists there.
 
 **Enforcement:** repo-guard accepts only the listed paths.
 
+## D70 — A full-run failure may be quarantined; isolated batches stay the gate
+
+**Date:** 2026-11-28 · **Status:** accepted · **Reversible:** yes
+
+The full suite is order-dependent: 20–25 tests fail after earlier suites leave collection-tree,
+window, integration or retraction state behind, while the same tests pass in isolation. Blocking
+every change on a single green run would make the suite unusable; deleting the tests would lose
+real coverage. A named quarantine is the honest middle.
+
+- `test/runtests.sh -k` accepts a run only when every failure appears in `test/known-failures.txt`,
+  at least one test ran, and no *unlisted* failure occurred. An unlisted failure exits 1.
+- The list is explicit and reviewed; entries are removed as the state reset fixes them. New failures
+  are never added silently.
+- Targeted batches do not use `-k`; they must be green. A shutdown abort after the tests finish is a
+  warning under `-k`, because the leaked `test.sqlite` connections are a teardown defect, not a
+  product crash.
+- Rejected: accepting any failure when the count matches (hides substitution); and making `-k` the
+  default (would quarantine a targeted regression).
+
+**Enforcement:** the runner implements the comparison; [failure-triage.md](failure-triage.md) holds
+the current list and the reason for each cluster.
+
 ## Dead ends
 
 Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is

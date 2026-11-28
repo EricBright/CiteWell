@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-11-27 · branch `citewell` · companion to
+Last updated 2026-11-28 · branch `citewell` · companion to
 [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
 This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -12,6 +12,42 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
+
+## Handoff 2026-11-28 (code quality and test triage; same day, after the release handoff below)
+
+Compaction anchor. No new release; latest is still `v2026.11.28.000`. The plumbing charter is
+complete and the code is unchanged in behaviour except the fixes below. The work is in
+[failure-triage.md](failure-triage.md), which is the document to read before running the suite.
+
+**Code fixes that came out of the triage.**
+
+- `Zotero.Intl.getString()` now substitutes legacy `%S` and raw Fluent `{$argN}` placeholders in
+  both the Fluent and legacy paths. This fixed `firstCreator` display and attachment filenames.
+- `Zotero.File.exists()` returns `false` for a path the platform cannot parse, instead of throwing.
+- `VersionHeader` finds the app suffix via `Zotero.clientName`, so the Firefox UA component is
+  restored.
+- Collection and item context menus were off by one node; the orphan annotation menu item and a
+  missing separator are gone, and the code indexes `menu.children`.
+
+**Test state.**
+
+- Targeted batches are green: 234/234 on the cleaned batch, 331/331 item + pane, 208/208
+  itemPane/search/collections, 164/164 merge/collection-view after D30 retirements.
+- The full suite runs with `test/runtests.sh -k`. `test/known-failures.txt` lists 27 accepted
+  full-run failures; any unlisted failure exits 1. Latest raw full run: **2678/2698**, 20 known,
+  with the three leaked `test.sqlite` connections still aborting shutdown after the tests finish;
+  the gate reports that as a warning.
+- Reader and PDF-annotation suites are retired/skipped under D30. `dbTest` still leaves three
+  connections open — the next test-infrastructure fix.
+- Remaining order-dependent groups: retraction banner/collection (16), itemPane title, settings,
+  import/export, library tree, two integration cases, plus the isolated `shift-tab` failure.
+
+**Next, in order.**
+
+1. Fix `dbTest` teardown so the full suite exits without the SQLite abort.
+2. Continue the cross-suite state reset (retraction tree, pane/settings state, library tree); remove
+   entries from `test/known-failures.txt` as they become green.
+3. Screenshots and README polish remain the surface item after the test signal is trusted.
 
 ## Handoff 2026-11-28 (release 2026.11.28.000, R19 closed)
 

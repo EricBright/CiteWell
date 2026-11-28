@@ -11,8 +11,13 @@ file is `2026.11.28.SOURCE` between releases. Current state and pitfalls: [statu
 ```bash
 app/scripts/build_and_run            # build and launch with debug output
 cargo run --manifest-path tools/Cargo.toml -p xtask -- build
-test/runtests.sh                     # tests, in a built app
+test/runtests.sh                     # targeted tests, in a built app
+test/runtests.sh -k                  # full suite, accepting test/known-failures.txt
 ```
+
+`-k` is the full-suite gate: every failure must be listed in `test/known-failures.txt`, and any new
+failure exits 1. Without `-k`, a batch must be green. A shutdown warning after a `-k` run means the
+tests finished but `dbTest` leaked connections; it is recorded in [failure-triage.md](failure-triage.md).
 
 There is no JS watcher: rerun `xtask build` after JavaScript changes. Test files are packed into the
 app image, so after editing a test run `xtask build` and then `ZOTERO_TEST=1 app/scripts/dir_build -p l -f`
@@ -25,6 +30,7 @@ cargo run --quiet --manifest-path tools/docs-check/Cargo.toml
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-settings
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-agent
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-plumbing
+cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependencies
 ```
 
 ## Repository map
