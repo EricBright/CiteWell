@@ -19,6 +19,8 @@ describe("Retractions", function () {
 	});
 	
 	beforeEach(async function () {
+		// A prior suite may have left another collection selected
+		await selectLibrary(win);
 		var ids = await Zotero.DB.columnQueryAsync("SELECT itemID FROM retractedItems");
 		if (ids.length) {
 			await Zotero.Items.erase(ids);

@@ -1,6 +1,16 @@
 "use strict";
 
 describe("Zotero.Integration", function () {
+	// The detached-citation audit is a real modal in the app; answer "No" here so
+	// a test that trips it cannot block the whole suite.
+	var promptConfirmStub;
+	before(function () {
+		promptConfirmStub = sinon.stub(Zotero.Prompt, 'confirm').returns(0);
+	});
+	after(function () {
+		promptConfirmStub.restore();
+	});
+	
 	// A previous suite can leave a command marked as running
 	beforeEach(function () {
 		Zotero.Integration.currentDoc = Zotero.Integration.currentWindow = false;
