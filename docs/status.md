@@ -13,31 +13,50 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Handoff 2026-11-29 (teardown instrumentation and roadmap cleanup)
+## Handoff 2026-11-29 (test clusters, modal root cause, roadmap cleanup)
 
-Compaction anchor. No new release; latest is still `v2026.11.28.000`. `dbTest` alone is green
-(67/67, exit 0), so the 11-28 guess that it leaked the three shutdown connections was wrong.
-`test/content/runtests.js` now tracks live `Zotero.DBConnection` instances while tests run and, at
-quit, prints the creation stack of any connection still open and force-closes it. This is a
-test-harness guard, not a confirmed root-cause fix: the abort is intermittent and has not
-reappeared. Latest full run: **2680/2698**, **18** failures, all in `test/known-failures.txt`,
-exit 0, no shutdown abort. The suite is still order-dependent; the list holds 27 names and 18 were
-active.
+Compaction anchor. No new release; latest is still `v2026.11.28.000`. The test suite is close to
+green: the latest raw run is **2697/2698**, with one focus-sensitive failure
+(`should not loose focus on Tab from invalid DOI`) that is quarantined in
+`test/known-failures.txt`. `dbTest` alone is 67/67. Roadmap cleanup moved R8, R11, R15, R21 and
+R32 to Done; Now holds R6 only.
 
-Fixed today: the integration confirmation-dialog test failed in isolation because the suite-wide
-`Zotero.Prompt.confirm` stub (for the detached-citation audit) intercepted the prompt it meant to
-observe. The test restores that stub for its own body and reinstates it in `finally`;
-`integrationTest` is **39/39** alone and the case passes in the full run.
+**What was fixed today.**
 
-Roadmap cleanup moved R8, R11, R15, R21 and R32 to Done; Now holds R6 only.
+- **Retraction cluster (16 tests).** `CollectionTree.toggleVirtualCollection()` no longer assumes
+  the focused row still exists, and `retractionsTest` selects the library before
+  `updateFromServer()`. All 16 pass in the full run.
+- **The shutdown modal.** The detached-citation audit calls `Services.prompt.confirmEx` directly;
+  the old `Zotero.Prompt.confirm` stub never suppressed it. `integrationTest` now stubs
+  `auditDetachedCitations`. A stray modal keeps a nested event loop alive and can outlive the
+  suite.
+- **Debug and DNS.** `debugTest` installs its fake server after loading the pane and restores it;
+  the collection tree loads a partially loaded collection instead of crashing the pane. The DNS
+  settings test is green again. `displayStartupError()` reads `general.error` through
+  `Zotero.getString`, since the legacy property no longer exists.
+- **Import/export and recognition.** `importExportTest` initialises translators;
+  `expandToCollection()` and the item-pane multi-collection test refresh a stale tree; PDF
+  recognition by ISBN is skipped under D30 (PDF text extraction is stubbed).
+- **SDT retired.** `xpcom/sdt.js` and `sdtTest.js` are gone (the document worker they need was
+  removed with D30); the loader ceiling is now **118**.
+- **`shift-tab`.** The pane focus test creates an empty second tab instead of opening a PDF in the
+  host viewer. It passes, and tests no longer launch Okular (whose inherited stdout kept the test
+  pipe open).
+- **Recovery teardown.** Corruption recovery closes the old connection before replacing it, so a
+  lost reference cannot become a shutdown blocker.
+
+**Remaining infrastructure issue.** The process still occasionally aborts at shutdown on three
+`test.sqlite#47–49` connections after the tests finish. They are raw `Sqlite.openConnection`
+handles, not reachable from any tracked `Zotero.DBConnection`; the harness closes every instance
+it can see and prints creation stacks for leaks. The tests themselves pass first. Treat a
+shutdown abort as a warning until the raw owner is identified.
 
 **Next, in order.**
 
-1. Continue the cross-suite state reset: retraction cluster, settings, import/export, library tree,
-   and the isolated `shift-tab`; remove entries from `known-failures.txt` as they go green.
-2. Screenshots and README polish.
-3. Keep watching the shutdown guard: if a connection is ever printed, its creation stack names the
-   suite that left it open.
+1. Re-run `test/runtests.sh -k` with the trimmed known list to record a green gate.
+2. Identify the raw `test.sqlite` owner (likely a test helper in `dbTest`'s corruption paths) and
+   close it; the harness's instance-level guard cannot see it.
+3. Screenshots and README polish.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
