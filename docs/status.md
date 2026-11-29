@@ -16,9 +16,9 @@ push target. The product branch may diverge without limit.
 ## Handoff 2026-11-29 (test clusters, modal root cause, roadmap cleanup)
 
 Compaction anchor. No new release; latest is still `v2026.11.28.000`. The test suite is close to
-green: the latest raw run is **2697/2698**, with one focus-sensitive failure
-(`should not loose focus on Tab from invalid DOI`) that is quarantined in
-`test/known-failures.txt`. `dbTest` alone is 67/67. Roadmap cleanup moved R8, R11, R15, R21 and
+green: the latest full run is **2697/2698**, the only failure is
+`should trigger add events before modify events`, which is in `test/known-failures.txt`, and the
+`-k` gate exited 0. The shutdown abort did not appear on that run. `dbTest` alone is 67/67. Roadmap cleanup moved R8, R11, R15, R21 and
 R32 to Done; Now holds R6 only.
 
 **What was fixed today.**
@@ -48,15 +48,16 @@ R32 to Done; Now holds R6 only.
 **Remaining infrastructure issue.** The process still occasionally aborts at shutdown on three
 `test.sqlite#47–49` connections after the tests finish. They are raw `Sqlite.openConnection`
 handles, not reachable from any tracked `Zotero.DBConnection`; the harness closes every instance
-it can see and prints creation stacks for leaks. The tests themselves pass first. Treat a
-shutdown abort as a warning until the raw owner is identified.
+it can see and prints creation stacks for leaks. The latest full run was clean, so the abort is
+intermittent. The tests themselves pass first; treat a shutdown abort as a warning until the raw
+owner is identified.
 
 **Next, in order.**
 
-1. Re-run `test/runtests.sh -k` with the trimmed known list to record a green gate.
-2. Identify the raw `test.sqlite` owner (likely a test helper in `dbTest`'s corruption paths) and
-   close it; the harness's instance-level guard cannot see it.
-3. Screenshots and README polish.
+1. Identify the raw `test.sqlite` owner (likely a test helper in `dbTest`'s corruption paths) and
+   close it; the harness's instance-level guard cannot see it. The abort is intermittent, so this
+   is not blocking the suite.
+2. Screenshots and README polish.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

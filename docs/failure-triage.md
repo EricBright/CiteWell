@@ -290,18 +290,20 @@ The rest of the full-run pollution fell to targeted fixes:
 - Corruption recovery closes the old connection before replacing it, so a failed reference cannot
   become a shutdown blocker.
 
-Final raw run: **2697/2698**. The only failure is
-`should not loose focus on Tab from invalid DOI`, a window-focus artifact quarantined in
-`test/known-failures.txt`; the list also keeps two other order-dependent names.
+Final full run: **2697/2698**, gate exit 0. The only failure was
+`should trigger add events before modify events`; the list also keeps two other order- and
+focus-dependent names (`should not loose focus on Tab from invalid DOI` and
+`should select an unselected draggable row on click`) so either can be accepted when it recurs.
 
 ### The shutdown abort that remains
 
-The process still occasionally aborts at shutdown on three `test.sqlite#47–49` connections after
+The process has occasionally aborted at shutdown on three `test.sqlite#47–49` connections after
 the tests finish. They are raw `Sqlite.openConnection` handles with a statement count of 10 and
 `isCloseRequested: false`, and they are not reachable from any `Zotero.DBConnection._connection`,
 so the harness's instance-level guard cannot close them. The likely owner is `dbTest`'s temporary
-databases in the corruption/recovery cases. Treat this as a warning, not a test failure: the suite
-has already reported and written its results when the blocker appears.
+databases in the corruption/recovery cases. The latest full run was clean, so the abort is
+intermittent; treat it as a warning, not a test failure: the suite has already reported and
+written its results when the blocker appears.
 
 ## Full-suite quarantine gate
 
