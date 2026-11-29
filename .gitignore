@@ -5,6 +5,7 @@ build/
 tmp
 app/win/codesign
 dist/
+notes/
 
 __pycache__/
 *.pyc

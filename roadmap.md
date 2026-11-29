@@ -36,6 +36,7 @@ Completed outcomes, kept for context.
 
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
+| R39 | Data-layer hardening: connection ownership, fault-injected atomicity, non-FK invariant checks ([plan](docs/data-hardening.md)) | The recent failures were lifecycle and state-boundary bugs, not SQL mistakes | First slice: the ownership mutation test fails on purpose, two fault scenarios roll back cleanly, and the checker catches planted corruption |
 | R7 | Localisation strategy for user-visible strings | Naively editing `chrome/locale/*` creates maintenance work, even without upstream parity | Written strategy; first string renamed without touching upstream locale files |
 | R10 | User-facing documentation rename | Cosmetic until the UI rename lands | No user-facing doc says Zotero except in attribution |
 | R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |

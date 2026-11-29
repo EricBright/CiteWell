@@ -197,7 +197,7 @@ changing only `paneId` renders the section in another pane.
 
 **Gate G4:** moving a group is a one-field edit plus a test run.
 
-### Advanced slice (in progress)
+### Advanced slice (catalogued 2026-11-27)
 
 The Advanced pane is the forced case because it contains one of each remaining shape.
 
@@ -243,7 +243,7 @@ verb names in English for the same reason; the sentence around them is translate
 Its labels are Fluent drafts in eight locales, and the token and audit paths use Fluent messages with
 the path as an argument instead of hardcoded prefixes.
 
-### Library & Files (in progress)
+### Library & Files (catalogued 2026-11-27)
 
 Current library, Locations, File renaming and the attachment base directory are catalog components.
 The file-renaming button keeps its Fluent labels and its search aliases. The base directory's

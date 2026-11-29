@@ -248,7 +248,7 @@ A plan is one page and answers:
 | Stage | Content | State |
 |---|---|---|
 | S1 | Packaging and docs tooling in Rust | done — `xtask`, `docs-check` |
-| S2 | Build toolchain in Rust (JS bundling, SCSS) | not started |
+| S2 | Build toolchain in Rust (JS bundling, SCSS) | done — `xtask build`, grass (R15, D42–D46) |
 | S3 | Services and pure logic in Rust (WASM first) | in progress — `citewell-import` file engine (R24) |
 | S4 | UI rewrite decision | deliberately undecided |
 

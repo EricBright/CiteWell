@@ -1,6 +1,6 @@
 # Plumbing charter — after R19
 
-**Approved 2026-11-28** · follows R19 · no code changed yet
+**Approved 2026-11-28 · A1–A3 shipped** · follows R19 · kept as the record of the charter
 
 ## Purpose
 

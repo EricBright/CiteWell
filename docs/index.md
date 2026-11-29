@@ -13,6 +13,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/why-citewell.md` | deciding whether CiteWell fits | Full selling points and trade-offs |
 | `roadmap.md` | choosing what to work on | Now / Next / Later, not-doing, exit criteria |
 | `docs/status.md` | resuming after a break | Current state, next work, pitfalls |
+| `docs/status-history.md` | wanting an older handoff | Dated snapshots before 2026-11-29 |
 
 ### Working in the repository
 
@@ -26,6 +27,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/decisions.md` | asking why something is | Decision records and dead ends |
 | `docs/plumbing.md` | planning post-R19 refactors | Agent manifest, file plumbing, rules |
 | `docs/failure-triage.md` | triaging a red suite | Known-failure classes, evidence and order |
+| `docs/data-hardening.md` | hardening the data layer | Connection ownership, fault injection, invariants; proposed |
 | `docs/naming.md` | touching a name, id, path, or URL | What is CiteWell, what must stay `zotero` |
 | `docs/branding.md` | titles, icons, installer, channel | Where each piece of branding lives |
 | `docs/ui.md` | UI copy, layout, interaction | Rules and their tests |

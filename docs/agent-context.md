@@ -51,6 +51,8 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependen
 - Read `AGENTS.md` before changing anything; it holds the language, naming and dependency rules.
 - Never `rm`. Use Trash. Never interact with `zotero/zotero`.
 - Tests use an isolated profile; never point them at the real library.
+- Run the full suite on an idle desktop; focus tests depend on window activation and fail en masse
+  if another window takes focus.
 - Settings are data: change `resource/settings/panes.json`, run the validator, and regenerate the
   inventory with `xtask settings-docs`.
 - Release procedure is in [packaging.md](packaging.md); the installed app lives outside the repo.
@@ -61,3 +63,4 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependen
 - Current state: [status.md](status.md)
 - Why a choice was made: [decisions.md](decisions.md)
 - How to build and ship: [packaging.md](packaging.md)
+- Data-layer hardening plan: [data-hardening.md](data-hardening.md)

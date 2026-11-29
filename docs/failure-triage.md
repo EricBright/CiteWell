@@ -1,7 +1,8 @@
 # Failure triage
 
-**Date:** 2026-11-28 · **Scope:** the 51 failures observed in the current test logs across eight
-suites · **Status:** classified, not fixed
+**Date:** started 2026-11-28, updated 2026-11-29 · **Scope:** the original 51 failures plus the
+full-suite order-dependent failures · **Status:** the original 51 are fixed or retired; the
+remaining known artifacts are listed at the end
 
 The point of this pass is to separate three things that look identical in a red run: a test for a
 feature CiteWell deliberately removed, a broken test harness, and a real defect. The classes below
@@ -39,7 +40,7 @@ them green.
 | fulltext | not repeatedly re-extract a queued item with no extractable text | PDF index removed |
 | fulltext | index a PDF by default | PDF index removed |
 | fulltext | create cache files for linked attachments in storage directory | PDF index removed |
-| fulltext | preserve the SDT cache when reindexing a linked attachment | PDF index removed |
+| fulltext | preserve the SDT cache when reindexing a linked attachment | PDF index removed; SDT retired 2026-11-29 |
 | fulltext | ignore queued full-text content in non-indexedOnly mode | PDF index removed |
 | fulltext | not clear indexed items with missing file and no stats | PDF index removed |
 | fileHandlers | open a PDF internally when no handler is set | No in-app reader (D30) |

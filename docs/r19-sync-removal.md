@@ -1,6 +1,6 @@
 # R19 — Remove online sync and file sync; extract two local modules
 
-**Approved 2026-11-28** · relates to D14 and R19 · execution in progress
+**Approved 2026-11-28** · relates to D14 and R19 · executed; released as `v2026.11.28.000`
 · supersedes the deletion-only draft
 
 ## What changed from v1
