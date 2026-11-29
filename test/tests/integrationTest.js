@@ -583,6 +583,9 @@ describe("Zotero.Integration", function () {
 			});
 
 			it('should display a confirmation dialog if an integration dialog is open and not pristine', async function () {
+				// The suite stubs Prompt.confirm to suppress the detached-citation audit.
+				// This test needs the real wrapper so it reaches the prompt service below.
+				promptConfirmStub.restore();
 				let stub = sinon.stub().returns(0);
 				let promptService = Services.prompt;
 				Services.prompt = { confirmEx: stub };
@@ -608,6 +611,8 @@ describe("Zotero.Integration", function () {
 				}
 				finally {
 					Services.prompt = promptService;
+					// Reinstate the suite-wide audit guard for the remaining tests.
+					promptConfirmStub = sinon.stub(Zotero.Prompt, 'confirm').returns(0);
 				}
 			});
 		});

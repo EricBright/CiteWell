@@ -8,6 +8,28 @@ var { OS } = ChromeUtils.importESModule("chrome://zotero/content/osfile.mjs");
 // Mocha HTML reporter doesn't show deepEqual diffs, so we change this.
 chai.config.truncateThreshold = 0
 
+// Track live DB connections so a shutdown abort names the test that left one open. The harness
+// closes the main connection in quit(); a test-owned connection that is still open is reported
+// with its creation stack and then closed, so SQLite's shutdown blocker cannot abort the process.
+var OpenDBConnections = new Set();
+{
+	var BaseDBConnection = Zotero.DBConnection;
+	class TrackedDBConnection extends BaseDBConnection {
+		constructor(...args) {
+			super(...args);
+			this._creationStack = new Error().stack;
+			OpenDBConnections.add(this);
+		}
+		async closeDatabase(...args) {
+			await super.closeDatabase(...args);
+			if (!this._connection) {
+				OpenDBConnections.delete(this);
+			}
+		}
+	}
+	Zotero.DBConnection = TrackedDBConnection;
+}
+
 function quit(failed) {
 	// Quit with exit status
 	if(!failed) {
@@ -19,6 +41,18 @@ function quit(failed) {
 			// doesn't abort the process after a red run
 			try {
 				await Zotero.DB.closeDatabase(true);
+			}
+			catch (e) {
+				Zotero.logError(e);
+			}
+			// Report any connection a test left open, then close it.
+			try {
+				for (let db of OpenDBConnections) {
+					if (db._connection) {
+						dump("LEAKED DB CONNECTION: " + db.path + "\n" + db._creationStack + "\n");
+						await db.closeDatabase(true);
+					}
+				}
 			}
 			catch (e) {
 				Zotero.logError(e);
