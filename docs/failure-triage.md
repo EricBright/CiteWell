@@ -302,9 +302,10 @@ the tests finish. They are raw `Sqlite.openConnection` handles with a statement 
 `isCloseRequested: false`, and they are not reachable from a `Zotero.DBConnection._connection`.
 The test harness now wraps the shared `Sqlite` binding after Zotero initialises, records every
 raw connection with a caller stack, and closes any still open at quit. A tracked full run found
-five and closed them; the process exited without the abort. The stack is printed for any future
-occurrence, so the owner can be named. Treat a shutdown abort as a warning, not a test failure:
-the suite has already reported and written its results when the blocker appears.
+five: three opened by `DBConnection._openConnectionAsync` and two by Firefox's tracking and form
+history services. It closed them, and the process exited without the abort. The stack is printed
+for any future occurrence. Treat a shutdown abort as a warning, not a test failure: the suite has
+already reported and written its results when the blocker appears.
 
 ## Full-suite quarantine gate
 

@@ -50,16 +50,17 @@ R32 to Done; Now holds R6 only.
 handles, not reachable from any tracked `Zotero.DBConnection`. The harness now wraps the shared
 `Sqlite` binding after Zotero initialises, records every raw connection with its caller stack, and
 closes any that are still open at quit (2 s per connection). A tracked full run found five raw
-leftovers and closed them, and the process exited without an abort; the next occurrence will
-print the owning stack. The tests themselves pass first, so a shutdown abort remains a warning,
-not a test failure.
+leftovers (three opened by `DBConnection._openConnectionAsync`, plus Firefox's tracking and form
+history services) and closed them; the process exited without an abort. The tests themselves pass
+first, so a shutdown abort remains a warning, not a test failure.
 
 **Next, in order.**
 
 1. Use the raw-connection caller stack from the next full run to close the five leftovers'
    owner. This is not blocking the suite; the harness already closes them.
-2. Screenshots and README polish. Run the focus-sensitive suites on an idle desktop: interacting
-   with a window during a full run can change focus and cascade into unrelated focus timeouts.
+2. Screenshots and README polish. Run the full suite on an idle desktop: interacting with a
+   window during a run can change focus and cascade into batch-edit and tab focus timeouts that
+   are environmental, not product defects.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
