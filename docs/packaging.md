@@ -149,9 +149,9 @@ CiteWell versions by calendar date, not by a lineage number (D59):
 
 - **Shape:** `YYYY.MM.DD.NNN` — the UTC date of first publication plus a three-digit publish
   counter, `000` for the first artifact that day.
-- **The tag carries the release number:** `v2026.11.26.000`. The shipped binary appends
+- **The tag carries the release number:** `v2026.11.29.000`. The shipped binary appends
   `.SOURCE.<sha>` so the artifact names its commit; that suffix is provenance, not part of the
-  number, and About reads `2026.11.26.000.SOURCE.2c521c9b6`.
+  number, and About reads `2026.11.29.000.SOURCE.fc5c881df`.
 - **The tag is the ledger:** a number is spent when its tag exists on the remote. Published tags
   are never moved or deleted, and allocation is the highest existing tag for that date plus one.
 - **Test builds consume a number** and are published as prereleases, so GitHub's `latest` — and
@@ -175,10 +175,10 @@ CiteWell versions by calendar date, not by a lineage number (D59):
 The sequence exists because a release that becomes visible before its assets are complete, or
 whose assets change after publication, leaves Gear Lever with a digest mismatch it cannot forgive.
 
-1. Build from a clean tree with the release version in `version` (`2026.11.26.000.SOURCE`),
+1. Build from a clean tree with the release version in `version` (`2026.11.29.000.SOURCE`),
    commit it, and note the commit. The tag must point at that commit, because the repository at
    the tag is the corresponding source.
-2. Create a **draft** release at `EricBright/CiteWell`, tagged `v2026.11.26.000` against that
+2. Create a **draft** release at `EricBright/CiteWell`, tagged `v2026.11.29.000` against that
    commit, and upload the three `dist/` files under exactly those names. A draft creates no tag
    and does not move `latest`.
 3. Verify **after** upload: each asset's digest equals `sha256sum` of the local file, the
