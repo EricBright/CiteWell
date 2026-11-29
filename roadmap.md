@@ -8,7 +8,6 @@ upstream merges are not roadmap items.
 
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
-| R8 | Update channel decision: no Mozilla channel; the AppImage updates itself ([packaging.md](docs/packaging.md#updates)) | A fork must not point its updater at Zotero's servers | **Done 2026-11-25.** `[AppUpdate]` removed, `app.update.auto=false`, manual/details point at our releases, Check for Updates tells the truth and offers the releases page instead of the Mozilla wizard (D53). The in-app self-updater itself ships with R11/R21, when a release host exists |
 | R6 | UI behaviour spec and implementation | Behaviour changes need written intent and a test per change, not a patch pile | Each change has a decision record and a passing test |
 
 ## Done
@@ -17,35 +16,36 @@ Completed outcomes, kept for context.
 
 | ID | Outcome | Evidence |
 |---|---|---|
-| R24 | Import/merge a Zotero library without touching it (D24, [docs/import.md](docs/import.md)) | Acceptance 2026-11-25: the canonical 1,771-item library merged into a non-empty one as 946 items, 589 attachments, 83 notes, 53 collections and 1 saved search, 0 skipped, 153 fileless rows reported, source checksum unchanged, 38.1 s; two data-loss defects found and fixed (same-title children, checkpoint cadence); `importTest.js` 18/18; the interrupted-merge hazard was closed the same day (refuse a changed source, database restore, D52), `importTest.js` 19/19 |
-| R34 | In-app Browse tab; the Firefox connector and the AMO dance retired (D47) | Browse saves via translator detection (2a), multi-item picker (2b), PDF capture; Docs runs through Zotero's official connector, tested against the app's `23119` listener (`server_connectorIntegrationTest.js`); the Docs gate explains both states; `connectors/` and `tools/rsvg-shim` in Trash, `xtask connectors` gone, no AMO listing |
-| R38 | Content blocking decision: no in-app blocker (D51) | Evidence: [docs/ublock-spike.md](docs/ublock-spike.md); signed uBO and minimal MV2 both fail ERROR_CORRUPT_FILE; classifier has no list data; owner approved; loader stays closed |
-| R36 | Browse exposure bounded: state disposed, permissions default-deny, ESR tripwire (D49) | Evidence: reserved context 20260 cleared at startup/shutdown (cookie + clearData tests); soft HTTPS with fallback; permission prefs at block; weekly CI issue-only ESR check; 39/39 browse tests |
-| R30 | Dependency freeze guard | `tools/repo-guard` rejects package/lock changes; `.npmrc` is fail-closed (D32) |
-| R22 | Agent interface | `tools/cli` provides the CLI and MCP server over `/agent/v1` |
+| R8 | Update channel decision: no Mozilla channel; the AppImage updates itself ([packaging.md](docs/packaging.md#updates)) | **Done 2026-11-25.** `[AppUpdate]` removed, `app.update.auto=false`, manual/details point at our releases, Check for Updates tells the truth and offers the releases page instead of the Mozilla wizard (D53). The in-app self-updater followed as R11/R21 and is now verified end to end |
+| R11 | Distribution decision: publish Linux builds or stay source-only | **Done 2026-11-26.** Published on GitHub releases (`v2026.11.26.000`, `v2026.11.28.000`); the repository at the tag is the AGPL source offer, and verification is SHA-256 over TLS rather than a signature (D58). The self-updater was validated end to end from an old build (D60 amendment) |
+| R15 | Rust build toolchain: delete unnecessary Node steps first, then replace Babel/Sass as needed (D41) | **Done 2026-11-23.** The build is Node-free: Babel deleted, Browserify/`url`/Sinon resolved, Sass compiled by grass, the runner ported to `xtask build` (D42–D46), and D47 retired the connector tree's last npm tree. Bundles built this way pass the same tests. React/React DOM replacement is explicitly outside R15 |
 | R17 | Connector rebrand | Retired with the connector tree (R34); Zotero's official connector keeps its own branding |
-| R35 | Settings as a main-window tab (D48) | `openPreferences()` routes to the settings tab and opens no `zotero:pref` window (asserted in settingsTabTest); Ctrl+, opens it; the DNS pane deep-links inside the frame; visual verification 2026-11-25; 19/19 tests |
-| R37 | DNS settings item: Cloudflare malware-blocking pair by default (D50) | Settings → DNS pane; `Zotero.DNS` applies `MODE_TRRONLY` to `https://1.1.1.2/dns-query` at startup with no first-run prompt; the system option round-trips; dnsPrefsTest 4/4 |
 | R19 | Remove the online-sync and file-sync subsystems, leaving `LibrarySettings` and `RepositoryUpdates` ([plan](docs/r19-sync-removal.md)) | **Done 2026-11-28.** Release `v2026.11.28.000`: 15,226 lines and twelve suites removed, engine and storage deleted, UI and streamer trimmed, `syncedSettings` renamed, `sync.*` strings pruned; `schemaTest` 25/25 and the touched suites green; no user-visible change |
+| R21 | Update metadata: SHA-256 checksums and `.zsync` files beside the AppImage | **Done 2026-11-26.** Every release publishes the AppImage, `.zsync` and `.sha256`; `xtask appimage` embeds and proves `.upd_info`, and Gear Lever parses it, resolves the repository and reports no updates when the installed file is current. The in-app updater downloads, verifies and installs the published bytes (D58, D60) |
+| R22 | Agent interface | `tools/cli` provides the CLI and MCP server over `/agent/v1` |
+| R24 | Import/merge a Zotero library without touching it (D24, [docs/import.md](docs/import.md)) | Acceptance 2026-11-25: the canonical 1,771-item library merged into a non-empty one as 946 items, 589 attachments, 83 notes, 53 collections and 1 saved search, 0 skipped, 153 fileless rows reported, source checksum unchanged, 38.1 s; two data-loss defects found and fixed (same-title children, checkpoint cadence); `importTest.js` 18/18; the interrupted-merge hazard was closed the same day (refuse a changed source, database restore, D52), `importTest.js` 19/19 |
+| R30 | Dependency freeze guard | `tools/repo-guard` rejects package/lock changes; `.npmrc` is fail-closed (D32) |
+| R32 | LibreOffice feature parity: six menu actions, field-based citations, bibliography ([plan](docs/libreoffice-parity.md)) | **Done 2026-11-22.** M5 passed: add/edit citation, refresh, unlink, bibliography, Add Note and table fields survive save and reopen; AppImage rebuilt; add-only install available on request. Known gaps, tracked in the plan: the citation explorer and the undo/save listener are not ported, and the interactive Unlink confirmation still needs a manual check |
+| R34 | In-app Browse tab; the Firefox connector and the AMO dance retired (D47) | Browse saves via translator detection (2a), multi-item picker (2b), PDF capture; Docs runs through Zotero's official connector, tested against the app's `23119` listener (`server_connectorIntegrationTest.js`); the Docs gate explains both states; `connectors/` and `tools/rsvg-shim` in Trash, `xtask connectors` gone, no AMO listing |
+| R35 | Settings as a main-window tab (D48) | `openPreferences()` routes to the settings tab and opens no `zotero:pref` window (asserted in settingsTabTest); Ctrl+, opens it; the DNS pane deep-links inside the frame; visual verification 2026-11-25; 19/19 tests |
+| R36 | Browse exposure bounded: state disposed, permissions default-deny, ESR tripwire (D49) | Evidence: reserved context 20260 cleared at startup/shutdown (cookie + clearData tests); soft HTTPS with fallback; permission prefs at block; weekly CI issue-only ESR check; 39/39 browse tests |
+| R37 | DNS settings item: Cloudflare malware-blocking pair by default (D50) | Settings → DNS pane; `Zotero.DNS` applies `MODE_TRRONLY` to `https://1.1.1.2/dns-query` at startup with no first-run prompt; the system option round-trips; dnsPrefsTest 4/4 |
+| R38 | Content blocking decision: no in-app blocker (D51) | Evidence: [docs/ublock-spike.md](docs/ublock-spike.md); signed uBO and minimal MV2 both fail ERROR_CORRUPT_FILE; classifier has no list data; owner approved; loader stays closed |
 
 ## Next
 
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
-| R32 | LibreOffice feature parity: six menu actions, field-based citations, bibliography ([plan](docs/libreoffice-parity.md)) | The scaffold only inserts APA text at the end of the document; users expect Zotero's citation workflow | M5 passed 2026-11-22: add/edit citation, refresh, unlink, bibliography, Add Note and table fields; AppImage rebuilt; add-only install available on request |
-| R15 | Rust build toolchain: delete unnecessary Node steps first, then replace Babel/Sass as needed (D41) | Removes the frozen Node build dependency | No Node/npm tree needed; bundles built by Rust tools pass the same tests — app build done (D43–D46); no npm tree remains anywhere (R34/D47) |
 | R7 | Localisation strategy for user-visible strings | Naively editing `chrome/locale/*` creates maintenance work, even without upstream parity | Written strategy; first string renamed without touching upstream locale files |
 | R10 | User-facing documentation rename | Cosmetic until the UI rename lands | No user-facing doc says Zotero except in attribution |
-| R12 | Test coverage for the changed behaviour | Meaningful only once the removals and notes model exist | New behaviour has failing-before, passing-after tests |
+| R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |
 
 ## Later
 
 | ID | Outcome | Why later | Exit criterion |
 |---|---|---|---|
-| R11 | Distribution decision: publish Linux builds or stay source-only | Requires a source-offer plan and a signing story | Either published artifacts, or an explicit "source only" note |
 | R16 | Rust services: sidecars or WASM for a first real workload | Needs S3 groundwork in [docs/rust.md](docs/rust.md) | One service runs in production behind a versioned protocol |
 | R20 | Obsidian/Markdown export: one-way first, design in [docs/export.md](docs/export.md) | Portability without giving up SQLite; becomes mostly a copy of the `.md` attachments | 10k-item export under a minute, vault opens with working links, second run changes nothing |
-| R21 | Update metadata: SHA-256 checksums and `.zsync` files beside the AppImage | Gear Lever/AppImageUpdate need a checksum and a zsync file | A release publishes `.AppImage`, `.sha256` and `.zsync`; Gear Lever offers the update |
 | R31 | Translator safeguards without freezing updates (D33) | **Parked 2026-11-22 by owner**: Zotero's translator integration risk is accepted for now; revisit only if the threat model changes | Updates install/roll back; Firefox and Google Docs insertion tested; permissions/sandbox documented |
 | R33 | Numeric-style citation renumbering: measure and batch field updates | Correctness first; numbered styles are inherently O(k) per insertion and no numeric batching exists yet; benchmark before optimising | 200-citation insertion in the middle stays under 1 s and 500 under 3 s; only changed fields are rewritten |
 
