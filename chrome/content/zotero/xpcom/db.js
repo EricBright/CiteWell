@@ -1213,6 +1213,26 @@ Zotero.DBConnection.prototype.onIdle = function (callback) {
 
 
 /**
+ * Close the current connection before recovery replaces it. A connection that detected
+ * corruption may still be open, and losing the reference would leave a shutdown blocker.
+ */
+Zotero.DBConnection.prototype._closeConnectionForReplacement = async function () {
+	if (!this._connection) {
+		return;
+	}
+	let connection = this._connection;
+	this._connection = null;
+	try {
+		await connection.close();
+	}
+	catch (e) {
+		// Recovery must continue; a close failure is logged rather than masking the original error
+		Zotero.logError(e);
+	}
+};
+
+
+/**
  * Close the database
  * @param {Boolean} [permanent] If true, throw an error instead of
  *     allowing code to re-open the database again
@@ -2525,6 +2545,7 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 	// If the database file is valid and only stale journal files are causing the corruption,
 	// keep it and skip the backup restore
 	if (await this._recoverFromStaleJournalFiles()) {
+		await this._closeConnectionForReplacement();
 		this._connection = await Promise.resolve(this.Sqlite.openConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
@@ -2561,6 +2582,7 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 		}
 		
 		// Create new main database
+		await this._closeConnectionForReplacement();
 		this._connection = await Promise.resolve(this.Sqlite.openConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
@@ -2627,6 +2649,7 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 		}
 		
 		// Create new main database
+		await this._closeConnectionForReplacement();
 		this._connection = await Promise.resolve(this.Sqlite.openConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
@@ -2674,6 +2697,7 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 	}
 	
 	// Open restored database
+	await this._closeConnectionForReplacement();
 	this._connection = await Promise.resolve(this.Sqlite.openConnection({
 		path: file,
 		openNotExclusive: Zotero.isMac

@@ -6331,17 +6331,14 @@ var ZoteroPane = new function () {
 		}
 		
 		var stringBundleService = Services.strings;
-		var src = 'chrome://zotero/locale/zotero.properties';
-		var stringBundle = stringBundleService.createBundle(src);
-		
-		var title = stringBundle.GetStringFromName('general.error');
+		var title = Zotero.getString('general.error');
 		if (!errMsg) {
 			var appName = Zotero && Zotero.appName
 				? Zotero.appName
 				: stringBundleService
 					.createBundle('chrome://branding/locale/brand.properties')
 					.GetStringFromName('brandShortName');
-			var errMsg = stringBundle.formatStringFromName('startupError', [appName], 1);
+			var errMsg = Zotero.getString('startupError', [appName]);
 		}
 		
 		if (errFunc) {

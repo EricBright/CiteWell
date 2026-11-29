@@ -1085,6 +1085,14 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		}
 		// Open library if closed
 		var libraryRow = this._rowMap["L" + col.libraryID];
+		if (libraryRow === undefined) {
+			// The tree may be rebuilding when a collection is selected programmatically
+			await this.refresh();
+			libraryRow = this._rowMap["L" + col.libraryID];
+			if (libraryRow === undefined) {
+				return false;
+			}
+		}
 		if (!this.isContainerOpen(libraryRow)) {
 			await this.toggleOpenState(libraryRow);
 		}
@@ -1108,6 +1116,13 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		}
 		for (let id of path) {
 			row = this._rowMap["C" + id];
+			if (row === undefined) {
+				await this.refresh();
+				row = this._rowMap["C" + id];
+				if (row === undefined) {
+					return false;
+				}
+			}
 			if (!this.isContainerOpen(row)) {
 				await this.toggleOpenState(row);
 			}
@@ -1221,15 +1236,16 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		let treeViewID = types[type] + libraryID;
 		Zotero.Prefs.setVirtualCollectionStateForLibrary(libraryID, type, show);
 		var promise = this.waitForSelect();
-		var selectedRow = this.selection.focused;
-		var selectedRowID = this.getRow(selectedRow).id;
+		var selectedRowIndex = this.selection.focused;
+		var selectedRow = selectedRowIndex >= 0 ? this.getRow(selectedRowIndex) : null;
+		var selectedRowID = selectedRow ? selectedRow.id : null;
 		await this.refresh();
 
 		// Select new or original row
 		if (show) {
-			await this.selectByID(select ? treeViewID : selectedRowID);
+			await this.selectByID(select || !selectedRowID ? treeViewID : selectedRowID);
 		}
-		else if (type == "retracted") {
+		else if (type == "retracted" || !selectedRowID) {
 			await this.selectByID("L" + libraryID);
 		} // Select next appropriate row after removal
 		else {
@@ -3053,7 +3069,21 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		if (treeRow.isPublications() || treeRow.isFeed()) {
 			return false;
 		}
-		var collections = treeRow.getChildren();
+		var collections;
+		try {
+			collections = treeRow.getChildren();
+		}
+		catch (e) {
+			// A collection added to the cache without its children would otherwise crash the
+			// whole pane on the next refresh; load it and retry once.
+			if (isCollection && e.name == 'UnloadedDataException') {
+				await treeRow.ref.loadAllData();
+				collections = treeRow.getChildren();
+			}
+			else {
+				throw e;
+			}
+		}
 		if (isLibrary) {
 			var savedSearches = (await Zotero.Searches.getAll(libraryID)).filter(s => !s.deleted);
 			// Virtual collections default to showing if not explicitly hidden
