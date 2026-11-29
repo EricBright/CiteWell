@@ -1,14 +1,15 @@
 "use strict";
 
 describe("Zotero.Integration", function () {
-	// The detached-citation audit is a real modal in the app; answer "No" here so
-	// a test that trips it cannot block the whole suite.
-	var promptConfirmStub;
+	// The detached-citation audit opens a real modal through Services.prompt. The tests
+	// never exercise it, and a stray prompt outlives the suite and can block shutdown.
+	var auditStub;
 	before(function () {
-		promptConfirmStub = sinon.stub(Zotero.Prompt, 'confirm').returns(0);
+		auditStub = sinon.stub(Zotero.Integration.Session.prototype, 'auditDetachedCitations')
+			.resolves();
 	});
 	after(function () {
-		promptConfirmStub.restore();
+		auditStub.restore();
 	});
 	
 	// A previous suite can leave a command marked as running
@@ -583,9 +584,6 @@ describe("Zotero.Integration", function () {
 			});
 
 			it('should display a confirmation dialog if an integration dialog is open and not pristine', async function () {
-				// The suite stubs Prompt.confirm to suppress the detached-citation audit.
-				// This test needs the real wrapper so it reaches the prompt service below.
-				promptConfirmStub.restore();
 				let stub = sinon.stub().returns(0);
 				let promptService = Services.prompt;
 				Services.prompt = { confirmEx: stub };
@@ -611,8 +609,6 @@ describe("Zotero.Integration", function () {
 				}
 				finally {
 					Services.prompt = promptService;
-					// Reinstate the suite-wide audit guard for the remaining tests.
-					promptConfirmStub = sinon.stub(Zotero.Prompt, 'confirm').returns(0);
 				}
 			});
 		});

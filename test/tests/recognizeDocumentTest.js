@@ -201,7 +201,8 @@ describe("Document Recognition", function () {
 			assert.isTrue(collection.hasItem(item.id));
 		});
 		
-		it("should recognize a standalone PDF by ISBN and make it a child of the new item", async function () {
+		// D30: PDF text extraction is stubbed out, so there is no recognizer data to match
+		it.skip("should recognize a standalone PDF by ISBN and make it a child of the new item", async function () {
 			let isbn = '9783034602891';
 			let baseURL = 'http://recognizer.test/';
 			Zotero.Prefs.set('recognize.url', baseURL);
@@ -225,6 +226,8 @@ describe("Document Recognition", function () {
 				let testdir = getTestDataDirectory();
 				testdir.append("recognizePDF_test_DOI.pdf");
 				let attachment = await Zotero.Attachments.importFromFile({ file: testdir });
+				// A prior suite may have left another item selected; recognizeSelected() acts on selection
+				await win.ZoteroPane.selectItem(attachment.id);
 				
 				win.ZoteroPane.recognizeSelected();
 				

@@ -773,6 +773,8 @@ describe("Item pane", function () {
 			// Select both collections the item belongs to. Select the (sub)collection
 			// first so its row is revealed, then toggle the parent into the selection.
 			let cv = ZoteroPane.collectionsView;
+			// The collections were just created; make sure the tree has them before selecting
+			await cv.refresh();
 			await cv.selectByID("C" + collectionChild.id);
 			await waitForItemsLoad(win);
 			cv.selection.toggleSelect(cv.getRowIndexByID("C" + collectionParent.id));

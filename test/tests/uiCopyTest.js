@@ -43,6 +43,14 @@ function offenders(text) {
 }
 
 describe("UI copy", function () {
+	it("should resolve the startup error title and message", function () {
+		// The pane's startup-error path reads these strings; general.error moved to Fluent
+		let title = Zotero.getString('general.error');
+		assert.isNotEmpty(title);
+		assert.notEqual(title, 'general.error');
+		assert.include(Zotero.getString('startupError', [Zotero.appName]), Zotero.appName);
+	});
+	
 	it("should carry no em dash in the shipped locale strings", async function () {
 		for (let relative of LOCALE_FILES) {
 			let text = await readLocale(relative);

@@ -1,4 +1,10 @@
 describe("Import/Export", function () {
+	// A prior suite can leave translators unloaded; the export translator comes from that list.
+	before(async function () {
+		this.timeout(60000);
+		await Zotero.Translators.init();
+	});
+	
 	describe("Zotero RDF", function () {
 		var namespaces = {
 			rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',

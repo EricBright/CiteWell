@@ -10,6 +10,8 @@ describe("Retractions", function () {
 		win = await loadZoteroPane();
 		zp = win.ZoteroPane;
 		
+		// A prior suite may have left a collection selected or the tree in a stale state
+		await selectLibrary(win);
 		await Zotero.Retractions.updateFromServer();
 		
 		// Remove debouncing on checkQueuedItems()

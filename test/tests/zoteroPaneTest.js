@@ -1307,6 +1307,7 @@ describe("ZoteroPane", function () {
 	});
 	
 	describe("#focus()", function () {
+		var extraTabID;
 		before(async function () {
 			var collection = new Zotero.Collection;
 			collection.name = "Focus Test";
@@ -1318,15 +1319,24 @@ describe("ZoteroPane", function () {
 			await item.saveTx({
 				skipSelect: true
 			});
-			// Make sure there is more than one tab so that the tabs menu is focusable
+			// A second tab keeps the tabs menu focusable. D30: opening a PDF would hand it to
+			// the host viewer and create no tab here, so use an empty tab instead.
 			if (win.Zotero_Tabs.numTabs == 1) {
-				let attachment = await importFileAttachment('test.pdf');
-				await attachment.saveTx();
-				await zp.viewAttachment(attachment.id);
+				extraTabID = win.Zotero_Tabs.add({
+					type: 'zotero-pane',
+					title: 'Focus Test Tab',
+					data: {}
+				}).id;
 				win.Zotero_Tabs.select('zotero-pane');
 			}
 			await waitForItemsLoad(win);
 			await zp.collectionsView.selectLibrary(userLibraryID);
+		});
+		
+		after(function () {
+			if (extraTabID) {
+				win.Zotero_Tabs.close(extraTabID);
+			}
 		});
 
 		var tab = new KeyboardEvent('keydown', {

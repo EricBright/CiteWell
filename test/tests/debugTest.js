@@ -4,17 +4,25 @@ describe("Debug Output Logging", function () {
 	var doc;
 
 	before(async function () {
+		this.timeout(60000);
+		// Load the pane before installing the fake server: the pane's own loads must not
+		// depend on the test's HTTP mock, and a blocked load times out the hook.
+		win = await loadZoteroPane();
+		doc = win.document;
+		
 		server = sinon.fakeServer.create();
 		server.autoRespond = true;
 		Zotero.HTTP.mock = sinon.FakeXMLHttpRequest;
-		
-		win = await loadZoteroPane();
-		doc = win.document;
 	});
 
 	after(function () {
+		if (server) {
+			server.restore();
+		}
 		Zotero.HTTP.mock = null;
-		win.close();
+		if (win) {
+			win.close();
+		}
 	});
 
 	it("should log output and submit to server", async function () {

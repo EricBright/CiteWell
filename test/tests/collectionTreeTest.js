@@ -69,12 +69,41 @@ describe("Zotero.CollectionTree", function () {
 			assert.isFalse(cv.isContainerOpen(group2Row));
 		});
 		
+		it("should load children when a collection is only partially loaded", async function () {
+			let parent = await createDataObject('collection');
+			let child = await createDataObject('collection', { parentID: parent.id });
+			await cv.expandToCollection(child.id);
+			
+			// Simulate a collection fetched without its child list
+			parent._loaded.childCollections = false;
+			await cv.refresh();
+			
+			assert.isNotFalse(cv.getRowIndexByID("C" + child.id));
+		});
+		
 		it("should update associated item tree view", async function () {
 			var collection = await createDataObject('collection');
 			var item = await createDataObject('item', { collections: [collection.id] });
 			await cv.reload();
 			await cv.selectCollection(collection.id);
 			await cv.selectItem(item.id);
+		});
+	});
+	
+	describe("#toggleVirtualCollection()", function () {
+		afterEach(function () {
+			Zotero.Prefs.clear('retractedLibraries');
+		});
+		
+		it("should hide a virtual collection when no row is selected", async function () {
+			Zotero.Prefs.set('retractedLibraries', `{"${userLibraryID}": true}`);
+			await cv.refresh();
+			cv.selection.focused = -1;
+			cv.selection.clearSelection();
+			
+			await cv.toggleVirtualCollection(userLibraryID, 'retracted', false);
+			
+			assert.equal(cv.selection.focused, cv.getRowIndexByID("L" + userLibraryID));
 		});
 	});
 	
