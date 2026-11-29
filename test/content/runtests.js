@@ -30,6 +30,28 @@ var OpenDBConnections = new Set();
 	Zotero.DBConnection = TrackedDBConnection;
 }
 
+// Some test helpers open a raw connection through the shared Sqlite binding and lose the
+// reference. The binding only exists after Zotero.DB is initialised, so this is installed at
+// load time. quit() closes any connection whose underlying mozStorage handle is still open.
+var RawDBConnections = new Map();
+function installRawConnectionTracking() {
+	var Sqlite = Zotero.DB && Zotero.DB.Sqlite;
+	if (!Sqlite || Sqlite.__citewellTracked) {
+		return;
+	}
+	var openConnection = Sqlite.openConnection;
+	Object.defineProperty(Sqlite, '__citewellTracked', { value: true });
+	Sqlite.openConnection = async function (...args) {
+		var stack = [];
+		for (var frame = Components.stack; frame; frame = frame.caller) {
+			stack.push(`${frame.filename}:${frame.lineNumber} ${frame.name || ""}`);
+		}
+		var connection = await openConnection.apply(this, args);
+		RawDBConnections.set(connection, stack.join("\n"));
+		return connection;
+	};
+}
+
 function quit(failed) {
 	// Quit with exit status
 	if(!failed) {
@@ -51,6 +73,23 @@ function quit(failed) {
 					if (db._connection) {
 						dump("LEAKED DB CONNECTION: " + db.path + "\n" + db._creationStack + "\n");
 						await db.closeDatabase(true);
+					}
+				}
+				for (let [connection, stack] of RawDBConnections) {
+					if (!connection._connectionData || !connection._connectionData._dbConn) {
+						continue;
+					}
+					dump("LEAKED DB CONNECTION:\n" + stack + "\n");
+					try {
+						await Promise.race([
+							connection.close(),
+							Zotero.Promise.delay(2000).then(() => {
+								throw new Error("close timed out");
+							})
+						]);
+					}
+					catch (e) {
+						Zotero.logError(e);
 					}
 				}
 			}
@@ -421,6 +460,7 @@ if(run) {
 		var dbFile = Zotero.DataDirectory.getDatabase();
 		await IOUtils.copy(dbFile, dbFile + '-test-template');
 		
+		installRawConnectionTracking();
 		return mocha.run();
 	};
 }

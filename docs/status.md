@@ -45,19 +45,21 @@ R32 to Done; Now holds R6 only.
 - **Recovery teardown.** Corruption recovery closes the old connection before replacing it, so a
   lost reference cannot become a shutdown blocker.
 
-**Remaining infrastructure issue.** The process still occasionally aborts at shutdown on three
+**Remaining infrastructure issue.** The process has occasionally aborted at shutdown on three
 `test.sqlite#47–49` connections after the tests finish. They are raw `Sqlite.openConnection`
-handles, not reachable from any tracked `Zotero.DBConnection`; the harness closes every instance
-it can see and prints creation stacks for leaks. The latest full run was clean, so the abort is
-intermittent. The tests themselves pass first; treat a shutdown abort as a warning until the raw
-owner is identified.
+handles, not reachable from any tracked `Zotero.DBConnection`. The harness now wraps the shared
+`Sqlite` binding after Zotero initialises, records every raw connection with its caller stack, and
+closes any that are still open at quit (2 s per connection). A tracked full run found five raw
+leftovers and closed them, and the process exited without an abort; the next occurrence will
+print the owning stack. The tests themselves pass first, so a shutdown abort remains a warning,
+not a test failure.
 
 **Next, in order.**
 
-1. Identify the raw `test.sqlite` owner (likely a test helper in `dbTest`'s corruption paths) and
-   close it; the harness's instance-level guard cannot see it. The abort is intermittent, so this
-   is not blocking the suite.
-2. Screenshots and README polish.
+1. Use the raw-connection caller stack from the next full run to close the five leftovers'
+   owner. This is not blocking the suite; the harness already closes them.
+2. Screenshots and README polish. Run the focus-sensitive suites on an idle desktop: interacting
+   with a window during a full run can change focus and cascade into unrelated focus timeouts.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

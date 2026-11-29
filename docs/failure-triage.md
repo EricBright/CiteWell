@@ -299,11 +299,12 @@ focus-dependent names (`should not loose focus on Tab from invalid DOI` and
 
 The process has occasionally aborted at shutdown on three `test.sqlite#47–49` connections after
 the tests finish. They are raw `Sqlite.openConnection` handles with a statement count of 10 and
-`isCloseRequested: false`, and they are not reachable from any `Zotero.DBConnection._connection`,
-so the harness's instance-level guard cannot close them. The likely owner is `dbTest`'s temporary
-databases in the corruption/recovery cases. The latest full run was clean, so the abort is
-intermittent; treat it as a warning, not a test failure: the suite has already reported and
-written its results when the blocker appears.
+`isCloseRequested: false`, and they are not reachable from a `Zotero.DBConnection._connection`.
+The test harness now wraps the shared `Sqlite` binding after Zotero initialises, records every
+raw connection with a caller stack, and closes any still open at quit. A tracked full run found
+five and closed them; the process exited without the abort. The stack is printed for any future
+occurrence, so the owner can be named. Treat a shutdown abort as a warning, not a test failure:
+the suite has already reported and written its results when the blocker appears.
 
 ## Full-suite quarantine gate
 
