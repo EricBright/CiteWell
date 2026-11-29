@@ -15,11 +15,16 @@ push target. The product branch may diverge without limit.
 
 ## Handoff 2026-11-29 (test clusters, modal root cause, roadmap cleanup)
 
-Compaction anchor. No new release; latest is still `v2026.11.28.000`. The test suite is close to
-green: the latest full run is **2697/2698**, the only failure is
+Compaction anchor. Release **`v2026.11.29.000`** is latest, tag on `fc5c881df`, three assets;
+installed `~/AppImages/citewell.appimage` is the published file, sha256
+`0faac33ce2d08aa7af761cfb2c1c32178913e791b99cba344f1d1ddcd996917c`, 128,063,992 bytes.
+`~/AppImages/release-2026.11.29.000/` holds the three assets. The `version` file is back to
+`2026.11.29.SOURCE`.
+
+The test suite is close to green: the latest full run is **2697/2698**, the only failure is
 `should trigger add events before modify events`, which is in `test/known-failures.txt`, and the
-`-k` gate exited 0. The shutdown abort did not appear on that run. `dbTest` alone is 67/67. Roadmap cleanup moved R8, R11, R15, R21 and
-R32 to Done; Now holds R6 only.
+`-k` gate exited 0. The shutdown abort did not appear on that run. `dbTest` alone is 67/67.
+Roadmap cleanup moved R8, R11, R15, R21 and R32 to Done; Now holds R6 only.
 
 **What was fixed today.**
 
