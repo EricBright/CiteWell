@@ -16,8 +16,9 @@ test/runtests.sh -k                  # full suite, accepting test/known-failures
 ```
 
 `-k` is the full-suite gate: every failure must be listed in `test/known-failures.txt`, and any new
-failure exits 1. Without `-k`, a batch must be green. A shutdown warning after a `-k` run means the
-tests finished but `dbTest` leaked connections; it is recorded in [failure-triage.md](failure-triage.md).
+failure exits 1. Without `-k`, a batch must be green. The harness force-closes any database
+connection a test left open and prints its creation stack. No shutdown abort has appeared since
+that guard, but the root cause is unconfirmed; see [failure-triage.md](failure-triage.md).
 
 There is no JS watcher: rerun `xtask build` after JavaScript changes. Test files are packed into the
 app image, so after editing a test run `xtask build` and then `ZOTERO_TEST=1 app/scripts/dir_build -p l -f`

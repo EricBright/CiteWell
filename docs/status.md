@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-11-28 · branch `citewell` · companion to
+Last updated 2026-11-29 · branch `citewell` · companion to
 [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
 This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -12,6 +12,35 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
+
+## Handoff 2026-11-29 (teardown instrumentation and roadmap cleanup)
+
+Compaction anchor. No new release; latest is still `v2026.11.28.000`. `dbTest` alone is green
+(67/67, exit 0), so the 11-28 guess that it leaked the three shutdown connections was wrong.
+`test/content/runtests.js` now tracks live `Zotero.DBConnection` instances while tests run and, at
+quit, prints the creation stack of any connection still open and force-closes it. This is a
+test-harness guard, not a confirmed root-cause fix: the abort is intermittent and has not
+reappeared. Latest full run: **2680/2698**, **18** failures, all in `test/known-failures.txt`,
+exit 0, no shutdown abort. The suite is still order-dependent; the list holds 27 names and 18 were
+active.
+
+Fixed today: the integration confirmation-dialog test failed in isolation because the suite-wide
+`Zotero.Prompt.confirm` stub (for the detached-citation audit) intercepted the prompt it meant to
+observe. The test restores that stub for its own body and reinstates it in `finally`;
+`integrationTest` is **39/39** alone and the case passes in the full run.
+
+Roadmap cleanup moved R8, R11, R15, R21 and R32 to Done; Now holds R6 only.
+
+**Next, in order.**
+
+1. Continue the cross-suite state reset: retraction cluster, settings, import/export, library tree,
+   and the isolated `shift-tab`; remove entries from `known-failures.txt` as they go green.
+2. Screenshots and README polish.
+3. Keep watching the shutdown guard: if a connection is ever printed, its creation stack names the
+   suite that left it open.
+
+See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
+for the remaining outcomes.
 
 ## Handoff 2026-11-28 (code quality and test triage; same day, after the release handoff below)
 

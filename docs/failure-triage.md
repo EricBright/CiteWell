@@ -217,9 +217,10 @@ groups are full-run state pollution, not isolated defects:
 - The remaining small groups (`certRevocations`, `debug`, `import`, `tabs`, `utilitiesInternal`,
   servers, `version`, `zotero`) also need isolation checks.
 
-The process still aborts at shutdown on three `test.sqlite#47–49` connections, almost certainly
-left by `dbTest`'s temporary databases. The suite now exits cleanly for ordinary batches; the
-full-run teardown needs `dbTest` to close those connections.
+The shutdown abort on three `test.sqlite#47–49` connections was provisionally blamed on
+`dbTest`'s temporary databases. On 2026-11-29 `dbTest` alone passed **67/67 with exit 0 and no
+abort**, so that attribution was wrong. The abort is intermittent and not tied to one suite; see
+[Teardown instrumentation](#teardown-instrumentation-2026-11-29).
 
 The practical conclusion: the full suite is **order-dependent**. Isolated batches are
 trustworthy; a single green run requires resetting more of the shared test state, not more app
@@ -247,20 +248,41 @@ settings, import/export, library tree and two integration cases all pass in isol
 integration suite now resets `currentDoc`/`currentWindow` in `beforeEach`, removing the leaked
 “command is already running” prompt.
 
+### Teardown instrumentation (2026-11-29)
+
+`dbTest` alone passed 67/67 with exit 0, so the three-connection abort was not reproducible by
+running that suite. To stop guessing, `test/content/runtests.js` now wraps `Zotero.DBConnection`
+while tests run: every instance records its creation stack, `closeDatabase()` removes it from the
+open set, and `quit()` closes `Zotero.DB` and then reports and force-closes any connection still
+open. This is a **test-harness guard**, not a product change and not a confirmed root-cause fix.
+The abort is intermittent, and "no abort" is not proof that no test leaked: a leftover connection
+is printed with its creation stack before it is closed, so the next occurrence names its owner.
+
+With the guard, the full run on 2026-11-29 reached **2680/2698** with **18** failures, all in
+`test/known-failures.txt`, and no shutdown abort. An earlier run the same day had 20, including
+`should display a confirmation dialog if an integration dialog is open and not pristine`. That
+test also failed alone: the suite-wide `Zotero.Prompt.confirm` stub, added to suppress the
+detached-citation audit, intercepted the confirmation this test meant to observe. The test now
+restores the stub for its own body and reinstates it in `finally`; `integrationTest` is **39/39**
+alone and the case passes in the full run.
+
 ## Full-suite quarantine gate
 
 `test/runtests.sh -k` reads `test/known-failures.txt` and accepts a run only when every failure is
-listed there and at least one failure was seen. Any unlisted failure exits 1. If the process
-aborts during shutdown, the gate still reports success but prints a warning; the three leaked
-`test.sqlite` connections are a `dbTest` teardown issue, not a product crash. The list is deliberately explicit; each entry is a full-run order
-artifact that passes in isolation, except `should shift-tab across the zotero pane`, which still
-fails alone and is recorded as known debt.
+listed there and at least one failure was seen. Any unlisted failure exits 1. The list holds 27
+names; the 2026-11-29 runs used 18 and 20 of them, because the failures are order-dependent. An
+entry that does not fail on a given run stays listed so the gate still accepts it when it returns;
+`should shift-tab across the zotero pane` is the one entry that also fails alone and is recorded
+as known debt. The harness closes the main database and force-closes any connection a test left
+open, printing the creation stack; no shutdown abort has appeared since that guard, but the root
+cause remains unconfirmed.
 
 Normal targeted runs are unchanged. Use `-k` for the full suite; use no flag for a batch that must
 be green.
 
 ### State reset, first steps
 
-`integrationTest` stubs the detached-citation prompt (`Zotero.Prompt.confirm` returns No) so the
-audit modal cannot block a full run, and `retractionsTest` reselects the user library before each
-test so a leftover collection selection cannot break the collection tree.
+`integrationTest` stubs the detached-citation audit prompt (`Zotero.Prompt.confirm` returns No)
+so the audit modal cannot block a full run; the confirmation-dialog test restores that stub for
+its own body so it still observes the prompt, then reinstates it. `retractionsTest` reselects the
+user library before each test so a leftover collection selection cannot break the collection tree.
