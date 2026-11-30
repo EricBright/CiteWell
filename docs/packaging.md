@@ -164,7 +164,11 @@ CiteWell versions by calendar date, not by a lineage number (D59):
 
 ### Publishing a release
 
-`xtask appimage` writes three assets and proves the update information landed:
+`xtask appimage` writes three assets and proves the update information landed. It also injects
+`X-AppImage-Version` from `version` into the desktop entry and adds a `SHA-1:` line to the zsync
+header: Gear Lever 4.6 reads both, while current `zsyncmake` writes only `File-Hash: SHA-256` and
+would otherwise show no version and no update. The zsync header carries both hashes, and the block
+checksums are untouched.
 
 | File | Purpose |
 |---|---|

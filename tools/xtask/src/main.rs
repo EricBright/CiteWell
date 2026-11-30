@@ -997,7 +997,24 @@ fn appimage_inner() -> Result<PathBuf, String> {
         .map_err(|e| format!("creating icon directory: {e}"))?;
     let desktop = root.join("packaging/citewell.desktop");
     let icon = root.join("packaging/citewell.png");
-    copy(&desktop, &appdir.join("citewell.desktop"))?;
+    let version = fs::read_to_string(root.join("version"))
+        .map_err(|e| format!("reading version: {e}"))?
+        .trim()
+        .trim_end_matches(".SOURCE")
+        .to_string();
+    if version.is_empty() {
+        return Err("version is empty".to_string());
+    }
+    let mut desktop_text = fs::read_to_string(&desktop)
+        .map_err(|e| format!("reading {}: {e}", desktop.display()))?;
+    if !desktop_text.lines().any(|line| line.starts_with("X-AppImage-Version=")) {
+        if !desktop_text.ends_with('\n') {
+            desktop_text.push('\n');
+        }
+        desktop_text.push_str(&format!("X-AppImage-Version={version}\n"));
+    }
+    fs::write(appdir.join("citewell.desktop"), desktop_text)
+        .map_err(|e| format!("writing desktop entry: {e}"))?;
     copy(&icon, &appdir.join("citewell.png"))?;
     copy(&icon, &appdir.join(".DirIcon"))?;
     copy(
@@ -1066,6 +1083,35 @@ fn appimage_inner() -> Result<PathBuf, String> {
         .map_err(|e| format!("running zsyncmake: {e}"))?;
     if !zsync_status.success() || !zsync.is_file() {
         return Err(format!("zsyncmake did not write {}", zsync.display()));
+    }
+
+    // Gear Lever 4.6.x reads the whole-file SHA-1 from the zsync header, while
+    // current zsyncmake writes only File-Hash: SHA-256. Add the standard SHA-1
+    // line so the same asset works with Gear Lever, AppImageUpdate and zsync.
+    let zsync_bytes = fs::read(&zsync)
+        .map_err(|e| format!("reading {}: {e}", zsync.display()))?;
+    let split = zsync_bytes
+        .windows(2)
+        .position(|window| window == b"\n\n")
+        .ok_or_else(|| format!("{} has no zsync header terminator", zsync.display()))?;
+    if !zsync_bytes[..split].windows(6).any(|window| window == b"SHA-1:") {
+        let output = Command::new("sha1sum")
+            .arg(&output)
+            .output()
+            .map_err(|e| format!("running sha1sum: {e}"))?;
+        if !output.status.success() {
+            return Err("sha1sum failed".to_string());
+        }
+        let sha1 = String::from_utf8_lossy(&output.stdout)
+            .split_whitespace()
+            .next()
+            .ok_or_else(|| "sha1sum produced no hash".to_string())?
+            .to_string();
+        let mut updated = Vec::with_capacity(zsync_bytes.len() + 48);
+        updated.extend_from_slice(&zsync_bytes[..split]);
+        updated.extend_from_slice(format!("\nSHA-1: {sha1}").as_bytes());
+        updated.extend_from_slice(&zsync_bytes[split..]);
+        fs::write(&zsync, updated).map_err(|e| format!("writing {}: {e}", zsync.display()))?;
     }
 
     let sum = Command::new("sha256sum")
