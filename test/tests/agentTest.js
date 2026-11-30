@@ -79,7 +79,7 @@ describe("Agent bridge", function () {
 	it("should roll back a write that fails through the endpoint", async function () {
 		let title = "Agent fault " + Zotero.Utilities.randomString();
 		let token = await Zotero.Server.Agent.getToken();
-		DBFault.install(1);
+		DBFault.installWrite(2);
 		let response;
 		try {
 			response = await Zotero.Server.Agent.Endpoint.prototype.init({

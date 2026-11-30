@@ -1460,7 +1460,7 @@ describe("Zotero.DB", function () {
 			var item = new Zotero.Item('book');
 			item.setField('title', title);
 
-			DBFault.install(1);
+			DBFault.installWrite(2);
 			var error = await getPromiseError(item.saveTx());
 			DBFault.restore();
 
@@ -1477,7 +1477,7 @@ describe("Zotero.DB", function () {
 			var subcollection = await createDataObject('collection', { parentID: collection.id });
 			var item = await createDataObject('item', { collections: [collection.id] });
 
-			DBFault.install(1);
+			DBFault.installWrite(2);
 			var error = await getPromiseError(collection.eraseTx());
 			DBFault.restore();
 

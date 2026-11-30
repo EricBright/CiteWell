@@ -1401,6 +1401,7 @@ var DBFault = {
 	_originalQueryAsync: null,
 	_originalExecuteTransaction: null,
 	_calls: 0,
+	_writes: 0,
 	_failAt: 0,
 
 	/**
@@ -1420,6 +1421,32 @@ var DBFault = {
 				throw new Error("Injected database fault at statement " + self._calls);
 			}
 			return self._originalQueryAsync.apply(this, args);
+		};
+	},
+
+	/**
+	 * Throw on the Nth write statement issued inside a transaction.
+	 *
+	 * The first write has already executed when the fault fires, so this proves the transaction
+	 * rolls a partial write back rather than merely aborting before any write.
+	 *
+	 * @param {Integer} failAt - 1-based write number
+	 */
+	installWrite: function (failAt) {
+		this.restore();
+		this._writes = 0;
+		this._failAt = failAt;
+		this._originalQueryAsync = Zotero.DB.queryAsync;
+		let self = this;
+		Zotero.DB.queryAsync = async function (sql, ...args) {
+			if (Zotero.DB.inTransaction()
+				&& /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql)) {
+				self._writes++;
+				if (self._writes === self._failAt) {
+					throw new Error("Injected database fault at write " + self._writes);
+				}
+			}
+			return self._originalQueryAsync.apply(this, [sql, ...args]);
 		};
 	},
 

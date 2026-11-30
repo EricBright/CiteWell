@@ -1321,3 +1321,65 @@ mod catalog_tests {
             .contains("duplicate preference key"));
     }
 }
+
+#[cfg(test)]
+mod agent_contract_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn manifest(extra: serde_json::Value) -> serde_json::Value {
+        let mut verb = json!({
+            "verb": "item.create",
+            "mcp": "create_item",
+            "description": "Create an item",
+            "mutating": true,
+            "writesLibrary": true,
+            "atomic": true,
+            "idempotent": false,
+            "params": {},
+            "required": []
+        });
+        for (key, value) in extra.as_object().unwrap() {
+            verb[key] = value.clone();
+        }
+        json!({ "version": 1, "verbs": [verb] })
+    }
+
+    #[test]
+    fn accepts_a_complete_library_writer() {
+        assert_eq!(validate_agent_manifest(&manifest(json!({}))).unwrap(), 1);
+    }
+
+    #[test]
+    fn rejects_a_library_writer_without_writes_library() {
+        let mut value = manifest(json!({}));
+        value["verbs"][0].as_object_mut().unwrap().remove("writesLibrary");
+        assert!(validate_agent_manifest(&value)
+            .unwrap_err()
+            .contains("missing writesLibrary"));
+    }
+
+    #[test]
+    fn rejects_a_non_atomic_writer_without_partial_text() {
+        let value = manifest(json!({"atomic": false}));
+        assert!(validate_agent_manifest(&value)
+            .unwrap_err()
+            .contains("no partial text"));
+    }
+
+    #[test]
+    fn rejects_an_atomic_writer_with_partial_text() {
+        let value = manifest(json!({"partial": "leftovers"}));
+        assert!(validate_agent_manifest(&value)
+            .unwrap_err()
+            .contains("atomic but declares partial"));
+    }
+
+    #[test]
+    fn rejects_a_reader_with_write_contract_fields() {
+        let value = manifest(json!({"writesLibrary": false, "atomic": true}));
+        assert!(validate_agent_manifest(&value)
+            .unwrap_err()
+            .contains("declares a write contract"));
+    }
+}
