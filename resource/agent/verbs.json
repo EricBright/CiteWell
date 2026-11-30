@@ -287,6 +287,35 @@
         "requestId": { "type": "string" }
       },
       "required": []
+    },
+    {
+      "verb": "job.cancel",
+      "mcp": "cancel_job",
+      "description": "Cancel a queued long operation. Running jobs cannot be cancelled.",
+      "summary": "Cancel a queued job",
+      "api": "agentJobs",
+      "mutating": true,
+      "writesLibrary": false,
+      "params": {
+        "jobID": { "type": "string" },
+        "requestId": { "type": "string" }
+      },
+      "required": []
+    },
+    {
+      "verb": "job.wait",
+      "mcp": "wait_for_job",
+      "description": "Wait up to 25 seconds for a job to finish, then return its current status.",
+      "summary": "Wait briefly for a job",
+      "api": "agentJobs",
+      "mutating": false,
+      "writesLibrary": false,
+      "params": {
+        "jobID": { "type": "string" },
+        "requestId": { "type": "string" },
+        "timeout": { "type": "number" }
+      },
+      "required": []
     }
   ]
 }

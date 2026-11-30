@@ -70,8 +70,8 @@ etag, `item.update` requires `ifMatch` (409 on a real conflict, 200 no-op on an 
 the CLI/MCP report **outcome unknown** after a lost reply instead of a false failure.
 `item.create`/`collection.create` take a durable `requestId` (schema 132, `agentRequests`).
 Long writes (`translate.save`, `item.addNote`, `item.attachFile`, `item.attachURL`) return a job
-when given `requestId` (schema 133, `agentJobs`), polled through `job.status`; a restart marks
-unfinished jobs `interrupted`. `agentTest` is **19/19**; CLI tests 10/10; dbTest+schemaTest
+when given `requestId` (schema 133, `agentJobs`), polled through `job.status`; `job.cancel`
+handles queued work, `job.wait` waits briefly, and a restart marks unfinished jobs `interrupted`. `agentTest` is **20/20**; CLI tests 10/10; dbTest+schemaTest
 106/106.
 
 **Next, in order.**

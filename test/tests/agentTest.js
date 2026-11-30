@@ -359,6 +359,41 @@ describe("Agent bridge", function () {
 		await parent.eraseTx();
 	});
 
+	it("should wait for a failed job and cancel a queued one", async function () {
+		let parent = await createDataObject('item');
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		let started = await Zotero.Server.Agent.dispatch("item.attachFile", {
+			key: parent.key,
+			path: "/no/such/waited-file",
+			requestId,
+		});
+		let waited = await Zotero.Server.Agent.dispatch("job.wait", {
+			jobID: started.jobID,
+			timeout: 5,
+		});
+		assert.equal(waited.status, "error");
+		assert.include(waited.error, "File not found");
+
+		let cancelError = await getPromiseError(Zotero.Server.Agent.dispatch("job.cancel", {
+			jobID: started.jobID,
+		}));
+		assert.equal(cancelError.status, 409);
+
+		let queuedID = "job-" + Zotero.Utilities.randomString(16);
+		let queuedRequest = "req-" + Zotero.Utilities.randomString();
+		await Zotero.DB.queryAsync(
+			"INSERT INTO agentJobs (jobID, requestID, method, scope, payloadHash, status) "
+				+ "VALUES (?, ?, 'item.addNote', 'library:1', 'test', 'queued')",
+			[queuedID, queuedRequest]
+		);
+		let cancelled = await Zotero.Server.Agent.dispatch("job.cancel", {
+			requestId: queuedRequest,
+		});
+		assert.equal(cancelled.status, "cancelled");
+		await Zotero.DB.queryAsync("DELETE FROM agentJobs WHERE jobID=?", [queuedID]);
+		await parent.eraseTx();
+	});
+
 	it("should roll back a write that fails through the endpoint", async function () {
 		let title = "Agent fault " + Zotero.Utilities.randomString();
 		let token = await Zotero.Server.Agent.getToken();

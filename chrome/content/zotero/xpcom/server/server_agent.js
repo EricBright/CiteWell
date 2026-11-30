@@ -73,7 +73,9 @@ const AGENT_HANDLERS = {
 	'ui.select': '_uiSelect',
 	'ui.open': '_uiOpen',
 	'ui.notify': '_uiNotify',
-	'job.status': '_jobStatus'
+	'job.status': '_jobStatus',
+	'job.cancel': '_jobCancel',
+	'job.wait': '_jobWait'
 };
 
 Zotero.Server.Agent = {
@@ -412,9 +414,15 @@ Zotero.Server.Agent = {
 		await Zotero.Promise.delay(0);
 		try {
 			await Zotero.DB.queryAsync(
-				"UPDATE agentJobs SET status='running', updatedAt=CURRENT_TIMESTAMP WHERE jobID=?",
+				"UPDATE agentJobs SET status='running', updatedAt=CURRENT_TIMESTAMP "
+					+ "WHERE jobID=? AND status='queued'",
 				[jobID]
 			);
+			let changed = await Zotero.DB.valueQueryAsync("SELECT changes()");
+			if (!changed) {
+				// Cancelled before it started, or another runner took it.
+				return;
+			}
 			let result = await fn();
 			await Zotero.DB.queryAsync(
 				"UPDATE agentJobs SET status='done', result=?, updatedAt=CURRENT_TIMESTAMP "
@@ -437,7 +445,7 @@ Zotero.Server.Agent = {
 		}
 	},
 
-	_jobStatus: async function ({ jobID, requestId } = {}) {
+	_jobRow: async function ({ jobID, requestId } = {}) {
 		if (!jobID && !requestId) {
 			throw new AgentError(400, "jobID or requestId is required");
 		}
@@ -447,7 +455,44 @@ Zotero.Server.Agent = {
 		if (!row) {
 			throw new AgentError(404, "Job not found");
 		}
-		return this._jobReply(row);
+		return row;
+	},
+
+	_jobStatus: async function (params = {}) {
+		return this._jobReply(await this._jobRow(params));
+	},
+
+	_jobCancel: async function (params = {}) {
+		let row = await this._jobRow(params);
+		if (row.status === "cancelled") {
+			return this._jobReply(row);
+		}
+		if (row.status !== "queued") {
+			throw new AgentError(409, `Cannot cancel a ${row.status} job`);
+		}
+		await Zotero.DB.queryAsync(
+			"UPDATE agentJobs SET status='cancelled', updatedAt=CURRENT_TIMESTAMP "
+				+ "WHERE jobID=? AND status='queued'",
+			[row.jobID]
+		);
+		return this._jobReply(await this._jobRow({ jobID: row.jobID }));
+	},
+
+	_jobWait: async function ({ jobID, requestId, timeout = 20 } = {}) {
+		timeout = Math.max(1, Math.min(parseInt(timeout) || 20, 25));
+		let deadline = Date.now() + timeout * 1000;
+		while (true) {
+			let row = await this._jobRow({ jobID, requestId });
+			if (["done", "error", "cancelled", "interrupted"].includes(row.status)) {
+				return this._jobReply(row);
+			}
+			if (Date.now() >= deadline) {
+				let reply = this._jobReply(row);
+				reply.timedOut = true;
+				return reply;
+			}
+			await Zotero.Promise.delay(100);
+		}
 	},
 
 	_createItem: async function ({

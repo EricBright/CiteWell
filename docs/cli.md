@@ -108,7 +108,8 @@ profile. The CLI fetches the server ID itself for writes.
   `4` outcome unknown (the request may have been sent and executed; inspect before retrying).
 - Use `--pretty` for readable JSON, or leave it off and pipe to `jq`.
 - Pass `requestId` to a long write to start a job, then poll with
-  `citewell agent job.status --params '{"jobID":"…"}'`.
+  `citewell agent job.status --params '{"jobID":"…"}'` or wait briefly with
+  `citewell agent job.wait --params '{"jobID":"…","timeout":20}'`.
 - Every `agent` call is audited in `<data-dir>/agent-actions.log`.
 
 ## Limits

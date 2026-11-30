@@ -58,9 +58,11 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
   different payload, method or scope is **409**. Requests are kept for **7 days**.
 - Long writes — `translate.save`, `item.addNote`, `item.attachFile` and `item.attachURL` — return
   `{ jobID, status: "queued" }` when given a `requestId`, and run in the background. Poll
-  `job.status` by `jobID` or `requestId`; status is `queued`, `running`, `done`, `error` or
-  `interrupted`. A job left running when the app restart is marked `interrupted`; inspect before
-  starting a new one. Jobs are kept for **7 days**.
+  `job.status` by `jobID` or `requestId`; status is `queued`, `running`, `done`, `error`,
+  `cancelled` or `interrupted`. `job.cancel` cancels a queued job only; a running job cannot be
+  stopped safely. `job.wait` blocks up to 25 seconds and returns the current status, with
+  `timedOut: true` if the job is still running. A job left running when the app restarts is marked
+  `interrupted`; inspect before starting a new one. Jobs are kept for **7 days**.
 
 ## Authentication and safety
 
@@ -124,6 +126,8 @@ did not save.
 | `ui.open` | `open_item` | Select and open an item or note | ZoteroPane.viewItems, Zotero_Tabs |
 | `ui.notify` | `notify` | Short in-app message so the person sees what happened | Zotero.ProgressWindow |
 | `job.status` | `get_job` | Job status and result | agentJobs |
+| `job.cancel` | `cancel_job` | Cancel a queued job | agentJobs |
+| `job.wait` | `wait_for_job` | Wait briefly for a job | agentJobs |
 <!-- END AGENT VERBS -->
 
 `item.create` accepts the natural shape (`itemType`, `fields`, `creators`, `tags`, `collections`)
