@@ -67,10 +67,11 @@ enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Run the Phase 3 one-off SIGKILL experiment described in
-   [data-hardening.md](data-hardening.md#phase-3--kill-do-not-quit). Strata's three passes agreed
-   the durability gap is real but a permanent child-process suite is disproportionate; commit a
-   harness only if the one-off finds a reproducible failure.
+1. Fix the Phase 3 finding: the one-off SIGKILL produced 101 note attachments for 100 source
+   notes, one title duplicated. The window is between the attachment commit and the checkpoint
+   write. Add a deterministic regression that throws in `onCheckpoint` after the first note,
+   then resume and require no duplicate; fix the resume path with a transactional checkpoint or
+   a title-plus-content check. Do not build the permanent SIGKILL harness until this is green.
 2. Remove known-failure entries once they stay green; the focus artifacts still need an idle
    desktop.
 3. Screenshots and README polish.

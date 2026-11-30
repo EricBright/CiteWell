@@ -180,6 +180,20 @@ data dir, stale hash, or a resume that silently ignores the checkpoint. Build a 
 only if this experiment finds a reproducible durability failure; the throwaway script and probe
 tests are not committed.
 
+**Experiment result 2026-11-30.** The one-off ran: a child import was killed after the first note
+checkpoint, the same data directory was reopened, and the merge resumed. The source hash was
+unchanged and `catalogueIntegrity` was clean, but the destination had **101 note attachments for
+100 source notes**; one title appeared twice (`phase3 note 6` in one run, `phase3 note 11` in
+another). The window is between `Attachments.importFromFile()` committing the note and
+`onCheckpoint()` writing the JSON: a kill in that gap leaves a committed note unrecorded, and the
+resume imports it again. The existing simulated kills throw on the progress line **after** the
+checkpoint, so they never exercise this gap.
+
+The next step is a deterministic regression, not a permanent SIGKILL harness: throw inside
+`onCheckpoint` after the first note has committed, resume, and require no duplicate. The fix
+belongs in the resume path — either a transactional checkpoint or a title-plus-content check for
+an already-imported note before importing it again.
+
 ## First stoppable slice
 
 Connection ownership, two fault scenarios and the checker, with the transaction boundary asserted
