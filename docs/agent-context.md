@@ -4,7 +4,7 @@ Read this after `AGENTS.md`. The README is the human front page; this page holds
 needs before touching code.
 
 CiteWell is a citation catalogue built on Zotero's engine. The branch is `citewell`; the version
-file is `2026.11.30.002.SOURCE` between releases. Current state and pitfalls: [status.md](status.md).
+file is `2026.11.30.SOURCE` between releases. Current state and pitfalls: [status.md](status.md).
 
 ## Commands
 

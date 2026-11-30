@@ -16,8 +16,9 @@ push target. The product branch may diverge without limit.
 ## Handoff 2026-11-30 (R40/R41 complete; release 2026.11.30.000)
 
 Compaction anchor. Release **`v2026.11.30.002`** is the latest (published 2026-11-30); tag
-`v2026.11.30.002` points at the corrective release commit; `version` is back to
-`2026.11.30.SOURCE`. Branch `citewell`, pushed to `origin/citewell`. The corrective releases fix
+`v2026.11.30.002` points at corrective release commit `c5a3b7903`; `version` is back to
+`2026.11.30.SOURCE`. `.001` is superseded; its Gear Lever metadata was right but its internal
+`application.ini` still named the previous version. Branch `citewell`, pushed to `origin/citewell`. The corrective releases fix
 Gear Lever compatibility: the AppImage desktop entry carries `X-AppImage-Version`, the zsync header
 carries `SHA-1:` alongside `File-Hash: SHA-256`, and `xtask appimage` refuses a staged app whose
 `application.ini` version does not match `version`. R40 and R41 are complete; the next session should start from this
