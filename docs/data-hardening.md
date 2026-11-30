@@ -189,10 +189,14 @@ another). The window is between `Attachments.importFromFile()` committing the no
 resume imports it again. The existing simulated kills throw on the progress line **after** the
 checkpoint, so they never exercise this gap.
 
-The next step is a deterministic regression, not a permanent SIGKILL harness: throw inside
-`onCheckpoint` after the first note has committed, resume, and require no duplicate. The fix
-belongs in the resume path — either a transactional checkpoint or a title-plus-content check for
-an already-imported note before importing it again.
+**Fixed the same day.** Imported notes now use `citewell-note-<source itemID>` as their stored
+file base name. The attachment row and the token commit together, so a resume can query the exact
+`storage:` path and skip a note whose checkpoint write was lost. The regression
+"should not duplicate a note committed just before a failed checkpoint" removes one committed note
+from the checkpoint, resumes, and requires three unique notes; `importTest` is 23/23. Strata's
+code pass confirmed the window is closed and named the remaining edge cases: notes imported by an
+older build have no token (legacy title fallback only), and a token row whose file is missing is
+still skipped. Those are follow-ups, not reasons to keep the permanent SIGKILL harness.
 
 ## First stoppable slice
 
@@ -202,9 +206,10 @@ for each scenario. **5–8 focused days.** It proves ownership and transactional
 
 ## Estimates
 
-The 2026-11-27 calibration note applies the 3–4× discount only to repetitive, test-backed work.
-Phase 1 and the checker get that discount; fault injection and crash testing are exploratory and
-do not.
+The 2026-11-27 calibration note's 3–4× discount is a floor, not the norm. The 2026-11-30 addendum
+records 10–20× against these estimates for the same repo, because the plan, harness and validators
+already existed. The table stays as an upper bound; treat the first commit-to-commit interval as
+the real calibration.
 
 | Scope | Working days | Calendar at ~6 focused h/day |
 |---|---:|---:|

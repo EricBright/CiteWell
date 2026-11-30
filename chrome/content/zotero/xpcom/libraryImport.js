@@ -1237,6 +1237,22 @@ Zotero.LibraryImport = {
 			}
 			let parent = note.parentItemID ? itemMap.get(note.parentItemID) : null;
 			let title = note.title || (parent?.getField("title") || "Note");
+			// Source note rows have no key column; itemID is stable for a given source hash.
+			let noteToken = "citewell-note-" + note.itemID;
+			if (resumeState) {
+				// The attachment commit and the checkpoint write are not atomic. The token in
+				// the stored filename makes an already-committed note findable even when the
+				// crash landed between the two.
+				let existingID = await Zotero.DB.valueQueryAsync(
+					"SELECT itemID FROM itemAttachments WHERE path=?",
+					["storage:" + noteToken + ".html"]
+				);
+				if (existingID) {
+					processedNoteIDs.add(note.itemID);
+					await onCheckpoint?.({ status: "notes", notes: [...processedNoteIDs] });
+					continue;
+				}
+			}
 			if (legacyNoteResume && parent && this._hasChildAttachment(parent, title, "text/html")) {
 				continue;
 			}
@@ -1253,6 +1269,7 @@ Zotero.LibraryImport = {
 					title,
 					contentType: "text/html",
 					charset: "UTF-8",
+					fileBaseName: noteToken,
 				});
 				notesCount++;
 				processedNoteIDs.add(note.itemID);

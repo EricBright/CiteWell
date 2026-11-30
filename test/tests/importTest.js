@@ -768,6 +768,89 @@ describe("Library import", function () {
 		}
 	});
 
+	it("should not duplicate a note committed just before a failed checkpoint", async function () {
+		this.timeout(120000);
+		let source = OS.Path.join(Zotero.DataDirectory.dir, "commit-gap-source");
+		try {
+			await resetData();
+			await Zotero.File.createDirectoryIfMissingAsync(source);
+			let parent = new Zotero.Item("book");
+			parent.libraryID = 1;
+			parent.setField("title", "Commit gap parent");
+			await parent.saveTx();
+			for (let i = 0; i < 3; i++) {
+				let note = new Zotero.Item("note");
+				note.libraryID = 1;
+				note.parentID = parent.id;
+				note.setNote("<p>Commit gap note " + i + "</p>");
+				await note.saveTx();
+			}
+			await Zotero.DB.queryAsync("PRAGMA wal_checkpoint(TRUNCATE)");
+			await IOUtils.copy(
+				Zotero.DataDirectory.getDatabase(),
+				OS.Path.join(source, "zotero.sqlite")
+			);
+			let sourceDb = OS.Path.join(source, "zotero.sqlite");
+			let sourceHash = await Zotero.LibraryImport.hashFile(sourceDb);
+
+			await resetData();
+			let existing = new Zotero.Item("book");
+			existing.libraryID = 1;
+			existing.setField("title", "Commit gap destination fixture");
+			await existing.saveTx();
+
+			let killed = await getPromiseError(Zotero.LibraryImport.merge(source, {
+				onProgress: line => {
+					if (/^Notes: 2\//.test(line)) {
+						throw new Error("simulated crash after the second checkpoint");
+					}
+				},
+			}));
+			assert.ok(killed, "the simulated crash should abort the first pass");
+
+			let checkpoint = null;
+			for (let path of await IOUtils.getChildren(Zotero.LibraryImport.mergeSessionsDir)) {
+				let data = JSON.parse(await Zotero.File.getContentsAsync(path));
+				if (String(data.source || "").replace(/\/+$/, "") === String(source).replace(/\/+$/, "")
+					&& data.sourceHash === sourceHash && Array.isArray(data.notes)) {
+					checkpoint = data;
+				}
+			}
+			assert.ok(checkpoint, "the interrupted pass must keep its notes checkpoint");
+			assert.lengthOf(checkpoint.notes, 2,
+				`checkpoint notes=${JSON.stringify(checkpoint.notes)}`);
+
+			// Drop the second note from the checkpoint: its attachment committed, but a
+			// crash before the checkpoint write would leave it unrecorded. Make this the
+			// newest checkpoint so the resume selects it.
+			checkpoint.notes = [checkpoint.notes[0]];
+			checkpoint.createdAt = new Date(Date.now() + 1000).toISOString();
+			await Zotero.File.putContentsAsync(
+				Zotero.LibraryImport._checkpointPath(checkpoint.id),
+				JSON.stringify(checkpoint)
+			);
+
+			await Zotero.LibraryImport.merge(source);
+			let titles = await Zotero.DB.columnQueryAsync(
+				"SELECT v.value FROM itemAttachments a "
+					+ "JOIN itemData d ON d.itemID=a.itemID "
+					+ "JOIN itemDataValues v ON v.valueID=d.valueID "
+					+ "JOIN fields f ON f.fieldID=d.fieldID "
+					+ "WHERE f.fieldName='title' AND v.value LIKE ?",
+				["Commit gap note %"]
+			);
+			assert.lengthOf(titles, 3,
+				"a resume must not import a committed note that the checkpoint missed");
+			assert.equal(new Set(titles).size, 3, "every note must appear exactly once");
+		}
+		finally {
+			await resetData();
+			await IOUtils.remove(source, { recursive: true, ignoreAbsent: true });
+			Zotero.LibraryImport._identityKeys = null;
+			Zotero.LibraryImport._identityGroups = null;
+		}
+	});
+
 	it("should resume after a kill during the attachment pass with its annotations", async function () {
 		this.timeout(120000);
 		let source = OS.Path.join(Zotero.DataDirectory.dir, "kill-attachment-source");
