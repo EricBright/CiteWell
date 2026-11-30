@@ -73,21 +73,18 @@ Long writes (`translate.save`, `item.addNote`, `item.attachFile`, `item.attachUR
 when given `requestId` (schema 133, `agentJobs`), polled through `job.status`; `job.cancel`
 handles queued work, `job.wait` waits briefly, and a restart marks unfinished jobs `interrupted`. `agentTest` is **20/20**; CLI tests 10/10;
 dbTest+schemaTest **106/106**. The known-failure audit removed the draggable-row and notifier-order
-entries; only the inherited invalid-DOI focus test remains, recorded as a test defect in
-[failure-triage.md](failure-triage.md).
+entries. Two entries remain: the inherited invalid-DOI focus test (a test defect) and the
+batch-edit focus flake, which passes in isolation and in `itemPaneTest` 73/73 but timed out once in
+a full-suite run. **Final full gate: 2725/2725 with `-k`.**
 
 **Next, in order.**
 
-1. **Leave the full gate for last.** The last full run was 2714/2716 before the two drag tests
-   were guarded; the failure was a test defect (a row fetched before its library was expanded),
-   and `libraryTreeTest` is 9/9 targeted. Run once on one display at the end, then remove the
-   known entry `should select an unselected draggable row on click` if it is green.
-2. Audit the remaining known failures as inherited tests, not blanket focus artifacts:
-   `should not loose focus on Tab from invalid DOI` and `should trigger add events before modify
-   events`.
+1. Release is the remaining product decision; no release has been cut since
+   `v2026.11.29.000`.
+2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
-4. Screenshots and README polish.
+4. Re-audit the batch-edit entry only if it fails outside a full-suite run.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

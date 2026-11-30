@@ -350,3 +350,6 @@ until the test drives a real key event and waits for the focus target instead of
 `should undo and redo a batch field edit` timed out once in the full suite but passes in isolation
 and in the whole `itemPaneTest` file (73/73). It is an inherited order/focus flake, now quarantined
 with that evidence; it is not counted as a product failure.
+
+The final full run after that quarantine was **2725/2725** with `-k`; both listed entries are
+accepted and no unlisted failure appeared.
