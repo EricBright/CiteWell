@@ -322,8 +322,12 @@ listed there and at least one failure was seen. Any unlisted failure exits 1. Th
 three focus/order artifacts, so a fixed cluster cannot silently return; a returning failure fails
 the gate and is re-accepted only after inspection. The harness closes the main database and
 force-closes any connection a test left open, printing the creation stack. Moving a test window to
-another display reliably produces these failures: the drag and tab tests lose focus, not product
-behaviour. Run the full suite on one display, or accept them as known.
+another display reliably produces some of these failures, but not all are product or focus
+artifacts: `should drag an unselected collection without selecting it` failed because the test
+asked for a collection row before expanding its library, so the row was not rendered. That is a
+test defect, now guarded with `expandToCollection()` and an explicit row assertion. The sibling
+`should select an unselected draggable row on click` has the same guard and is a candidate to
+leave the known list after a clean full gate.
 
 Normal targeted runs are unchanged. Use `-k` for the full suite; use no flag for a batch that must
 be green.

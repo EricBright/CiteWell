@@ -84,7 +84,11 @@ describe("Zotero.LibraryTree", function() {
 		
 		it("should select an unselected draggable row on click", async function () {
 			var collection = await createDataObject('collection');
-			var rowEl = cv.tree.getRowElement(cv.getRowIndexByID("C" + collection.id));
+			assert.isTrue(await cv.expandToCollection(collection.id));
+			var row = cv.getRowIndexByID("C" + collection.id);
+			assert.isNumber(row, "the collection row must be in the tree");
+			var rowEl = cv.tree.getRowElement(row);
+			assert.ok(rowEl, "the collection row must be rendered");
 			rowEl.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true, button: 0 }));
 			assert.equal(zp.getCollectionTreeRows()[0].id, "L" + Zotero.Libraries.userLibraryID);
 			rowEl.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true, button: 0 }));
