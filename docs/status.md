@@ -15,11 +15,12 @@ push target. The product branch may diverge without limit.
 
 ## Handoff 2026-11-30 (R40/R41 complete; release 2026.11.30.000)
 
-Compaction anchor. Release **`v2026.11.30.001`** is the latest (published 2026-11-30); tag
-`v2026.11.30.001` points at corrective release commit `9f2bb8780`; `version` is back to
-`2026.11.30.SOURCE`. Branch `citewell`, pushed to `origin/citewell`. The `.001` release fixes
-Gear Lever compatibility: the AppImage desktop entry now carries `X-AppImage-Version`, and the
-zsync header carries a `SHA-1:` line as well as `File-Hash: SHA-256`. R40 and R41 are complete; the next session should start from this
+Compaction anchor. Release **`v2026.11.30.002`** is the latest (published 2026-11-30); tag
+`v2026.11.30.002` points at the corrective release commit; `version` is back to
+`2026.11.30.SOURCE`. Branch `citewell`, pushed to `origin/citewell`. The corrective releases fix
+Gear Lever compatibility: the AppImage desktop entry carries `X-AppImage-Version`, the zsync header
+carries `SHA-1:` alongside `File-Hash: SHA-256`, and `xtask appimage` refuses a staged app whose
+`application.ini` version does not match `version`. R40 and R41 are complete; the next session should start from this
 page and [roadmap.md](../roadmap.md), not from the old data-hardening handoff.
 
 **R40, write retries and conflicts.** The bridge is `/agent/v2` (v1 is gone; the CLI, lo-core,

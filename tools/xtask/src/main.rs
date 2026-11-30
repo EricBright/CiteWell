@@ -1005,6 +1005,14 @@ fn appimage_inner() -> Result<PathBuf, String> {
     if version.is_empty() {
         return Err("version is empty".to_string());
     }
+    let application_ini = fs::read_to_string(staged.join("app/application.ini"))
+        .map_err(|e| format!("reading staged application.ini: {e}"))?;
+    if !application_ini.lines().any(|line| line == format!("Version={version}") || line.starts_with(&format!("Version={version}."))) {
+        return Err(format!(
+            "staged app version does not match {version}; run `cargo run -p xtask -- build` and \
+             `ZOTERO_TEST=1 app/scripts/dir_build -p l -f` after changing version"
+        ));
+    }
     let mut desktop_text = fs::read_to_string(&desktop)
         .map_err(|e| format!("reading {}: {e}", desktop.display()))?;
     if !desktop_text.lines().any(|line| line.starts_with("X-AppImage-Version=")) {

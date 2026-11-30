@@ -168,7 +168,8 @@ CiteWell versions by calendar date, not by a lineage number (D59):
 `X-AppImage-Version` from `version` into the desktop entry and adds a `SHA-1:` line to the zsync
 header: Gear Lever 4.6 reads both, while current `zsyncmake` writes only `File-Hash: SHA-256` and
 would otherwise show no version and no update. The zsync header carries both hashes, and the block
-checksums are untouched.
+checksums are untouched. It also refuses to package a staged app whose `application.ini` version
+does not match `version`, so the shipped About version cannot drift from the release metadata.
 
 | File | Purpose |
 |---|---|
