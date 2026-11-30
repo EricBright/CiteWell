@@ -50,6 +50,9 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
 - `item.get` returns an `etag`; `item.update` requires `ifMatch` and returns **409** when the item
   changed. An exact retry with the old etag is a no-op **200** when the current item already equals
   the requested payload, so a retry of the same update is safe; a different stale payload is not.
+- Once a request has been sent, a lost reply is **`outcome unknown`** (CLI exit 4, MCP `isError`),
+  not a failure. The CLI never replays a mutation after that point; inspect the library before
+  deciding to repeat it. Read-only calls may be retried.
 
 ## Authentication and safety
 

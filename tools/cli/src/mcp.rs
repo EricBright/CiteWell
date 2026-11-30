@@ -135,8 +135,12 @@ fn call_tool(client: &Client, token: &str, params: &Value) -> Result<Value, (i64
             "content": [{ "type": "text", "text": serde_json::to_string_pretty(&result).unwrap_or_default() }],
             "isError": false
         })),
-        Err((_, message)) => Ok(json!({
-            "content": [{ "type": "text", "text": message }],
+        Err((code, message)) => Ok(json!({
+            "content": [{ "type": "text", "text": if code == 4 {
+                format!("outcome unknown: {message}")
+            } else {
+                message
+            } }],
             "isError": true
         })),
     }

@@ -61,9 +61,14 @@ it throws on the Nth statement or the Nth write inside a transaction, and again 
 `dbTest` has item-save, collection-delete, tag-rename, merge and attachment-import tests on both
 sides plus four planted-corruption tests for `CatalogueIntegrity`, **81/81**. `agentTest` drives `item.create` through the endpoint
 with a write fault and asserts a 500 with no row, and returns created items plus failures for a
-partial `translate.save`, **11/11**. `verbs.json` declares
+partial `translate.save`, **13/13**. `verbs.json` declares
 `writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
 enforces it and has unit tests; MCP tools expose `idempotentHint`.
+
+**R40 in progress.** The agent bridge is now `/agent/v2`: `item.get` returns a content etag,
+`item.update` requires `ifMatch` (409 on a real conflict, 200 no-op on an exact retry), and the
+CLI/MCP report **outcome unknown** after a lost reply instead of a false failure, without replaying
+a mutation. The durable `agentRequests` table and create-only idempotency are the next R40 step.
 
 **Next, in order.**
 

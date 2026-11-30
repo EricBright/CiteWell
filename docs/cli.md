@@ -104,7 +104,8 @@ profile. The CLI fetches the server ID itself for writes.
 ## For agents
 
 - stdout is the response body and nothing else; diagnostics go to stderr.
-- Exit codes: `0` success, `1` the app returned an error, `2` usage, `3` no connection.
+- Exit codes: `0` success, `1` the app returned an error, `2` usage, `3` no connection,
+  `4` outcome unknown (the request may have been sent and executed; inspect before retrying).
 - Use `--pretty` for readable JSON, or leave it off and pipe to `jq`.
 - Every `agent` call is audited in `<data-dir>/agent-actions.log`.
 

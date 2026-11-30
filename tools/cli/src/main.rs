@@ -33,8 +33,10 @@ fn main() -> ExitCode {
     }
 }
 
-/// Exit codes are part of the interface: 1 = the app said no, 2 = usage, 3 = no connection.
+/// Exit codes are part of the interface: 1 = the app said no, 2 = usage, 3 = no connection,
+/// 4 = outcome unknown (the request may have been executed; inspect before retrying).
 type CliError = (u8, String);
+const OUTCOME_UNKNOWN: u8 = 4;
 
 fn usage() -> CliError {
     (
@@ -169,15 +171,17 @@ impl Client {
         request.push_str("\r\n");
         request.push_str(body);
 
-        stream
-            .write_all(request.as_bytes())
-            .map_err(|e| (3, format!("citewell: write failed: {e}")))?;
+        stream.write_all(request.as_bytes()).map_err(|e| (OUTCOME_UNKNOWN, format!(
+            "citewell: outcome unknown: the request may have been sent before the write failed ({e}); inspect before retrying"
+        )))?;
 
         let mut raw = Vec::new();
-        stream
-            .read_to_end(&mut raw)
-            .map_err(|e| (3, format!("citewell: read failed: {e}")))?;
-        parse_response(&raw).map_err(|e| (1, format!("citewell: malformed response: {e}")))
+        stream.read_to_end(&mut raw).map_err(|e| (OUTCOME_UNKNOWN, format!(
+            "citewell: outcome unknown: the request was sent but no reply arrived ({e}); inspect before retrying"
+        )))?;
+        parse_response(&raw).map_err(|e| (OUTCOME_UNKNOWN, format!(
+            "citewell: outcome unknown: the request was sent but the reply was unreadable ({e}); inspect before retrying"
+        )))
     }
 
     fn agent_call(
@@ -676,4 +680,27 @@ mod tests {
     fn rejects_garbage() {
         assert!(parse_response(b"not http\r\n\r\n").is_err());
     }
+    #[test]
+    fn a_lost_reply_is_an_unknown_outcome() {
+        use std::net::TcpListener;
+        use std::thread;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let handle = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buffer = [0u8; 4096];
+            let _ = stream.read(&mut buffer);
+            // Drop the connection without a reply.
+        });
+        let client = Client::new(&format!("http://127.0.0.1:{port}")).unwrap();
+        let error = match client.request("POST", "/agent/v2", Some("{}"), &[]) {
+            Ok(_) => panic!("a lost reply must not produce a response"),
+            Err(error) => error,
+        };
+        assert_eq!(error.0, OUTCOME_UNKNOWN);
+        assert!(error.1.contains("outcome unknown"), "{}", error.1);
+        handle.join().unwrap();
+    }
+
 }
