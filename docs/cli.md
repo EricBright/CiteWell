@@ -107,6 +107,8 @@ profile. The CLI fetches the server ID itself for writes.
 - Exit codes: `0` success, `1` the app returned an error, `2` usage, `3` no connection,
   `4` outcome unknown (the request may have been sent and executed; inspect before retrying).
 - Use `--pretty` for readable JSON, or leave it off and pipe to `jq`.
+- Pass `requestId` to a long write to start a job, then poll with
+  `citewell agent job.status --params '{"jobID":"…"}'`.
 - Every `agent` call is audited in `<data-dir>/agent-actions.log`.
 
 ## Limits

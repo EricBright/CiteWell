@@ -2575,6 +2575,11 @@ Zotero.Schema = new function () {
 				await Zotero.DB.queryAsync("CREATE TABLE IF NOT EXISTS agentRequests (\n    requestID TEXT PRIMARY KEY,\n    method TEXT NOT NULL,\n    scope TEXT NOT NULL,\n    payloadHash TEXT NOT NULL,\n    status TEXT NOT NULL,\n    result TEXT,\n    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)");
 				await Zotero.DB.queryAsync("CREATE INDEX IF NOT EXISTS agentRequests_createdAt ON agentRequests(createdAt)");
 			}
+			else if (i == 133) {
+				await Zotero.DB.queryAsync("CREATE TABLE IF NOT EXISTS agentJobs (\n    jobID TEXT PRIMARY KEY,\n    requestID TEXT UNIQUE,\n    method TEXT NOT NULL,\n    scope TEXT NOT NULL,\n    payloadHash TEXT NOT NULL,\n    status TEXT NOT NULL,\n    result TEXT,\n    error TEXT,\n    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)");
+				await Zotero.DB.queryAsync("CREATE INDEX IF NOT EXISTS agentJobs_status ON agentJobs(status)");
+				await Zotero.DB.queryAsync("CREATE INDEX IF NOT EXISTS agentJobs_createdAt ON agentJobs(createdAt)");
+			}
 		}
 		
 		await _updateDBVersion('userdata', toVersion);

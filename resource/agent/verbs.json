@@ -91,7 +91,8 @@
       "partial": "The Markdown file may exist without an attachment row if the row write fails.",
       "params": {
         "key": { "type": "string" },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "requestId": { "type": "string" }
       },
       "required": ["key", "text"]
     },
@@ -109,7 +110,8 @@
       "params": {
         "key": { "type": "string" },
         "path": { "type": "string" },
-        "title": { "type": "string" }
+        "title": { "type": "string" },
+        "requestId": { "type": "string" }
       },
       "required": ["key", "path"]
     },
@@ -127,7 +129,8 @@
       "params": {
         "key": { "type": "string" },
         "url": { "type": "string" },
-        "title": { "type": "string" }
+        "title": { "type": "string" },
+        "requestId": { "type": "string" }
       },
       "required": ["key", "url"]
     },
@@ -145,7 +148,8 @@
       "params": {
         "identifier": { "type": "string" },
         "collections": { "type": "array" },
-        "saveAttachments": { "type": "boolean" }
+        "saveAttachments": { "type": "boolean" },
+        "requestId": { "type": "string" }
       },
       "required": ["identifier"]
     },
@@ -269,6 +273,20 @@
         "text": { "type": "string" }
       },
       "required": ["text"]
+    },
+    {
+      "verb": "job.status",
+      "mcp": "get_job",
+      "description": "Fetch the status and result of a long operation started with a requestId.",
+      "summary": "Job status and result",
+      "api": "agentJobs",
+      "mutating": false,
+      "writesLibrary": false,
+      "params": {
+        "jobID": { "type": "string" },
+        "requestId": { "type": "string" }
+      },
+      "required": []
     }
   ]
 }

@@ -284,6 +284,81 @@ describe("Agent bridge", function () {
 		assert.equal(rejected[0].reason.status, 409);
 	});
 
+	it("should run a long translate.save as a job", async function () {
+		let OriginalSearch = Zotero.Translate.Search;
+		let calls = 0;
+		let createdItem;
+		Zotero.Translate.Search = class {
+			setIdentifier() {}
+			async getTranslators() {
+				return [{}];
+			}
+			setTranslator() {}
+			async translate({ libraryID }) {
+				calls++;
+				if (calls > 1) {
+					throw new Error("second identifier failed");
+				}
+				createdItem = new Zotero.Item('book');
+				createdItem.libraryID = libraryID;
+				createdItem.setField('title', "Job partial " + Zotero.Utilities.randomString());
+				await createdItem.saveTx();
+				return [createdItem];
+			}
+		};
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		try {
+			let started = await Zotero.Server.Agent.dispatch("translate.save", {
+				identifier: "978-0838985892 9781479347711",
+				requestId,
+			});
+			assert.ok(started.jobID, "a requestId must start a job");
+			let repeated = await Zotero.Server.Agent.dispatch("translate.save", {
+				identifier: "978-0838985892 9781479347711",
+				requestId,
+			});
+			assert.equal(repeated.jobID, started.jobID);
+
+			let status;
+			for (let i = 0; i < 100; i++) {
+				status = await Zotero.Server.Agent.dispatch("job.status", {
+					requestId,
+				});
+				if (status.status !== "queued" && status.status !== "running") break;
+				await Zotero.Promise.delay(20);
+			}
+			assert.equal(status.status, "done");
+			assert.equal(status.result.count, 1);
+			assert.lengthOf(status.result.failures, 1);
+		}
+		finally {
+			Zotero.Translate.Search = OriginalSearch;
+			if (createdItem) {
+				await createdItem.eraseTx();
+			}
+		}
+	});
+
+	it("should report a failed job through job.status", async function () {
+		let parent = await createDataObject('item');
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		let started = await Zotero.Server.Agent.dispatch("item.attachFile", {
+			key: parent.key,
+			path: "/no/such/job-file",
+			requestId,
+		});
+		assert.ok(started.jobID);
+		let status;
+		for (let i = 0; i < 100; i++) {
+			status = await Zotero.Server.Agent.dispatch("job.status", { jobID: started.jobID });
+			if (status.status !== "queued" && status.status !== "running") break;
+			await Zotero.Promise.delay(20);
+		}
+		assert.equal(status.status, "error");
+		assert.include(status.error, "File not found");
+		await parent.eraseTx();
+	});
+
 	it("should roll back a write that fails through the endpoint", async function () {
 		let title = "Agent fault " + Zotero.Utilities.randomString();
 		let token = await Zotero.Server.Agent.getToken();

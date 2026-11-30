@@ -193,7 +193,7 @@ mod tests {
             .iter()
             .filter_map(|tool| tool.get("name").and_then(|name| name.as_str()))
             .collect();
-        assert_eq!(names.len(), 17);
+        assert_eq!(names.len(), 18);
         for expected in [
             "search_library",
             "create_item",
@@ -220,7 +220,7 @@ mod tests {
                 assert!(tool_names.insert(tool.to_string()), "duplicate MCP name {tool}");
             }
         }
-        assert_eq!(seen.len(), 18);
+        assert_eq!(seen.len(), 19);
     }
 
     #[test]

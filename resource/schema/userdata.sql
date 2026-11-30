@@ -1,4 +1,4 @@
--- 132
+-- 133
 
 -- Copyright (c) 2009 Center for History and New Media
 --                    George Mason University, Fairfax, Virginia, USA
@@ -579,3 +579,18 @@ CREATE TABLE agentRequests (
     updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX agentRequests_createdAt ON agentRequests(createdAt);
+
+CREATE TABLE agentJobs (
+    jobID TEXT PRIMARY KEY,
+    requestID TEXT UNIQUE,
+    method TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    payloadHash TEXT NOT NULL,
+    status TEXT NOT NULL,
+    result TEXT,
+    error TEXT,
+    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX agentJobs_status ON agentJobs(status);
+CREATE INDEX agentJobs_createdAt ON agentJobs(createdAt);

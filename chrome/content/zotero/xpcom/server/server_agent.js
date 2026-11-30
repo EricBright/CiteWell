@@ -72,7 +72,8 @@ const AGENT_HANDLERS = {
 	'ui.status': '_uiStatus',
 	'ui.select': '_uiSelect',
 	'ui.open': '_uiOpen',
-	'ui.notify': '_uiNotify'
+	'ui.notify': '_uiNotify',
+	'job.status': '_jobStatus'
 };
 
 Zotero.Server.Agent = {
@@ -98,7 +99,15 @@ Zotero.Server.Agent = {
 		await this.getToken();
 		try {
 			await Zotero.DB.queryAsync(
+				"UPDATE agentJobs SET status='interrupted', updatedAt=CURRENT_TIMESTAMP "
+					+ "WHERE status IN ('queued', 'running')"
+			);
+			await Zotero.DB.queryAsync(
 				"DELETE FROM agentRequests WHERE createdAt < datetime('now', '-7 days')"
+			);
+			await Zotero.DB.queryAsync(
+				"DELETE FROM agentJobs WHERE status IN ('done', 'error', 'interrupted') "
+					+ "AND createdAt < datetime('now', '-7 days')"
 			);
 		}
 		catch (e) {
@@ -347,6 +356,100 @@ Zotero.Server.Agent = {
 		}
 	},
 
+	_jobReply: function (row, method = null, scope = null, payloadHash = null) {
+		if (method !== null
+			&& (row.method !== method || row.scope !== scope || row.payloadHash !== payloadHash)) {
+			throw new AgentError(409, "requestId was already used for a different operation");
+		}
+		let reply = { jobID: row.jobID, status: row.status };
+		if (row.status === "done" && row.result) {
+			try {
+				reply.result = JSON.parse(row.result);
+			}
+			catch (e) {
+				reply.error = "Stored job result is unreadable";
+			}
+		}
+		if (row.error) {
+			reply.error = row.error;
+		}
+		return reply;
+	},
+
+	_startJob: async function (method, scope, payloadHash, requestId, fn) {
+		let find = () => Zotero.DB.rowQueryAsync(
+			"SELECT * FROM agentJobs WHERE requestID=?",
+			[requestId]
+		);
+		if (requestId) {
+			let existing = await find();
+			if (existing) {
+				return this._jobReply(existing, method, scope, payloadHash);
+			}
+		}
+		let jobID = "job-" + Zotero.Utilities.randomString(16);
+		try {
+			await Zotero.DB.queryAsync(
+				"INSERT INTO agentJobs (jobID, requestID, method, scope, payloadHash, status) "
+					+ "VALUES (?, ?, ?, ?, ?, 'queued')",
+				[jobID, requestId || null, method, scope, payloadHash]
+			);
+		}
+		catch (e) {
+			if (requestId) {
+				let existing = await find();
+				if (existing) {
+					return this._jobReply(existing, method, scope, payloadHash);
+				}
+			}
+			throw e;
+		}
+		this._runJob(jobID, fn);
+		return { jobID, status: "queued" };
+	},
+
+	_runJob: async function (jobID, fn) {
+		await Zotero.Promise.delay(0);
+		try {
+			await Zotero.DB.queryAsync(
+				"UPDATE agentJobs SET status='running', updatedAt=CURRENT_TIMESTAMP WHERE jobID=?",
+				[jobID]
+			);
+			let result = await fn();
+			await Zotero.DB.queryAsync(
+				"UPDATE agentJobs SET status='done', result=?, updatedAt=CURRENT_TIMESTAMP "
+					+ "WHERE jobID=?",
+				[JSON.stringify(result), jobID]
+			);
+		}
+		catch (e) {
+			Zotero.logError(e);
+			try {
+				await Zotero.DB.queryAsync(
+					"UPDATE agentJobs SET status='error', error=?, updatedAt=CURRENT_TIMESTAMP "
+						+ "WHERE jobID=?",
+					[e.message || String(e), jobID]
+				);
+			}
+			catch (e2) {
+				Zotero.logError(e2);
+			}
+		}
+	},
+
+	_jobStatus: async function ({ jobID, requestId } = {}) {
+		if (!jobID && !requestId) {
+			throw new AgentError(400, "jobID or requestId is required");
+		}
+		let row = jobID
+			? await Zotero.DB.rowQueryAsync("SELECT * FROM agentJobs WHERE jobID=?", [jobID])
+			: await Zotero.DB.rowQueryAsync("SELECT * FROM agentJobs WHERE requestID=?", [requestId]);
+		if (!row) {
+			throw new AgentError(404, "Job not found");
+		}
+		return this._jobReply(row);
+	},
+
 	_createItem: async function ({
 		itemType, fields = {}, creators = [], tags = [], collections = [], requestId,
 	}) {
@@ -421,7 +524,49 @@ Zotero.Server.Agent = {
 		};
 	},
 
-	_addNote: async function ({ key, text, format = 'markdown' }) {
+	_addNote: async function ({ key, text, format = 'markdown', requestId }) {
+		let payload = { key, text, format };
+		if (!requestId) return this._addNoteNow(payload);
+		let payloadHash = Zotero.Utilities.Internal.md5(stableStringify(payload));
+		return this._startJob(
+			"item.addNote", "library:1", payloadHash, requestId,
+			() => this._addNoteNow(payload)
+		);
+	},
+
+	_attachFile: async function ({ key, path, title, move = false, requestId }) {
+		let payload = { key, path, title, move };
+		if (!requestId) return this._attachFileNow(payload);
+		let payloadHash = Zotero.Utilities.Internal.md5(stableStringify(payload));
+		return this._startJob(
+			"item.attachFile", "library:1", payloadHash, requestId,
+			() => this._attachFileNow(payload)
+		);
+	},
+
+	_attachURL: async function ({ key, url, title, requestId }) {
+		let payload = { key, url, title };
+		if (!requestId) return this._attachURLNow(payload);
+		let payloadHash = Zotero.Utilities.Internal.md5(stableStringify(payload));
+		return this._startJob(
+			"item.attachURL", "library:1", payloadHash, requestId,
+			() => this._attachURLNow(payload)
+		);
+	},
+
+	_translateSave: async function ({
+		identifier, type, collections = [], saveAttachments = true, requestId,
+	}) {
+		let payload = { identifier, type, collections, saveAttachments };
+		if (!requestId) return this._translateSaveNow(payload);
+		let payloadHash = Zotero.Utilities.Internal.md5(stableStringify(payload));
+		return this._startJob(
+			"translate.save", "library:1", payloadHash, requestId,
+			() => this._translateSaveNow(payload)
+		);
+	},
+
+	_addNoteNow: async function ({ key, text, format = 'markdown' }) {
 		if (!text || typeof text != 'string') {
 			throw new AgentError(400, 'text is required');
 		}
@@ -436,7 +581,7 @@ Zotero.Server.Agent = {
 		return { key: note.key, parentKey: parent.key, format: 'markdown' };
 	},
 
-	_attachFile: async function ({ key, path, title, move = false }) {
+	_attachFileNow: async function ({ key, path, title, move = false }) {
 		if (!path || typeof path != 'string') {
 			throw new AgentError(400, 'path is required');
 		}
@@ -458,7 +603,7 @@ Zotero.Server.Agent = {
 		};
 	},
 
-	_attachURL: async function ({ key, url, title }) {
+	_attachURLNow: async function ({ key, url, title }) {
 		if (!url || typeof url != 'string') {
 			throw new AgentError(400, 'url is required');
 		}
@@ -475,7 +620,7 @@ Zotero.Server.Agent = {
 		};
 	},
 
-	_translateSave: async function ({ identifier, type, collections = [], saveAttachments = true }) {
+	_translateSaveNow: async function ({ identifier, type, collections = [], saveAttachments = true }) {
 		if (!identifier || typeof identifier != 'string') {
 			throw new AgentError(400, 'identifier is required');
 		}

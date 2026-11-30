@@ -56,6 +56,11 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
 - `item.create` and `collection.create` accept an optional `requestId`. Repeating the same ID with
   the same payload returns the stored result instead of creating a second object; reusing it with a
   different payload, method or scope is **409**. Requests are kept for **7 days**.
+- Long writes — `translate.save`, `item.addNote`, `item.attachFile` and `item.attachURL` — return
+  `{ jobID, status: "queued" }` when given a `requestId`, and run in the background. Poll
+  `job.status` by `jobID` or `requestId`; status is `queued`, `running`, `done`, `error` or
+  `interrupted`. A job left running when the app restart is marked `interrupted`; inspect before
+  starting a new one. Jobs are kept for **7 days**.
 
 ## Authentication and safety
 
@@ -118,6 +123,7 @@ did not save.
 | `ui.select` | `select_items` | Select items in the main window | ZoteroPane.selectItems |
 | `ui.open` | `open_item` | Select and open an item or note | ZoteroPane.viewItems, Zotero_Tabs |
 | `ui.notify` | `notify` | Short in-app message so the person sees what happened | Zotero.ProgressWindow |
+| `job.status` | `get_job` | Job status and result | agentJobs |
 <!-- END AGENT VERBS -->
 
 `item.create` accepts the natural shape (`itemType`, `fields`, `creators`, `tags`, `collections`)
