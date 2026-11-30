@@ -310,10 +310,10 @@ already reported and written its results when the blocker appears.
 
 **2026-11-30:** the storage seam in `db.js` now owns every Zotero handle, records its role and
 stack, and keeps a handle registered when a close fails. `dbTest` asserts the registry is empty
-apart from the live main connection, and a full run prints only the two platform handles
-(`protections.sqlite`, `formhistory.sqlite`). Three `_openConnectionAsync` entries still appear
-intermittently; they are unregistered, closed by the fallback, and have not aborted a run. Later
-full runs reached **2699/2699**; the known list still covers the focus artifacts.
+apart from the live main connection. A clean full run prints only the two platform handles
+(`protections.sqlite`, `formhistory.sqlite`); three `_openConnectionAsync` entries still appear in
+some runs, unregistered, closed by the fallback, with no abort. Later full runs reached
+**2699/2699**; the known list still covers the focus artifacts.
 
 ## Full-suite quarantine gate
 
