@@ -75,6 +75,7 @@ describe("Zotero.LibraryTree", function() {
 	describe("#onDragStart()", function () {
 		function startDrag(view, row) {
 			let rowEl = view.tree.getRowElement(row);
+			assert.ok(rowEl, `no rendered row element for row ${row}`);
 			rowEl.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true, button: 0 }));
 			let dataTransfer = new win.DataTransfer();
 			rowEl.dispatchEvent(new win.DragEvent('dragstart', { bubbles: true, dataTransfer }));
@@ -107,7 +108,10 @@ describe("Zotero.LibraryTree", function() {
 		
 		it("should drag an unselected collection without selecting it", async function () {
 			var collection = await createDataObject('collection');
+			// A previous suite can leave the library row collapsed; expand without selecting.
+			assert.isTrue(await cv.expandToCollection(collection.id));
 			var row = cv.getRowIndexByID("C" + collection.id);
+			assert.isNumber(row, "the collection row must be in the tree");
 			
 			var { rowEl, dataTransfer } = startDrag(cv, row);
 			assert.equal(zp.getCollectionTreeRows()[0].id, "L" + Zotero.Libraries.userLibraryID);
