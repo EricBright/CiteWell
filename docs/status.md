@@ -67,9 +67,10 @@ enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Decide whether Phase 3 (SIGKILL mid-import, reopen, clean checker) is worth starting. Phase 2
-   has proven the transaction boundaries for five operations; import's per-item checkpoint
-   contract is documented but not fault-tested.
+1. Run the Phase 3 one-off SIGKILL experiment described in
+   [data-hardening.md](data-hardening.md#phase-3--kill-do-not-quit). Strata's three passes agreed
+   the durability gap is real but a permanent child-process suite is disproportionate; commit a
+   harness only if the one-off finds a reproducible failure.
 2. Remove known-failure entries once they stay green; the focus artifacts still need an idle
    desktop.
 3. Screenshots and README polish.

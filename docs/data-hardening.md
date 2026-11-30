@@ -166,7 +166,19 @@ A graceful `quit()` test proves nothing about a power cut.
 If an operation cannot be made single-transaction, this phase instead defines and tests its
 recovery contract; the test must accept only the documented partial states.
 
-**Estimate:** 2–6 focused days.
+**Estimate:** 2–6 focused days for a permanent harness.
+
+**Decision 2026-11-30.** Three Strata passes concluded that the missing evidence is real but does
+not justify a permanent child-process suite. The existing `importTest` kills are in-process throws:
+they prove resume logic, not SQLite WAL or checkpoint-file durability across an actual process
+death. The proportionate step is one throwaway experiment: use an isolated profile and data dir,
+copy a source database and hash it, start `LibraryImport.merge` in a child, wait for the first note
+checkpoint, `SIGKILL` the child, reopen the same data dir, resume, then require no duplicate items
+or notes, an unchanged source hash and a clean `catalogueIntegrity`. Guard the failure modes that
+would make it meaningless: kill before the checkpoint, kill the parent instead of the child, wrong
+data dir, stale hash, or a resume that silently ignores the checkpoint. Build a permanent harness
+only if this experiment finds a reproducible durability failure; the throwaway script and probe
+tests are not committed.
 
 ## First stoppable slice
 
