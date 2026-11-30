@@ -83,7 +83,9 @@ without a trip through the UI.
 Each library-writing verb declares `writesLibrary`, `atomic` and `idempotent` in the manifest; a
 non-atomic verb also names its allowed `partial` states. `validate-agent` rejects a library writer
 that omits the contract. A retry is safe only when `idempotent` is true; MCP clients receive the
-same signal as `idempotentHint`.
+same signal as `idempotentHint`. `translate.save` is the one write that can partly succeed: when a
+later identifier fails, `items` holds the created items and `failures` names the identifiers that
+did not save.
 
 <!-- BEGIN AGENT VERBS -->
 <!-- Generated from resource/agent/verbs.json by `cargo run -p xtask -- agent-docs`. Do not edit. -->

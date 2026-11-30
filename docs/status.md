@@ -47,7 +47,7 @@ identifier (`protections.sqlite`, `formhistory.sqlite`), closes them, and skips 
 already closed.
 
 **Test state.** Full `-k` runs across Phase 1 and Phase 2 completed without a shutdown abort; the
-latest is **2708/2708**. Two earlier runs reached 2699/2699. Moving a test window to another
+latest is **2709/2709**. Two earlier runs reached 2699/2699. Moving a test window to another
 display is what produces the focus failures, so run the full suite on one display. The seam
 registry was empty at every quit. Three raw `_openConnectionAsync` handles still appeared in most
 full runs; they are unregistered, the harness closes them, and no run aborted. They are the next
