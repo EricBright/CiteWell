@@ -345,3 +345,8 @@ correct). `should not loose focus on Tab from invalid DOI` still fails in isolat
 in the DOI editor's textarea and the blur save starts a transaction that outlives the test. That is
 a test defect and a shutdown hazard, not evidence of a product regression. It remains quarantined
 until the test drives a real key event and waits for the focus target instead of a save event.
+
+**2026-11-30 full gate follow-up.** The first full run after the R41 work was 2724/2725.
+`should undo and redo a batch field edit` timed out once in the full suite but passes in isolation
+and in the whole `itemPaneTest` file (73/73). It is an inherited order/focus flake, now quarantined
+with that evidence; it is not counted as a product failure.
