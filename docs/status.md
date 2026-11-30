@@ -60,15 +60,16 @@ delete, tag rename, merge and attachment save, and per-item transactions for imp
 it throws on the Nth statement or the Nth write inside a transaction, and again after commit.
 `dbTest` has item-save and collection-delete tests on both sides plus four planted-corruption
 tests for `CatalogueIntegrity`, **75/75**. `agentTest` drives `item.create` through the endpoint
-with a write fault and asserts a 500 with no row, **10/10**. `verbs.json` declares
+with a write fault and asserts a 500 with no row, and returns created items plus failures for a
+partial `translate.save`, **11/11**. `verbs.json` declares
 `writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
 enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Extend the fault scenarios to tag rename, merge and attachment save; implement the
-   `translate.save` partial-key return. The first slice's two scenarios are done, so this is the
-   remainder of Phase 2, not a blocker.
+1. Extend the fault scenarios to tag rename, merge and attachment save. The first slice's two
+   scenarios, the checker and the `translate.save` partial-key return are done; these three are
+   the remainder of Phase 2, not a blocker.
 2. Resolve the three unregistered `_openConnectionAsync` handles before claiming ownership is
    absolute; the seam registry, not the raw map, should be the only mechanism.
 3. Remove known-failure entries once they stay green; the focus artifacts still need an idle

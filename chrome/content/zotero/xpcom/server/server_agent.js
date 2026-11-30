@@ -344,25 +344,43 @@ Zotero.Server.Agent = {
 		}
 
 		let created = [];
+		let failures = [];
 		for (let itemIdentifier of identifiers) {
-			let translate = new Zotero.Translate.Search();
-			translate.setIdentifier(itemIdentifier);
-			let translators = await translate.getTranslators();
-			if (!translators.length) {
-				throw new AgentError(404, `No translator found for ${JSON.stringify(itemIdentifier)}`);
+			try {
+				let translate = new Zotero.Translate.Search();
+				translate.setIdentifier(itemIdentifier);
+				let translators = await translate.getTranslators();
+				if (!translators.length) {
+					throw new AgentError(404, `No translator found for ${JSON.stringify(itemIdentifier)}`);
+				}
+				translate.setTranslator(translators);
+				let items = await translate.translate({
+					libraryID: 1,
+					collections: collectionsParam,
+					saveAttachments: !!saveAttachments,
+				});
+				created.push(...items);
 			}
-			translate.setTranslator(translators);
-			let items = await translate.translate({
-				libraryID: 1,
-				collections: collectionsParam,
-				saveAttachments: !!saveAttachments,
-			});
-			created.push(...items);
+			catch (e) {
+				// A later identifier can fail after earlier items committed. Return what exists
+				// instead of an error that hides the created keys.
+				if (!created.length) {
+					throw e;
+				}
+				failures.push({
+					identifier: itemIdentifier,
+					error: e.message || String(e),
+				});
+			}
 		}
-		return {
+		let result = {
 			count: created.length,
 			items: created.map(item => this._summary(item)),
 		};
+		if (failures.length) {
+			result.failures = failures;
+		}
+		return result;
 	},
 
 	_translateURL: async function (url, collections, saveAttachments) {

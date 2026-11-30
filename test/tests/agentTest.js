@@ -76,6 +76,45 @@ describe("Agent bridge", function () {
 		assert.equal(exported.markdown, "A note from the test.");
 	});
 
+	it("should return created items and failures for a partial translate.save", async function () {
+		let OriginalSearch = Zotero.Translate.Search;
+		let calls = 0;
+		let createdItem;
+		Zotero.Translate.Search = class {
+			setIdentifier() {}
+			async getTranslators() {
+				return [{}];
+			}
+			setTranslator() {}
+			async translate({ libraryID }) {
+				calls++;
+				if (calls > 1) {
+					throw new Error("second identifier failed");
+				}
+				createdItem = new Zotero.Item('book');
+				createdItem.libraryID = libraryID;
+				createdItem.setField('title', "Partial " + Zotero.Utilities.randomString());
+				await createdItem.saveTx();
+				return [createdItem];
+			}
+		};
+		try {
+			let result = await Zotero.Server.Agent.dispatch("translate.save", {
+				identifier: "978-0838985892 9781479347711"
+			});
+			assert.equal(result.count, 1);
+			assert.lengthOf(result.items, 1);
+			assert.lengthOf(result.failures, 1);
+			assert.include(result.failures[0].error, "second identifier failed");
+		}
+		finally {
+			Zotero.Translate.Search = OriginalSearch;
+			if (createdItem) {
+				await createdItem.eraseTx();
+			}
+		}
+	});
+
 	it("should roll back a write that fails through the endpoint", async function () {
 		let title = "Agent fault " + Zotero.Utilities.randomString();
 		let token = await Zotero.Server.Agent.getToken();

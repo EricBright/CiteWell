@@ -139,7 +139,7 @@
       "writesLibrary": true,
       "atomic": false,
       "idempotent": false,
-      "partial": "Earlier identifiers may already be saved; the response today is a bare error, so the created keys are not returned.",
+      "partial": "Earlier identifiers may already be saved; the response returns the created items and a failures list.",
       "params": {
         "identifier": { "type": "string" },
         "collections": { "type": "array" },

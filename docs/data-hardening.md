@@ -1,9 +1,9 @@
 # Data-layer hardening
 
 **Status:** Phase 1 implemented 2026-11-30; Phase 2's first slice is implemented with the
-transaction audit, the fault harness, the invariant checker, an endpoint fault test and the agent
-write contract. The full suite is 2708/2708; the `translate.save` partial-key return remains. This
-page is the plan, not a record of shipped behaviour.
+transaction audit, the fault harness, the invariant checker, an endpoint fault test, the agent
+write contract and the `translate.save` partial-key return. This page is the plan, not a record of
+shipped behaviour.
 
 ## Why
 
@@ -138,7 +138,7 @@ boundaries in the code today:
 | Small merge | `mergeItems()` | one transaction ([`mergeItems.mjs`](../chrome/content/zotero/mergeItems.mjs)) | none |
 | Attachment save | `Attachments.importFromFile()` | one database transaction; the file copy is inside it ([`attachments.js`](../chrome/content/zotero/xpcom/attachments.js)) | an orphan file if the process dies mid-copy or cleanup fails |
 | Small import | `libraryImport` item loop | **one transaction per item** plus a checkpoint ([`libraryImport.js`](../chrome/content/zotero/xpcom/libraryImport.js)) | imported items remain; the next run resumes from the checkpoint |
-| Agent `translate.save` | one identifier at a time | **one transaction per item** | earlier items remain; no created keys are returned today |
+| Agent `translate.save` | one identifier at a time | **one transaction per item** | earlier items remain; the response returns the created items and a failures list |
 
 The last two are not candidates for a no-partial-state assertion. Their fault tests assert the
 documented recovery contract instead: import resumes from its checkpoint, and `translate.save`
