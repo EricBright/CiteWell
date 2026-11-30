@@ -43,7 +43,7 @@ new; start with the agent context if you are working in the repository.
 | File | Read it when | Purpose |
 |---|---|---|
 | `docs/cli.md` | agents and scripting | `citewell` CLI, local API, write authorization |
-| `docs/agent.md` | the agent bridge and MCP tools | `/agent/v1`, verb surface, token model |
+| `docs/agent.md` | the agent bridge and MCP tools | `/agent/v2`, verb surface, token model |
 | `docs/import.md` | importing a Zotero library or changing data paths | Isolation, adopt-copy, merge |
 | `docs/notes.md` | changing notes or the editor | File-backed Markdown notes |
 | `docs/export.md` | planning a vault export | Obsidian/Markdown export design |

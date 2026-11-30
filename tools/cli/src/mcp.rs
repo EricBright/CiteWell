@@ -6,7 +6,7 @@
 //! Minimal MCP server over stdio.
 //!
 //! MCP clients start this process and exchange newline-delimited JSON-RPC. Every tool maps to one
-//! method on the app's `/agent/v1` bridge, so the CLI remains a thin client and the app remains the
+//! method on the app's `/agent/v2` bridge, so the CLI remains a thin client and the app remains the
 //! only place that touches the library.
 
 use std::io::{self, BufRead, Write};

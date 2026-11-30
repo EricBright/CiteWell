@@ -37,7 +37,7 @@ layer and failing tests.
 ## Agent and MCP surface
 
 The agent layer is a caller of the same gatekeeper, not a second write path. `citewell mcp` is a
-stdio adapter in `tools/cli`; it has no SQLite client, and every tool becomes one `POST /agent/v1`
+stdio adapter in `tools/cli`; it has no SQLite client, and every tool becomes one `POST /agent/v2`
 inside the running app. The endpoint's handlers call `item.saveTx()`,
 `Zotero.DB.executeTransaction()` and the normal object layer, so the connection seam and the
 transaction rules cover agents by construction. Phase 1 changes nothing for the agent.
@@ -49,7 +49,7 @@ transaction rules cover agents by construction. Phase 1 changes nothing for the 
   omits them. `atomic` means the database effects are one transaction and the verb intends no
   filesystem side effect. `idempotent` means calling twice with the same params leaves the same
   state. A non-atomic verb also carries a `partial` sentence naming the states a caller can find.
-- **Proof at the boundary.** Phase 2 runs at least one fault scenario through `POST /agent/v1`,
+- **Proof at the boundary.** Phase 2 runs at least one fault scenario through `POST /agent/v2`,
   not only through the object layer, so the dispatcher cannot turn a partial write into a `200`
   or swallow an error.
 - **No second gatekeeper.** `validate-dependencies` fails if the CLI links a SQLite crate. The
@@ -108,7 +108,7 @@ per transaction, not per application operation. For each scenario, establish tha
 transaction; if it does not, either make it one or write down the allowed partial states. A fault
 test on a multi-commit operation proves nothing.
 
-The same harness drives at least one scenario through `POST /agent/v1` — `item.create`,
+The same harness drives at least one scenario through `POST /agent/v2` — `item.create`,
 `item.update` or `collection.addItems` — and asserts the same no-partial-state property, so the
 dispatcher is tested as a caller rather than trusted by inspection. `translate.save` is declared
 non-atomic: it commits per identifier today, and either becomes one transaction or returns the
@@ -240,7 +240,7 @@ once the seam exists; Zotero-owned handles have one mechanism, the seam.
 - **Mutation test for ownership:** remove a close and watch the assertion fail.
 - **The static guard is tested:** a planted `Sqlite.openConnection` outside `db.js` must fail the
   check.
-- **The agent boundary is not trusted by inspection:** a fault injected through `/agent/v1` must
+- **The agent boundary is not trusted by inspection:** a fault injected through `/agent/v2` must
   leave no row, and a verb that claims `atomic` must have a failing-before fault test.
 - **Planted corruption for the checker:** a cycle, a cross-library link and a missing attachment
   file must each produce a named finding.

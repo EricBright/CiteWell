@@ -53,7 +53,7 @@ editor is a read-only view because editing belongs to your text editor ([notes.m
 
 ### 3. Agent access is a first-class surface
 
-`/agent/v1` exposes items, collections, translators, attachments, notes, search, export and UI
+`/agent/v2` exposes items, collections, translators, attachments, notes, search, export and UI
 selection over a local, token-authenticated API. A `citewell` CLI and 17 MCP tools make it usable
 from an agent; every call is audited and there are no destructive verbs. This is automation as a
 supported feature, not screen-scraping ([agent.md](agent.md), [cli.md](cli.md)).

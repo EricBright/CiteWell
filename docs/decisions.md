@@ -243,7 +243,7 @@ directly — stale reads and no live state.
 
 **Date:** 2026-11-20 · **Status:** accepted · **Reversible:** yes (disable the pref)
 
-The `/agent/v1` bridge exists so an agent can act in the app, not just read the database. Because
+The `/agent/v2` bridge exists so an agent can act in the app, not just read the database. Because
 it can select and open items, it has a stricter gate than the local API:
 
 | Control | Value |

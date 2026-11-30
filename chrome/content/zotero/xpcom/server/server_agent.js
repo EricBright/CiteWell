@@ -21,7 +21,7 @@
 */
 
 /**
- * `/agent/v1` — the authenticated bridge that lets a local agent do work in the running app.
+ * `/agent/v2` — the authenticated bridge that lets a local agent do work in the running app.
  *
  * The local API is a data CRUD surface. This endpoint is for actions that need the app itself:
  * creating validated items, adding notes, selecting and opening items, and (in Phase 2) running
@@ -31,10 +31,26 @@
  * See docs/agent.md for the protocol, token model and verb list.
  */
 
-const AGENT_API_VERSION = 1;
+const AGENT_API_VERSION = 2;
 const AGENT_TOKEN_FILENAME = "agent-token";
 const AGENT_AUDIT_FILENAME = "agent-actions.log";
 const AGENT_MAX_SEARCH_RESULTS = 100;
+
+/**
+ * Stable JSON for the content etag. Object keys are sorted; array order is preserved because
+ * creator order and collection membership order are semantic.
+ */
+function stableStringify(value) {
+	if (Array.isArray(value)) {
+		return "[" + value.map(stableStringify).join(",") + "]";
+	}
+	if (value && typeof value === "object") {
+		return "{" + Object.keys(value).sort().map(key =>
+			JSON.stringify(key) + ":" + stableStringify(value[key])
+		).join(",") + "}";
+	}
+	return JSON.stringify(value);
+}
 
 // One handler per manifest verb. Adding a verb means one manifest entry and one method here;
 // the parity test fails if the two lists disagree.
@@ -219,7 +235,48 @@ Zotero.Server.Agent = {
 		let data = item.toJSON();
 		data.notes = item.getNotes().map(id => Zotero.Items.get(id).key);
 		data.attachments = item.getAttachments().map(id => Zotero.Items.get(id).key);
-		return { item: data };
+		return { item: data, etag: this._etag(item) };
+	},
+
+	_etag: function (item) {
+		let json = item.toJSON();
+		for (let key of ["version", "dateAdded", "dateModified", "clientDateModified", "synced"]) {
+			delete json[key];
+		}
+		return Zotero.Utilities.Internal.md5(stableStringify(json));
+	},
+
+	_payloadMatches: function (item, { fields = {}, creators, tags }) {
+		for (let [field, value] of Object.entries(fields)) {
+			if (["key", "version", "itemType"].includes(field)) continue;
+			if (!Zotero.ItemFields.isValidForType(field, item.itemTypeID)) return false;
+			if (item.getField(field) != value) return false;
+		}
+		if (creators !== undefined) {
+			let current = item.getCreators().map(creator => ({
+				creatorType: creator.creatorType,
+				firstName: creator.firstName || "",
+				lastName: creator.lastName || "",
+				name: creator.name || "",
+			}));
+			let requested = creators.map(creator => ({
+				creatorType: creator.creatorType || "author",
+				firstName: creator.firstName || "",
+				lastName: creator.lastName || "",
+				name: creator.name || "",
+			}));
+			if (JSON.stringify(current) != JSON.stringify(requested)) return false;
+		}
+		if (tags !== undefined) {
+			let normalize = list => list.map(tag => typeof tag === "string"
+				? { tag, type: 0 }
+				: { tag: tag.tag, type: tag.type || 0 }
+			).sort((a, b) => a.tag.localeCompare(b.tag));
+			if (JSON.stringify(normalize(item.getTags())) != JSON.stringify(normalize(tags))) {
+				return false;
+			}
+		}
+		return true;
 	},
 
 	_createItem: async function ({ itemType, fields = {}, creators = [], tags = [], collections = [] }) {
@@ -245,16 +302,43 @@ Zotero.Server.Agent = {
 		};
 	},
 
-	_updateItem: async function ({ key, fields = {}, creators, tags }) {
-		let item = this._requireItem(key);
-		this._applyFields(item, fields);
-		if (creators !== undefined) this._applyCreators(item, creators);
-		if (tags !== undefined) {
-			item.setTags([]);
-			this._applyTags(item, tags);
+	_updateItem: async function ({ key, ifMatch, fields = {}, creators, tags }) {
+		if (!ifMatch || typeof ifMatch != "string") {
+			throw new AgentError(400, "ifMatch is required; call item.get for the current etag");
 		}
-		await item.saveTx();
-		return { key: item.key, item: this._summary(item) };
+		let item = this._requireItem(key);
+		let unchanged = false;
+		await Zotero.DB.executeTransaction(async () => {
+			// The cached item may be stale. Reload inside the transaction so the etag check and
+			// the save see the same committed row.
+			await item.loadDataType("primaryData", true);
+			await item.loadDataType("creators", true);
+			await item.loadDataType("tags", true);
+			await item.loadDataType("collections", true);
+			if (this._etag(item) !== ifMatch) {
+				if (this._payloadMatches(item, { fields, creators, tags })) {
+					unchanged = true;
+					return;
+				}
+				throw new AgentError(
+					409,
+					"Item changed since ifMatch; call item.get for the current etag"
+				);
+			}
+			this._applyFields(item, fields);
+			if (creators !== undefined) this._applyCreators(item, creators);
+			if (tags !== undefined) {
+				item.setTags([]);
+				this._applyTags(item, tags);
+			}
+			await item.save();
+		});
+		return {
+			key: item.key,
+			item: this._summary(item),
+			etag: this._etag(item),
+			unchanged,
+		};
 	},
 
 	_addNote: async function ({ key, text, format = 'markdown' }) {
@@ -770,4 +854,4 @@ Zotero.Server.Agent.Endpoint.prototype = {
 	},
 };
 
-Zotero.Server.Endpoints["/agent/v1"] = Zotero.Server.Agent.Endpoint;
+Zotero.Server.Endpoints["/agent/v2"] = Zotero.Server.Agent.Endpoint;

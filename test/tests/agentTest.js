@@ -10,7 +10,7 @@ describe("Agent bridge", function () {
 
 	it("should answer ping", async function () {
 		let result = await Zotero.Server.Agent.dispatch("ping", {});
-		assert.equal(result.version, 1);
+		assert.equal(result.version, 2);
 		assert.equal(result.app, Zotero.appName);
 		assert.include(result.capabilities, "item.create");
 	});
@@ -113,6 +113,63 @@ describe("Agent bridge", function () {
 				await createdItem.eraseTx();
 			}
 		}
+	});
+
+	it("should require ifMatch and reject a stale update", async function () {
+		let created = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title: "ETag test" }
+		});
+		let got = await Zotero.Server.Agent.dispatch("item.get", { key: created.key });
+		assert.isString(got.etag);
+
+		let missing = await getPromiseError(Zotero.Server.Agent.dispatch("item.update", {
+			key: created.key,
+			fields: { date: "2020" }
+		}));
+		assert.equal(missing.status, 400);
+
+		let stale = await getPromiseError(Zotero.Server.Agent.dispatch("item.update", {
+			key: created.key,
+			ifMatch: "00000000000000000000000000000000",
+			fields: { date: "2020" }
+		}));
+		assert.equal(stale.status, 409);
+
+		let updated = await Zotero.Server.Agent.dispatch("item.update", {
+			key: created.key,
+			ifMatch: got.etag,
+			fields: { date: "2021" }
+		});
+		assert.notEqual(updated.etag, got.etag);
+
+		// An exact retry with the old etag is a no-op success, not a conflict.
+		let retry = await Zotero.Server.Agent.dispatch("item.update", {
+			key: created.key,
+			ifMatch: got.etag,
+			fields: { date: "2021" }
+		});
+		assert.isTrue(retry.unchanged);
+		assert.equal(retry.etag, updated.etag);
+	});
+
+	it("should let only one of two concurrent updates win", async function () {
+		let created = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title: "Concurrent ETag test" }
+		});
+		let got = await Zotero.Server.Agent.dispatch("item.get", { key: created.key });
+		let results = await Promise.allSettled([
+			Zotero.Server.Agent.dispatch("item.update", {
+				key: created.key, ifMatch: got.etag, fields: { date: "2001" }
+			}),
+			Zotero.Server.Agent.dispatch("item.update", {
+				key: created.key, ifMatch: got.etag, fields: { date: "2002" }
+			}),
+		]);
+		let rejected = results.filter(result => result.status === "rejected");
+		assert.lengthOf(rejected, 1);
+		assert.equal(rejected[0].reason.status, 409);
 	});
 
 	it("should roll back a write that fails through the endpoint", async function () {

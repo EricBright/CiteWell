@@ -112,7 +112,7 @@ fn agent_citation() -> Result<String, String> {
     let token = token.trim();
     let body = r#"{"method":"citation.preview","params":{}}"#;
     let request = format!(
-        "POST /agent/v1 HTTP/1.1\r\nHost: 127.0.0.1:23120\r\nX-CiteWell-Agent: 1\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        "POST /agent/v2 HTTP/1.1\r\nHost: 127.0.0.1:23120\r\nX-CiteWell-Agent: 1\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
     );
     let mut stream = TcpStream::connect(("127.0.0.1", 23120))

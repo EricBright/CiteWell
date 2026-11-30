@@ -6,7 +6,7 @@ library without clicking. It has two back ends:
 | Surface | Endpoint | What it is for |
 |---|---|---|
 | Local API | `127.0.0.1:23120/api/` | Data: search, items, collections, tags, notes-as-items |
-| Agent bridge | `127.0.0.1:23120/agent/v1` | Actions: validated item creation, translators, attachments, notes, collections, selection, opening items |
+| Agent bridge | `127.0.0.1:23120/agent/v2` | Actions: validated item creation, translators, attachments, notes, collections, selection, opening items |
 
 Both are loopback-only. The app stays the source of truth; the CLI never opens `zotero.sqlite`.
 
@@ -78,7 +78,7 @@ The bridge authenticates with a token that **Preferences → Agent access** gene
 CLI reads the same file; a raw request needs both headers:
 
 ```bash
-curl -s http://127.0.0.1:23120/agent/v1 \
+curl -s http://127.0.0.1:23120/agent/v2 \
   -H "Authorization: Bearer <token>" \
   -H "X-CiteWell-Agent: 1" \
   -H "Content-Type: application/json" \

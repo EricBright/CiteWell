@@ -22,7 +22,7 @@ Compaction anchor. Release **`v2026.11.29.000`** is still the latest; `version` 
 **The plan changed before the code.** The MCP bridge is now a first-class caller in
 [data-hardening.md](data-hardening.md): `verbs.json` will declare `writesLibrary`, `atomic`,
 `idempotent` and an optional `partial` sentence; `validate-agent` will require them; Phase 2
-fault-tests one verb through `/agent/v1`; the CLI may not link SQLite. The plan records why a
+fault-tests one verb through `/agent/v2`; the CLI may not link SQLite. The plan records why a
 blanket `dispatch()` transaction would deadlock — `executeTransaction()` waits rather than nests,
 and `saveTx()` always starts one. R40 owns request idempotency and conflict semantics.
 [agent.md](agent.md) now says the CLI times out at 30 seconds, not 60, and warns that a timeout is

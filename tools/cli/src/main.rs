@@ -49,7 +49,7 @@ fn usage() -> CliError {
              api METHOD PATH [--body JSON] [--key KEY] [--server-id ID]\n        \
              send a raw local-API request\n  \
              authorize [--app-name NAME]         ask the app for a write key\n  \
-             agent METHOD [--params JSON]        call the agent bridge (/agent/v1)\n  \
+             agent METHOD [--params JSON]        call the agent bridge (/agent/v2)\n  \
              mcp                                 run an MCP server on stdio for local agents\n\n\
              Options:\n  \
              --url URL        local API origin (default http://127.0.0.1:23120 or $CITEWELL_URL)\n  \
@@ -191,7 +191,7 @@ impl Client {
             ("Authorization".to_string(), format!("Bearer {token}")),
             ("X-CiteWell-Agent".to_string(), "1".to_string()),
         ];
-        let response = self.request("POST", "/agent/v1", Some(&body), &headers)?;
+        let response = self.request("POST", "/agent/v2", Some(&body), &headers)?;
         if !response.is_success() {
             return Err(http_error(&response, false));
         }

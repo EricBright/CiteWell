@@ -61,8 +61,8 @@
     {
       "verb": "item.update",
       "mcp": "update_item",
-      "description": "Update an existing item's fields, creators or tags.",
-      "summary": "Change fields, creators or tags",
+      "description": "Update an existing item's fields, creators or tags. Requires the etag returned by item.get.",
+      "summary": "Change fields, creators or tags; ifMatch required",
       "api": "Zotero.Item setters, save",
       "mutating": true,
       "writesLibrary": true,
@@ -70,11 +70,12 @@
       "idempotent": true,
       "params": {
         "key": { "type": "string" },
+        "ifMatch": { "type": "string" },
         "fields": { "type": "object" },
         "creators": { "type": "array" },
         "tags": { "type": "array" }
       },
-      "required": ["key"]
+      "required": ["key", "ifMatch"]
     },
     {
       "verb": "item.addNote",

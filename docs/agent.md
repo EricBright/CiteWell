@@ -11,7 +11,7 @@ can see the result.
 |---|---|---|
 | Data API | **Exists** | Zotero's local API on `127.0.0.1:23120/api/`: items, collections, tags, searches, notes as items; writes need an in-app key |
 | CLI | **Exists** | `citewell status/search/item/api/authorize`; raw HTTP with errors and exit codes ([cli.md](cli.md)) |
-| App bridge | **Phases 1–2 built** | `/agent/v1` on the same loopback server, calling `Zotero.*` directly: item creation, notes, collections, selection, tabs, translators, file and URL attachments |
+| App bridge | **Phases 1–2 built** | `/agent/v2` on the same loopback server, calling `Zotero.*` directly: item creation, notes, collections, selection, tabs, translators, file and URL attachments |
 | MCP adapter | **Phase 3 built** | `citewell mcp`: stdio MCP server exposing the bridge as tools, so DeepSeek, MiMo, Claude or a future agent needs no CiteWell-specific code |
 
 The local API is a data CRUD surface. It cannot run a translator, import a file from disk, or
@@ -33,20 +33,23 @@ agent's skill directory as `citewell/SKILL.md`.
 ## Architecture
 
 ```
-agent ──stdio MCP──► citewell mcp ──HTTP──► /agent/v1 ──► Zotero.* (main process)
-agent ──CLI JSON────► citewell ─────HTTP──► /agent/v1
+agent ──stdio MCP──► citewell mcp ──HTTP──► /agent/v2 ──► Zotero.* (main process)
+agent ──CLI JSON────► citewell ─────HTTP──► /agent/v2
 ```
 
-- The endpoint is registered as `Zotero.Server.Endpoints["/agent/v1"]`, next to the local API, and
+- The endpoint is registered as `Zotero.Server.Endpoints["/agent/v2"]`, next to the local API, and
   shares the loopback-only `HttpServer`.
 - Requests are `POST` with `{"method": "item.create", "params": {...}}`; responses are
   `{"ok": true, "result": ...}` or `{"ok": false, "error": {"code", "message"}}`.
-- The bridge is versioned (`/agent/v1`), returns ids/keys and timestamps, and never returns more
+- The bridge is versioned (`/agent/v2`), returns ids/keys and timestamps, and never returns more
   than the caller asked for.
 - Long operations (translator saves, imports) run inside the app and return when the item exists.
   The CLI's socket read times out after **30 seconds**, which is not a rollback: the operation may
   still finish. `item.create`, `translate.save`, `attachFile` and `collection.create` add new state
   on every call, so do not retry a write after a timeout without checking what already exists.
+- `item.get` returns an `etag`; `item.update` requires `ifMatch` and returns **409** when the item
+  changed. An exact retry with the old etag is a no-op **200** when the current item already equals
+  the requested payload, so a retry of the same update is safe; a different stale payload is not.
 
 ## Authentication and safety
 
@@ -95,7 +98,7 @@ did not save.
 | `search` | `search_library` | Full-text / field search, paged | Zotero.Search |
 | `item.get` | `get_item` | Fields, creators, tags, notes, attachments | Zotero.Items.get |
 | `item.create` | `create_item` | New item from itemType + fields + creators, optionally into collections | new Zotero.Item, save |
-| `item.update` | `update_item` | Change fields, creators or tags | Zotero.Item setters, save |
+| `item.update` | `update_item` | Change fields, creators or tags; ifMatch required | Zotero.Item setters, save |
 | `item.addNote` | `add_note` | Child Markdown file attachment; no HTML, no in-app editor | Zotero.Notes.createMarkdownAttachment |
 | `item.attachFile` | `attach_file` | Import a file from an absolute path | Zotero.Attachments.importFromFile |
 | `item.attachURL` | `attach_url` | Linked URL / snapshot | Zotero.Attachments.linkFromURL |
@@ -163,7 +166,7 @@ Reading collection, and show me."
 
 | Phase | Outcome | Exit criterion |
 |---|---|---|
-| 1 **built** | `/agent/v1` with token, audit, `ping/search/item/collection/ui` and `item.create/update/addNote`; Preferences → Agent access | A script creates an item, adds a note, selects and opens it; the app shows it; log has entries |
+| 1 **built** | `/agent/v2` with token, audit, `ping/search/item/collection/ui` and `item.create/update/addNote`; Preferences → Agent access | A script creates an item, adds a note, selects and opens it; the app shows it; log has entries |
 | 2 **built** | `translate.save`, `attachFile`, `attachURL` | DOI → item with PDF, from one command, no manual metadata entry |
 | 3 **built** | `citewell mcp` with tool schemas | An MCP client lists tools and completes the worked example end to end |
 | 4 **withdrawn (D30)** | Reader-annotation verbs, removed with the PDF layer; `export.note` remains available | An agent exports an item's note to Markdown |

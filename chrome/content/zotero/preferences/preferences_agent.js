@@ -80,7 +80,7 @@ Zotero_Preferences.Agent = {
 			"citewell mcp",
 			"",
 			`# ${http}`,
-			"curl -s http://127.0.0.1:23120/agent/v1 \\",
+			"curl -s http://127.0.0.1:23120/agent/v2 \\",
 			'  -H "Authorization: Bearer <token>" \\',
 			'  -H "X-CiteWell-Agent: 1" \\',
 			'  -H "Content-Type: application/json" \\',
