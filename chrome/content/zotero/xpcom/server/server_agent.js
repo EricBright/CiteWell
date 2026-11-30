@@ -475,7 +475,11 @@ Zotero.Server.Agent = {
 				+ "WHERE jobID=? AND status='queued'",
 			[row.jobID]
 		);
-		return this._jobReply(await this._jobRow({ jobID: row.jobID }));
+		let updated = await this._jobRow({ jobID: row.jobID });
+		if (updated.status !== "cancelled") {
+			throw new AgentError(409, `Cannot cancel a ${updated.status} job`);
+		}
+		return this._jobReply(updated);
 	},
 
 	_jobWait: async function ({ jobID, requestId, timeout = 20 } = {}) {

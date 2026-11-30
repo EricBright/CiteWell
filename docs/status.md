@@ -71,8 +71,10 @@ the CLI/MCP report **outcome unknown** after a lost reply instead of a false fai
 `item.create`/`collection.create` take a durable `requestId` (schema 132, `agentRequests`).
 Long writes (`translate.save`, `item.addNote`, `item.attachFile`, `item.attachURL`) return a job
 when given `requestId` (schema 133, `agentJobs`), polled through `job.status`; `job.cancel`
-handles queued work, `job.wait` waits briefly, and a restart marks unfinished jobs `interrupted`. `agentTest` is **20/20**; CLI tests 10/10; dbTest+schemaTest
-106/106.
+handles queued work, `job.wait` waits briefly, and a restart marks unfinished jobs `interrupted`. `agentTest` is **20/20**; CLI tests 10/10;
+dbTest+schemaTest **106/106**. The known-failure audit removed the draggable-row and notifier-order
+entries; only the inherited invalid-DOI focus test remains, recorded as a test defect in
+[failure-triage.md](failure-triage.md).
 
 **Next, in order.**
 
