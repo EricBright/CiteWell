@@ -46,26 +46,29 @@ The harness's `TrackedDBConnection` is gone; its raw fallback labels platform ha
 identifier (`protections.sqlite`, `formhistory.sqlite`), closes them, and skips handles SQLite has
 already closed.
 
-**Test state.** Six full `-k` runs, no shutdown abort. Two were 2699/2699; the others were
-2697–2698 with one or two known focus/order artifacts. The latest run had one unlisted flake,
-`should register and load the preferences pane`, which passes in `agentTest` alone; moving a test
-window to another display is what produces these, so run the full suite on one display. The seam registry was empty at every quit. Three raw
-`_openConnectionAsync` handles still appeared in four of the six runs; they are unregistered, the
-harness closes them, and no run aborted. They are the next ownership question, not a shipping
-risk.
+**Test state.** Full `-k` runs across Phase 1 and Phase 2 completed without a shutdown abort; the
+latest is **2708/2708**. Two earlier runs reached 2699/2699. Moving a test window to another
+display is what produces the focus failures, so run the full suite on one display. The seam
+registry was empty at every quit. Three raw `_openConnectionAsync` handles still appeared in most
+full runs; they are unregistered, the harness closes them, and no run aborted. They are the next
+ownership question, not a shipping risk.
 
-**Phase 2 started.** The transaction audit in [data-hardening.md](data-hardening.md) records one
-transaction for item save, item/collection delete, tag rename, merge and attachment save, and
-per-item transactions for import and `translate.save`. The fault harness is `DBFault` in
-[`support.js`](../test/content/support.js); `dbTest` now has item-save and collection-delete tests,
-each with a rollback and a post-commit half, and is **71/71**.
+**Phase 2's first slice is implemented.** The transaction audit in
+[data-hardening.md](data-hardening.md) records one transaction for item save, item/collection
+delete, tag rename, merge and attachment save, and per-item transactions for import and
+`translate.save`. The fault harness is `DBFault` in [`support.js`](../test/content/support.js):
+it throws on the Nth statement or the Nth write inside a transaction, and again after commit.
+`dbTest` has item-save and collection-delete tests on both sides plus four planted-corruption
+tests for `CatalogueIntegrity`, **75/75**. `agentTest` drives `item.create` through the endpoint
+with a write fault and asserts a 500 with no row, **10/10**. `verbs.json` declares
+`writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
+enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Add the read-only `catalogueIntegrity` checker and its planted-corruption test, then one fault
-   scenario through `POST /agent/v1`; add `writesLibrary`/`atomic`/`idempotent` to `verbs.json`
-   and `validate-agent`. The first stoppable slice is **5–8 focused days**; stop and reassess
-   there.
+1. Extend the fault scenarios to tag rename, merge and attachment save; implement the
+   `translate.save` partial-key return. The first slice's two scenarios are done, so this is the
+   remainder of Phase 2, not a blocker.
 2. Resolve the three unregistered `_openConnectionAsync` handles before claiming ownership is
    absolute; the seam registry, not the raw map, should be the only mechanism.
 3. Remove known-failure entries once they stay green; the focus artifacts still need an idle

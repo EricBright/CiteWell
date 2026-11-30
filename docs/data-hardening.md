@@ -2,8 +2,8 @@
 
 **Status:** Phase 1 implemented 2026-11-30; Phase 2's first slice is implemented with the
 transaction audit, the fault harness, the invariant checker, an endpoint fault test and the agent
-write contract. A full-suite run and the `translate.save` partial-key return remain. This page is
-the plan, not a record of shipped behaviour.
+write contract. The full suite is 2708/2708; the `translate.save` partial-key return remains. This
+page is the plan, not a record of shipped behaviour.
 
 ## Why
 

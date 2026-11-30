@@ -313,7 +313,7 @@ stack, and keeps a handle registered when a close fails. `dbTest` asserts the re
 apart from the live main connection. A clean full run prints only the two platform handles
 (`protections.sqlite`, `formhistory.sqlite`); three `_openConnectionAsync` entries still appear in
 some runs, unregistered, closed by the fallback, with no abort. Later full runs reached
-**2699/2699**; the known list still covers the focus artifacts.
+**2708/2708**; the known list still covers the focus artifacts.
 
 ## Full-suite quarantine gate
 
