@@ -67,15 +67,16 @@ enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Phase 3's duplicate-note finding is fixed: imported notes carry a `citewell-note-<source
-   itemID>` file token, the resume queries the exact path and skips, and the deterministic
-   regression passes (`importTest` 23/23). The latest full suite was 2714/2716 with one unlisted
-   focus failure (`should drag an unselected collection without selecting it`), which passes in
-   isolation; rerun on an idle desktop before treating it as a regression. No permanent SIGKILL
-   harness.
-2. Remove known-failure entries once they stay green; the focus artifacts still need an idle
-   desktop.
-3. Screenshots and README polish.
+1. **Leave the full gate for last.** The last full run was 2714/2716 before the two drag tests
+   were guarded; the failure was a test defect (a row fetched before its library was expanded),
+   and `libraryTreeTest` is 9/9 targeted. Run once on one display at the end, then remove the
+   known entry `should select an unselected draggable row on click` if it is green.
+2. Audit the remaining known failures as inherited tests, not blanket focus artifacts:
+   `should not loose focus on Tab from invalid DOI` and `should trigger add events before modify
+   events`.
+3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
+   fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
+4. Screenshots and README polish.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
