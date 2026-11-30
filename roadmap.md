@@ -49,6 +49,7 @@ Completed outcomes, kept for context.
 | R20 | Obsidian/Markdown export: one-way first, design in [docs/export.md](docs/export.md) | Portability without giving up SQLite; becomes mostly a copy of the `.md` attachments | 10k-item export under a minute, vault opens with working links, second run changes nothing |
 | R31 | Translator safeguards without freezing updates (D33) | **Parked 2026-11-22 by owner**: Zotero's translator integration risk is accepted for now; revisit only if the threat model changes | Updates install/roll back; Firefox and Google Docs insertion tested; permissions/sandbox documented |
 | R33 | Numeric-style citation renumbering: measure and batch field updates | Correctness first; numbered styles are inherently O(k) per insertion and no numeric batching exists yet; benchmark before optimising | 200-citation insertion in the middle stays under 1 s and 500 under 3 s; only changed fields are rewritten |
+| R40 | Agent write retries: request idempotency and conflict semantics | The data-layer plan first proves atomicity and declares retry safety; duplicate work and lost updates remain until this lands | A retried `item.create` or `translate.save` returns the original result, and two concurrent updates either merge or fail explicitly, both proven by tests |
 
 ## Not doing
 

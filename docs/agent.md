@@ -43,8 +43,10 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
   `{"ok": true, "result": ...}` or `{"ok": false, "error": {"code", "message"}}`.
 - The bridge is versioned (`/agent/v1`), returns ids/keys and timestamps, and never returns more
   than the caller asked for.
-- Long operations (translator saves, imports) are asynchronous inside the app and return when the
-  item exists, with a 60-second cap and a clear timeout error.
+- Long operations (translator saves, imports) run inside the app and return when the item exists.
+  The CLI's socket read times out after **30 seconds**, which is not a rollback: the operation may
+  still finish. `item.create`, `translate.save`, `attachFile` and `collection.create` add new state
+  on every call, so do not retry a write after a timeout without checking what already exists.
 
 ## Authentication and safety
 
