@@ -1396,3 +1396,69 @@ async function startHTTPServer(port = null) {
 	return { httpd, port, baseURL };
 }
 
+
+var DBFault = {
+	_originalQueryAsync: null,
+	_originalExecuteTransaction: null,
+	_calls: 0,
+	_failAt: 0,
+
+	/**
+	 * Throw on the Nth database statement the operation issues.
+	 *
+	 * @param {Integer} failAt - 1-based statement number
+	 */
+	install: function (failAt) {
+		this.restore();
+		this._calls = 0;
+		this._failAt = failAt;
+		this._originalQueryAsync = Zotero.DB.queryAsync;
+		let self = this;
+		Zotero.DB.queryAsync = async function (...args) {
+			self._calls++;
+			if (self._calls === self._failAt) {
+				throw new Error("Injected database fault at statement " + self._calls);
+			}
+			return self._originalQueryAsync.apply(this, args);
+		};
+	},
+
+	/**
+	 * Run an operation, then throw as if the caller failed immediately after the commit.
+	 *
+	 * The transaction has already committed when the wrapper throws, so the data must be fully
+	 * present. This is the post-commit half of the boundary, not a rollback test.
+	 *
+	 * @param {Function} operation - Async function that performs the operation
+	 */
+	failAfterCommit: async function (operation) {
+		this.restore();
+		this._originalExecuteTransaction = Zotero.DB.executeTransaction;
+		let original = this._originalExecuteTransaction;
+		Zotero.DB.executeTransaction = async function (...args) {
+			await original.apply(this, args);
+			throw new Error("Injected database fault after commit");
+		};
+		try {
+			return await operation();
+		}
+		finally {
+			this.restore();
+		}
+	},
+
+	restore: function () {
+		if (this._originalQueryAsync) {
+			Zotero.DB.queryAsync = this._originalQueryAsync;
+			this._originalQueryAsync = null;
+		}
+		if (this._originalExecuteTransaction) {
+			Zotero.DB.executeTransaction = this._originalExecuteTransaction;
+			this._originalExecuteTransaction = null;
+		}
+	},
+
+	get calls() {
+		return this._calls;
+	},
+};

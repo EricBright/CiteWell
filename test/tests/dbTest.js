@@ -1445,6 +1445,89 @@ describe("Zotero.DB", function () {
 			assert.equal(count, 1);
 		});
 	});
+	describe("DB fault injection", function () {
+		var title;
+
+		beforeEach(function () {
+			title = "Fault test " + Zotero.Utilities.randomString();
+		});
+
+		afterEach(function () {
+			DBFault.restore();
+		});
+
+		it("should roll back an item save when a statement fails before commit", async function () {
+			var item = new Zotero.Item('book');
+			item.setField('title', title);
+
+			DBFault.install(1);
+			var error = await getPromiseError(item.saveTx());
+			DBFault.restore();
+
+			assert.ok(error, "save should fail");
+			assert.include(error.message, "Injected database fault");
+			var count = await Zotero.DB.valueQueryAsync(
+				"SELECT COUNT(*) FROM itemDataValues WHERE value=?", [title]
+			);
+			assert.equal(count, 0, "a failed save must not leave the item behind");
+		});
+
+		it("should roll back a collection delete and its links when a statement fails", async function () {
+			var collection = await createDataObject('collection');
+			var subcollection = await createDataObject('collection', { parentID: collection.id });
+			var item = await createDataObject('item', { collections: [collection.id] });
+
+			DBFault.install(1);
+			var error = await getPromiseError(collection.eraseTx());
+			DBFault.restore();
+
+			assert.ok(error, "erase should fail");
+			assert.include(error.message, "Injected database fault");
+			for (let id of [collection.id, subcollection.id]) {
+				let count = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM collections WHERE collectionID=?", [id]
+				);
+				assert.equal(count, 1, "the collection tree must survive the failed delete");
+			}
+			let links = await Zotero.DB.valueQueryAsync(
+				"SELECT COUNT(*) FROM collectionItems WHERE collectionID=?", [collection.id]
+			);
+			assert.equal(links, 1, "the collection link must survive the failed delete");
+			assert.ok(item.id);
+		});
+
+		it("should remove a collection when the delete commits", async function () {
+			var collection = await createDataObject('collection');
+			var error = await getPromiseError(
+				DBFault.failAfterCommit(() => collection.eraseTx())
+			);
+			assert.ok(error, "the wrapper should fail");
+			assert.include(error.message, "after commit");
+			var count = await Zotero.DB.valueQueryAsync(
+				"SELECT COUNT(*) FROM collections WHERE collectionID=?", [collection.id]
+			);
+			assert.equal(count, 0, "a committed delete must be complete");
+		});
+
+		it("should keep an item when the failure comes after commit", async function () {
+			var item = new Zotero.Item('book');
+			item.setField('title', title);
+
+			var error = await getPromiseError(
+				DBFault.failAfterCommit(() => item.saveTx())
+			);
+			assert.ok(error, "the wrapper should fail");
+			assert.include(error.message, "after commit");
+
+			var count = await Zotero.DB.valueQueryAsync(
+				"SELECT COUNT(*) FROM itemDataValues WHERE value=?", [title]
+			);
+			assert.equal(count, 1, "a committed item must survive a caller-side failure");
+
+			await item.eraseTx();
+		});
+	});
+
 });
 
 

@@ -1,8 +1,8 @@
 # Data-layer hardening
 
-**Status:** Phase 1 started 2026-11-30. The ownership seam is in [`db.js`](../chrome/content/zotero/xpcom/db.js);
-the fault harness and the invariant checker are next. This page is the plan, not a record of
-shipped behaviour.
+**Status:** Phase 1 implemented 2026-11-30; Phase 2 started with the transaction audit and the
+fault harness. The invariant checker and the agent-endpoint scenario are next. This page is the
+plan, not a record of shipped behaviour.
 
 ## Why
 
@@ -143,6 +143,11 @@ The last two are not candidates for a no-partial-state assertion. Their fault te
 documented recovery contract instead: import resumes from its checkpoint, and `translate.save`
 returns the keys created before the failure. Everything above them is one transaction, so a fault
 before commit must leave no row and a fault after commit must leave the full operation.
+
+The harness is [`test/content/support.js`](../test/content/support.js): it throws on
+the Nth statement or immediately after commit without adding a product switch. The first four
+tests are in [`dbTest.js`](../test/tests/dbTest.js) — item save and collection delete,
+each with its rollback and post-commit half.
 
 **Exit:** the named fault tests fail if any transaction is incomplete, and each scenario is proven
 to be transactional before its crash story is believed.
