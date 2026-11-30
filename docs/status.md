@@ -13,78 +13,57 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Handoff 2026-11-30 (data-layer Phase 1: connection ownership)
+## Handoff 2026-11-30 (R40/R41 complete; release 2026.11.30.000)
 
-Compaction anchor. Release **`v2026.11.29.000`** is still the latest; `version` is
-`2026.11.29.SOURCE`. Commits today: `19e18e93f` (plan), `0c7aebca9` (upstream row fix),
-`b784c1c04` (ownership seam), plus the handoff commit. Pushed to `origin/citewell`.
+Compaction anchor. Release **`v2026.11.30.000`** is the latest; `version` is
+`2026.11.30.SOURCE` (the release commit carried `2026.11.30.000.SOURCE`). Branch `citewell`,
+pushed to `origin/citewell`. R40 and R41 are complete; the next session should start from this
+page and [roadmap.md](../roadmap.md), not from the old data-hardening handoff.
 
-**The plan changed before the code.** The MCP bridge is now a first-class caller in
-[data-hardening.md](data-hardening.md): `verbs.json` will declare `writesLibrary`, `atomic`,
-`idempotent` and an optional `partial` sentence; `validate-agent` will require them; Phase 2
-fault-tests one verb through `/agent/v2`; the CLI may not link SQLite. The plan records why a
-blanket `dispatch()` transaction would deadlock — `executeTransaction()` waits rather than nests,
-and `saveTx()` always starts one. R40 owns request idempotency and conflict semantics.
-[agent.md](agent.md) now says the CLI times out at 30 seconds, not 60, and warns that a timeout is
-not a rollback.
+**R40, write retries and conflicts.** The bridge is `/agent/v2` (v1 is gone; the CLI, lo-core,
+preferences snippet and active docs moved). `item.get` returns a content etag; `item.update`
+requires `ifMatch` and returns **409** on a real conflict. An exact retry with the old etag is a
+**200** no-op when the current item already equals the requested payload. `item.create` and
+`collection.create` accept a durable `requestId` (schema 132, `agentRequests`) bound to a payload
+hash; a repeat returns the stored result, a different payload/method/scope is 409, and the table is
+pruned after seven days. After a request is sent, a lost reply is **outcome unknown**: CLI exit 4
+and MCP `isError`, never an automatic replay. Read-only calls may retry.
 
-**Upstream.** `bc780b61` + `6ec545a3` ported with the upstream test: a new item already at row 0
-no longer duplicates its row and stays selected. The test was red with the old truthiness check
-(`expected 2 to equal 1`) and green after.
+**R41, long operations.** Schema 133 adds `agentJobs`. `translate.save`, `item.addNote`,
+`item.attachFile` and `item.attachURL` return `{ jobID, status: "queued" }` when given a
+`requestId`; otherwise they stay synchronous. `job.status` polls by `jobID` or `requestId`;
+`job.cancel` cancels only queued work; `job.wait` waits up to 25 seconds; a restart marks unfinished
+jobs `interrupted`; done/error/cancelled jobs are pruned after seven days. The runner promotes
+`queued` to `running` conditionally, so a cancel cannot be overwritten.
 
-**Phase 1 exit met, with one diagnostic residue.** [`db.js`](../chrome/content/zotero/xpcom/db.js)
-has one seam: `_openStorageConnection(options, role)` and `_closeStorageConnection(connection)`.
-Roles are `main` (library plus attached `ftindex`), `external` (library/Mendeley import sources)
-and `auxiliary` (integrity, WAL and reindex copies). The registry records role, name, path and
-creation stack; recovery closes and unregisters before replacing; a close that fails stays
-registered rather than being forgotten. `validate-plumbing` requires exactly one raw open in
-`db.js` and none elsewhere. `dbTest` asserts no handle is open apart from the live main connection.
+**Verification.** `agentTest` **20/20**; CLI **10/10**; `dbTest` + `schemaTest` **106/106**,
+including the database-upgrade path. The final full gate with `-k` was **2725/2725**, exit 0. The
+only quit output is the two known Firefox platform DB handles and GTK shutdown noise.
 
-Proven red/green: deleting one `finally` close made `dbTest` 67/68 and named `auxiliary test`;
-restoring it returned 67/67. A planted `Sqlite.openConnection` outside `db.js` failed the guard.
-The harness's `TrackedDBConnection` is gone; its raw fallback labels platform handles by
-identifier (`protections.sqlite`, `formhistory.sqlite`), closes them, and skips handles SQLite has
-already closed.
+**Known failures.** Two entries remain, both documented in
+[failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
+writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
+batch-edit focus flake (passes isolated and `itemPaneTest` 73/73; timed out once in a full run).
+Do not treat either as a product failure without new evidence.
 
-**Test state.** Full `-k` runs across Phase 1 and Phase 2 completed without a shutdown abort; the
-latest is **2715/2715**. Two earlier runs reached 2699/2699. Moving a test window to another
-display is what produces the focus failures, so run the full suite on one display. The seam
-registry is now persistent across `Zotero.reinit()` and `Zotero.shutdown()` closes every handle it
-still owns, so the three `test.sqlite#47–49` leaks are gone. The only quit output is Firefox's
-two platform handles (`protections.sqlite`, `formhistory.sqlite`), which the harness closes.
-
-**Phase 2's first slice is implemented.** The transaction audit in
-[data-hardening.md](data-hardening.md) records one transaction for item save, item/collection
-delete, tag rename, merge and attachment save, and per-item transactions for import and
-`translate.save`. The fault harness is `DBFault` in [`support.js`](../test/content/support.js):
-it throws on the Nth statement or the Nth write inside a transaction, and again after commit.
-`dbTest` has item-save, collection-delete, tag-rename, merge and attachment-import tests on both
-sides plus four planted-corruption tests for `CatalogueIntegrity`, **81/81**. `agentTest` drives `item.create` through the endpoint
-with a write fault and asserts a 500 with no row, and returns created items plus failures for a
-partial `translate.save`, **13/13**. `verbs.json` declares
-`writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
-enforces it and has unit tests; MCP tools expose `idempotentHint`.
-
-**R40 and R41 first slice are in.** The agent bridge is `/agent/v2`: `item.get` returns a content
-etag, `item.update` requires `ifMatch` (409 on a real conflict, 200 no-op on an exact retry), and
-the CLI/MCP report **outcome unknown** after a lost reply instead of a false failure.
-`item.create`/`collection.create` take a durable `requestId` (schema 132, `agentRequests`).
-Long writes (`translate.save`, `item.addNote`, `item.attachFile`, `item.attachURL`) return a job
-when given `requestId` (schema 133, `agentJobs`), polled through `job.status`; `job.cancel`
-handles queued work, `job.wait` waits briefly, and a restart marks unfinished jobs `interrupted`. `agentTest` is **20/20**; CLI tests 10/10;
-dbTest+schemaTest **106/106**. The known-failure audit removed the draggable-row and notifier-order
-entries. Two entries remain: the inherited invalid-DOI focus test (a test defect) and the
-batch-edit focus flake, which passes in isolation and in `itemPaneTest` 73/73 but timed out once in
-a full-suite run. **Final full gate: 2725/2725 with `-k`.**
+**Fresh-session gotchas.**
+- The agent API is v2 and `item.update` without `ifMatch` is now a 400. Any old script or note
+  saying `/agent/v1` is stale.
+- `requestId` is optional for compatibility; only requests that carry it are idempotent or become
+  jobs. A repeated key must carry the same payload.
+- Schema 132/133 are applied by the normal schema updater; new databases get them from
+  `resource/schema/userdata.sql`.
+- Test edits can leave `build/test/tests` stale. If a changed test seems not to run, copy
+  `test/tests/` to `build/test/tests/` and rerun `ZOTERO_TEST=1 app/scripts/dir_build -p l -f`.
+  This bit us during the DOI audit.
 
 **Next, in order.**
 
-1. Release is the remaining product decision; no release has been cut since
-   `v2026.11.29.000`.
-2. Screenshots and README polish.
-3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
+1. Screenshots and README polish.
+2. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
-4. Re-audit the batch-edit entry only if it fails outside a full-suite run.
+3. Re-audit the batch-edit entry only if it fails outside a full-suite run.
+4. R7, R10 and R12 remain the next roadmap outcomes.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
