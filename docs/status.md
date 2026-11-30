@@ -48,17 +48,24 @@ already closed.
 
 **Test state.** Six full `-k` runs, no shutdown abort. Two were 2699/2699; the others were
 2697–2698 with one or two known focus/order artifacts. The latest run had one unlisted flake,
-`should register and load the preferences pane`, which passes in `agentTest` alone; treat that as
-desktop focus, not a regression. The seam registry was empty at every quit. Three raw
+`should register and load the preferences pane`, which passes in `agentTest` alone; moving a test
+window to another display is what produces these, so run the full suite on one display. The seam registry was empty at every quit. Three raw
 `_openConnectionAsync` handles still appeared in four of the six runs; they are unregistered, the
 harness closes them, and no run aborted. They are the next ownership question, not a shipping
 risk.
 
+**Phase 2 started.** The transaction audit in [data-hardening.md](data-hardening.md) records one
+transaction for item save, item/collection delete, tag rename, merge and attachment save, and
+per-item transactions for import and `translate.save`. The fault harness is `DBFault` in
+[`support.js`](../test/content/support.js); `dbTest` now has item-save and collection-delete tests,
+each with a rollback and a post-commit half, and is **71/71**.
+
 **Next, in order.**
 
-1. Phase 2's first half: the test-only fault harness and the read-only `catalogueIntegrity`
-   checker, two scenarios, one through `POST /agent/v1`. The first stoppable slice is **5–8
-   focused days**; stop and reassess there.
+1. Add the read-only `catalogueIntegrity` checker and its planted-corruption test, then one fault
+   scenario through `POST /agent/v1`; add `writesLibrary`/`atomic`/`idempotent` to `verbs.json`
+   and `validate-agent`. The first stoppable slice is **5–8 focused days**; stop and reassess
+   there.
 2. Resolve the three unregistered `_openConnectionAsync` handles before claiming ownership is
    absolute; the seam registry, not the raw map, should be the only mechanism.
 3. Remove known-failure entries once they stay green; the focus artifacts still need an idle
