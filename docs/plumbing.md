@@ -78,6 +78,11 @@ references are the three legitimate homes: `file.js` itself (the adapter), `osfi
 compatibility shim) and the one cross-device probe in `dataDirectory.js`, which needs
 `OS.File.move`'s errno to tell a different filesystem from a real failure.
 
+`validate-plumbing` also owns the storage seam: `db.js` must contain exactly one
+`Sqlite.openConnection()` call, and no other app module may mention it. Every handle is opened
+and closed by `_openStorageConnection()` / `_closeStorageConnection()`, which records its role
+for the test assertion.
+
 **Estimate:** two to three sessions in waves. **Risk:** large mechanical churn; do it after the
 agent manifest and never mix it with a behaviour change.
 

@@ -8,31 +8,9 @@ var { OS } = ChromeUtils.importESModule("chrome://zotero/content/osfile.mjs");
 // Mocha HTML reporter doesn't show deepEqual diffs, so we change this.
 chai.config.truncateThreshold = 0
 
-// Track live DB connections so a shutdown abort names the test that left one open. The harness
-// closes the main connection in quit(); a test-owned connection that is still open is reported
-// with its creation stack and then closed, so SQLite's shutdown blocker cannot abort the process.
-var OpenDBConnections = new Set();
-{
-	var BaseDBConnection = Zotero.DBConnection;
-	class TrackedDBConnection extends BaseDBConnection {
-		constructor(...args) {
-			super(...args);
-			this._creationStack = new Error().stack;
-			OpenDBConnections.add(this);
-		}
-		async closeDatabase(...args) {
-			await super.closeDatabase(...args);
-			if (!this._connection) {
-				OpenDBConnections.delete(this);
-			}
-		}
-	}
-	Zotero.DBConnection = TrackedDBConnection;
-}
-
-// Some test helpers open a raw connection through the shared Sqlite binding and lose the
-// reference. The binding only exists after Zotero.DB is initialised, so this is installed at
-// load time. quit() closes any connection whose underlying mozStorage handle is still open.
+// The storage seam in db.js owns every Zotero SQLite handle and records its role and stack.
+// This harness keeps only the fallback for platform connections (Firefox tracking and form
+// history) that the seam cannot register, so SQLite's shutdown blocker cannot abort the run.
 var RawDBConnections = new Map();
 function installRawConnectionTracking() {
 	var Sqlite = Zotero.DB && Zotero.DB.Sqlite;
@@ -67,19 +45,29 @@ function quit(failed) {
 			catch (e) {
 				Zotero.logError(e);
 			}
-			// Report any connection a test left open, then close it.
+			// Report any Zotero-owned handle a test left open. The seam knows its role and
+			// creation stack; closing through the seam also unregisters it.
 			try {
-				for (let db of OpenDBConnections) {
-					if (db._connection) {
-						dump("LEAKED DB CONNECTION: " + db.path + "\n" + db._creationStack + "\n");
-						await db.closeDatabase(true);
-					}
+				let seamHandles = new Set(
+					Zotero.DBConnection.getStorageConnections().map(entry => entry.connection)
+				);
+				for (let entry of Zotero.DBConnection.getStorageConnections()) {
+					dump("LEAKED STORAGE CONNECTION: " + entry.role + " " + entry.dbName
+						+ " " + entry.path + "\n" + entry.stack + "\n");
+					await Zotero.DB._closeStorageConnection(entry.connection, { ignoreErrors: true });
 				}
 				for (let [connection, stack] of RawDBConnections) {
-					if (!connection._connectionData || !connection._connectionData._dbConn) {
+					if (seamHandles.has(connection)) {
 						continue;
 					}
-					dump("LEAKED DB CONNECTION:\n" + stack + "\n");
+					let dbConn = connection._connectionData && connection._connectionData._dbConn;
+					// A seam close can leave the wrapper object in the raw map; only report a
+					// handle SQLite still considers open.
+					if (!dbConn || dbConn.connectionReady === false) {
+						continue;
+					}
+					dump("LEAKED PLATFORM DB CONNECTION: "
+						+ (connection._connectionData.path || "?") + "\n" + stack + "\n");
 					try {
 						await Promise.race([
 							connection.close(),

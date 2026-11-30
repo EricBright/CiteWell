@@ -238,10 +238,19 @@ fn validate_plumbing() -> ExitCode {
     collect_app_js(&root.join("chrome/content/zotero"), &mut files);
     let mut os_file = 0usize;
     let mut os_path = 0usize;
+    let mut storage_opens = 0usize;
+    let mut raw_storage_opens = Vec::new();
+    let db_path = root.join("chrome/content/zotero/xpcom/db.js");
     for file in &files {
         let Ok(text) = fs::read_to_string(file) else { continue };
         os_file += text.matches("OS.File").count();
         os_path += text.matches("OS.Path").count();
+        if file == &db_path {
+            storage_opens += text.matches("this.Sqlite.openConnection(").count();
+        }
+        else if text.contains("Sqlite.openConnection") {
+            raw_storage_opens.push(file.display().to_string());
+        }
     }
     let baseline_path = root.join("tools/file-plumbing.json");
     let baseline: serde_json::Value = match fs::read_to_string(&baseline_path)
@@ -269,10 +278,27 @@ fn validate_plumbing() -> ExitCode {
         );
         failed = true;
     }
+    if storage_opens != 1 {
+        eprintln!(
+            "xtask: db plumbing: expected one Sqlite.openConnection() in db.js, found {storage_opens}; \
+             open storage connections through _openStorageConnection()"
+        );
+        failed = true;
+    }
+    if !raw_storage_opens.is_empty() {
+        eprintln!(
+            "xtask: db plumbing: raw SQLite opens outside db.js: {}",
+            raw_storage_opens.join(", ")
+        );
+        failed = true;
+    }
     if failed {
         return ExitCode::FAILURE;
     }
-    println!("file plumbing: OS.File {os_file}/{max_file}, OS.Path {os_path}/{max_path}");
+    println!(
+        "file plumbing: OS.File {os_file}/{max_file}, OS.Path {os_path}/{max_path}, \
+         storage opens 1 seam"
+    );
     ExitCode::SUCCESS
 }
 

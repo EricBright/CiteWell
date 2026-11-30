@@ -1,7 +1,8 @@
 # Data-layer hardening
 
-**Status:** proposed 2026-11-29; not started. This page is the plan for the next data-layer work,
-not a record of shipped behaviour.
+**Status:** Phase 1 started 2026-11-30. The ownership seam is in [`db.js`](../chrome/content/zotero/xpcom/db.js);
+the fault harness and the invariant checker are next. This page is the plan, not a record of
+shipped behaviour.
 
 ## Why
 
@@ -79,9 +80,10 @@ index is attached to that connection, so it is covered without a second owner. E
 `Zotero.DBConnection` — library and Mendeley import sources — is registered as `external` and is
 not counted as a library leak or closed by main teardown.
 
-The registry records the role and the creation stack. Recovery closes and unregisters the old
-connection before registering each replacement, so ownership moves rather than accumulating.
-Tracking exists only when `Zotero.test` or `Zotero.isSourceBuild`; shipped builds pay nothing.
+The registry records the role, database name, path and creation stack. Recovery closes and
+unregisters the old connection before registering each replacement, so ownership moves rather
+than accumulating. Tracking exists only when `Zotero.test` or `Zotero.isSourceBuild`; shipped
+builds pay nothing.
 
 The "no direct open" rule is a **static** check, not a runtime guard on the shared `Sqlite`
 binding: Firefox's own tracking and form-history services open connections through that binding,
@@ -90,9 +92,9 @@ and import sources are legitimate. `validate-plumbing` (or the same test file) f
 without false-positiving the platform.
 
 **Exit:** the registry is empty after `dbTest` and the corruption-recovery suites; a mutation test
-that deletes one `finally` close makes it fail; the harness's ad-hoc raw tracker is deleted and
-the static check catches a planted direct open; three consecutive full `-k` runs without a
-shutdown abort.
+that deletes one `finally` close makes it fail; the harness's raw tracker is trimmed to platform
+handles and the static check catches a planted direct open; three consecutive full `-k` runs
+without a shutdown abort.
 
 **Estimate:** 1–3 focused days.
 
@@ -171,9 +173,9 @@ The plan adds two product concepts, one build-time contract and no new write pat
 | Fault injection and crash testing | test harness only | no product concepts |
 
 It explicitly does **not** add a per-table repository layer, a type-annotation campaign, a general
-doctor UI, query-plan gates, notifier audits or production telemetry. The ad-hoc raw-connection
-tracking in `test/content/runtests.js` is removed once the seam exists, so the harness keeps one
-mechanism, not two.
+doctor UI, query-plan gates, notifier audits or production telemetry. The raw-connection tracking
+in `test/content/runtests.js` is trimmed to platform handles (Firefox tracking and form history)
+once the seam exists; Zotero-owned handles have one mechanism, the seam.
 
 ## Anti-self-deception
 

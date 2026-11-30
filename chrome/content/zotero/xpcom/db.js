@@ -31,6 +31,16 @@
 // the same database is accessed simultaneously by multiple Zotero instances.
 const DB_LOCK_EXCLUSIVE = true;
 
+// Every SQLite handle opened by this file goes through _openStorageConnection() so that a
+// leaked handle can name its role and creation stack. The registry exists only in tests and
+// source builds; shipped builds pay nothing beyond the call.
+const STORAGE_CONNECTION_ROLES = ['main', 'external', 'auxiliary'];
+const storageConnections = new Map();
+
+function isTrackingStorageConnections() {
+	return !!(Zotero.test || Zotero.isSourceBuild);
+}
+
 Zotero.DBConnection = function (dbNameOrPath) {
 	if (!dbNameOrPath) {
 		throw ('DB name not provided in Zotero.DBConnection()');
@@ -1222,13 +1232,8 @@ Zotero.DBConnection.prototype._closeConnectionForReplacement = async function ()
 	}
 	let connection = this._connection;
 	this._connection = null;
-	try {
-		await connection.close();
-	}
-	catch (e) {
-		// Recovery must continue; a close failure is logged rather than masking the original error
-		Zotero.logError(e);
-	}
+	// Recovery must continue; a close failure is logged rather than masking the original error
+	await this._closeStorageConnection(connection, { ignoreErrors: true });
 };
 
 
@@ -1279,7 +1284,7 @@ Zotero.DBConnection.prototype.closeDatabase = async function (permanent) {
 		}
 		
 		this.closed = true;
-		await this._connection.close();
+		await this._closeStorageConnection(this._connection);
 		this._connection = undefined;
 		this._connection = permanent ? false : null;
 		Zotero.debug("Database closed");
@@ -1573,6 +1578,78 @@ Zotero.DBConnection.prototype.escapeSQLExpression = function (expr) {
 //
 /////////////////////////////////////////////////////////////////
 
+/**
+ * Open a SQLite handle through the one seam that owns storage connections.
+ *
+ * @param {Object} options - Sqlite.openConnection() options
+ * @param {String} role - 'main' (library), 'external' (import source) or 'auxiliary' (temporary)
+ * @return {Promise<Object>} The open connection
+ */
+Zotero.DBConnection.prototype._openStorageConnection = async function (options, role) {
+	if (!STORAGE_CONNECTION_ROLES.includes(role)) {
+		throw new Error("Unknown storage connection role: " + role);
+	}
+	let connection = await this.Sqlite.openConnection(options);
+	if (isTrackingStorageConnections()) {
+		storageConnections.set(connection, {
+			connection,
+			role,
+			dbName: this._dbName,
+			external: !!this._externalDB,
+			path: this._dbPath,
+			opened: Date.now(),
+			stack: new Error().stack,
+		});
+	}
+	return connection;
+};
+
+
+/**
+ * Close a handle opened by _openStorageConnection() and forget it.
+ *
+ * The caller decides whether a close failure is fatal; recovery keeps going,
+ * ordinary shutdown propagates.
+ */
+Zotero.DBConnection.prototype._closeStorageConnection = async function (connection, options = {}) {
+	if (!connection) {
+		return;
+	}
+	try {
+		await connection.close();
+	}
+	catch (e) {
+		if (!options.ignoreErrors) {
+			throw e;
+		}
+		Zotero.logError(e);
+	}
+	finally {
+		storageConnections.delete(connection);
+	}
+};
+
+
+/**
+ * The handles the seam currently owns. Test-only; empty in a shipped build.
+ */
+Zotero.DBConnection.getStorageConnections = function () {
+	return [...storageConnections.values()];
+};
+
+
+/**
+ * Handles still open apart from the ones a caller expects to be open.
+ *
+ * @param {Object[]} [expected] - Connections that are open by design
+ * @return {Object[]} Registry entries for the rest
+ */
+Zotero.DBConnection.getLeakedStorageConnections = function (expected = []) {
+	let allowed = new Set(expected);
+	return [...storageConnections.values()].filter(entry => !allowed.has(entry.connection));
+};
+
+
 Zotero.DBConnection.prototype._getConnection = function () {
 	if (this._offlineBackupPromise) {
 		return false;
@@ -1665,10 +1742,10 @@ Zotero.DBConnection.prototype._openConnectionAsync = async function () {
 		// a single held lock -- avoiding SQLite's lock-upgrade sequence, which fails on some
 		// network filesystems (e.g., Linux CIFS mounts) -- and keeps the WAL index in heap
 		// memory, so no -shm file is created.
-		this._connection = await Promise.resolve(this.Sqlite.openConnection({
+		this._connection = await this._openStorageConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
-		}));
+		}, this._externalDB ? 'external' : 'main');
 	}
 	catch (e) {
 		// Don't deal with corrupted external dbs
@@ -1942,12 +2019,12 @@ Zotero.DBConnection.prototype._downgradeDatabaseFromWAL = async function (file) 
 			// (I/O, permissions) propagate
 			let valid = false;
 			try {
-				let conn = await this.Sqlite.openConnection({ path: tempFile });
+				let conn = await this._openStorageConnection({ path: tempFile }, 'auxiliary');
 				try {
 					await conn.execute("PRAGMA journal_mode=DELETE");
 				}
 				finally {
-					await conn.close();
+					await this._closeStorageConnection(conn);
 				}
 				valid = await this._integrityCheckFile(tempFile);
 			}
@@ -2334,7 +2411,9 @@ Zotero.DBConnection.prototype._journalFilesExist = async function () {
  * @return {Boolean}
  */
 Zotero.DBConnection.prototype._integrityCheckFile = async function (path, quick) {
-	var connection = await this.Sqlite.openConnection({ path, openNotExclusive: Zotero.isMac });
+	var connection = await this._openStorageConnection(
+		{ path, openNotExclusive: Zotero.isMac }, 'auxiliary'
+	);
 	var ok;
 	try {
 		try {
@@ -2344,7 +2423,7 @@ Zotero.DBConnection.prototype._integrityCheckFile = async function (path, quick)
 			ok = !!rows.length && rows[0].getResultByIndex(0) == 'ok';
 		}
 		finally {
-			await connection.close();
+			await this._closeStorageConnection(connection);
 		}
 	}
 	finally {
@@ -2380,13 +2459,15 @@ Zotero.DBConnection.prototype._reindexToCopy = async function (path) {
 		await Zotero.File.copyFile(path, tmpFile);
 		this._debug(`Rebuilding indexes of '${PathUtils.filename(tmpFile)}'`, 1);
 		this._showProgressText('db-repairing');
-		let connection = await this.Sqlite.openConnection({ path: tmpFile, openNotExclusive: Zotero.isMac });
+		let connection = await this._openStorageConnection(
+			{ path: tmpFile, openNotExclusive: Zotero.isMac }, 'auxiliary'
+		);
 		try {
 			try {
 				await connection.execute("REINDEX");
 			}
 			finally {
-				await connection.close();
+				await this._closeStorageConnection(connection);
 			}
 		}
 		finally {
@@ -2546,10 +2627,10 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 	// keep it and skip the backup restore
 	if (await this._recoverFromStaleJournalFiles()) {
 		await this._closeConnectionForReplacement();
-		this._connection = await Promise.resolve(this.Sqlite.openConnection({
+		this._connection = await this._openStorageConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
-		}));
+		}, 'main');
 		this._debug('Database recovered from stale journal files', 1);
 		if (await Zotero.File.exists(corruptMarker)) {
 			await Zotero.File.removeIfExists(corruptMarker);
@@ -2583,10 +2664,10 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 		
 		// Create new main database
 		await this._closeConnectionForReplacement();
-		this._connection = await Promise.resolve(this.Sqlite.openConnection({
+		this._connection = await this._openStorageConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
-		}));
+		}, 'main');
 		
 		if (await Zotero.File.exists(corruptMarker)) {
 			await Zotero.File.removeIfExists(corruptMarker);
@@ -2650,10 +2731,10 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 		
 		// Create new main database
 		await this._closeConnectionForReplacement();
-		this._connection = await Promise.resolve(this.Sqlite.openConnection({
+		this._connection = await this._openStorageConnection({
 			path: file,
 			openNotExclusive: Zotero.isMac
-		}));
+		}, 'main');
 		
 		Zotero.alert(
 			null,
@@ -2698,10 +2779,10 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 	
 	// Open restored database
 	await this._closeConnectionForReplacement();
-	this._connection = await Promise.resolve(this.Sqlite.openConnection({
+	this._connection = await this._openStorageConnection({
 		path: file,
 		openNotExclusive: Zotero.isMac
-	}));
+	}, 'main');
 	this._debug('Database restored', 1);
 	let backupDate = '';
 	let backupTime = '';

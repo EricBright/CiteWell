@@ -13,6 +13,17 @@ describe("Zotero.DB", function () {
 	});
 	after(function* () {
 		yield Zotero.DB.queryAsync("DROP TABLE IF EXISTS " + tmpTable);
+
+		// The seam owns every storage handle, so anything still open apart from the current
+		// main connection is a leak. This is the assertion the ownership mutation test breaks.
+		let leaked = Zotero.DBConnection.getLeakedStorageConnections(
+			Zotero.DB._connection ? [Zotero.DB._connection] : []
+		);
+		assert.deepEqual(
+			leaked.map(x => `${x.role} ${x.dbName}`),
+			[],
+			"leaked storage connections"
+		);
 	});
 	
 	
