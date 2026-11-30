@@ -318,8 +318,7 @@ survive `Zotero.reinit()`. Later full runs reached
 ## Full-suite quarantine gate
 
 `test/runtests.sh -k` reads `test/known-failures.txt` and accepts a run only when every failure is
-listed there and at least one failure was seen. Any unlisted failure exits 1. The list now holds
-three focus/order artifacts, so a fixed cluster cannot silently return; a returning failure fails
+listed there and at least one failure was seen. Any unlisted failure exits 1. The list holds one inherited test defect after the 2026-11-30 audit, so a fixed cluster cannot silently return; a returning failure fails
 the gate and is re-accepted only after inspection. The harness closes the main database and
 force-closes any connection a test left open, printing the creation stack. Moving a test window to
 another display reliably produces some of these failures, but not all are product or focus
@@ -337,3 +336,12 @@ be green.
 `integrationTest` stubs `auditDetachedCitations` so the detached-citation modal cannot outlive the
 suite, and `retractionsTest` reselects the user library before each test so a leftover collection
 selection cannot break the collection tree.
+
+**2026-11-30 known-failure audit.** Two entries passed in isolation and left the list:
+`should select an unselected draggable row on click` (the drag guard now expands the library and
+asserts the row) and `should trigger add events before modify events` (the notifier order is
+correct). `should not loose focus on Tab from invalid DOI` still fails in isolation: it writes
+`editable-text.value` directly, then waits for a `modify` event that never arrives; the focus ends
+in the DOI editor's textarea and the blur save starts a transaction that outlives the test. That is
+a test defect and a shutdown hazard, not evidence of a product regression. It remains quarantined
+until the test drives a real key event and waits for the focus target instead of a save event.

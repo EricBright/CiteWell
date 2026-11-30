@@ -1,6 +1,8 @@
-# Full-suite failures that pass in isolation; see docs/failure-triage.md.
-# The runner accepts these only with -k and fails on any new failure.
-# These are order- and focus-dependent artifacts, not product defects.
+# Full-suite failures accepted by the runner only with -k.
+# Removed 2026-11-30 after the audit:
+#   should select an unselected draggable row on click   (passes isolated and after drag guards)
+#   should trigger add events before modify events        (passes isolated)
+# The remaining entry is an inherited test defect, not a product failure: it writes
+# editable-text.value directly and waits for a modify event that never arrives; focus ends in the
+# DOI editor's textarea. See docs/failure-triage.md.
 should not loose focus on Tab from invalid DOI
-should select an unselected draggable row on click
-should trigger add events before modify events
