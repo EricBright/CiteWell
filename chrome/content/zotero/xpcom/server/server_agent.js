@@ -96,6 +96,14 @@ Zotero.Server.Agent = {
 			return;
 		}
 		await this.getToken();
+		try {
+			await Zotero.DB.queryAsync(
+				"DELETE FROM agentRequests WHERE createdAt < datetime('now', '-7 days')"
+			);
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
 	},
 
 	/**
@@ -279,27 +287,99 @@ Zotero.Server.Agent = {
 		return true;
 	},
 
-	_createItem: async function ({ itemType, fields = {}, creators = [], tags = [], collections = [] }) {
+	_requestResult: function (row, method, scope, payloadHash) {
+		if (row.method !== method || row.scope !== scope || row.payloadHash !== payloadHash) {
+			throw new AgentError(
+				409,
+				"requestId was already used for a different operation"
+			);
+		}
+		if (row.status === "done") {
+			try {
+				return JSON.parse(row.result);
+			}
+			catch (e) {
+				throw new AgentError(500, "Stored request result is unreadable");
+			}
+		}
+		throw new AgentError(409, "Request is still pending; retry later");
+	},
+
+	_withRequest: async function (requestId, method, scope, payloadHash, fn) {
+		if (requestId === undefined || requestId === null || requestId === "") {
+			return fn();
+		}
+		if (typeof requestId !== "string" || requestId.length > 200) {
+			throw new AgentError(400, "requestId must be a string of at most 200 characters");
+		}
+		let find = () => Zotero.DB.rowQueryAsync(
+			"SELECT method, scope, payloadHash, status, result FROM agentRequests "
+				+ "WHERE requestID=?",
+			[requestId]
+		);
+		let existing = await find();
+		if (existing) {
+			return this._requestResult(existing, method, scope, payloadHash);
+		}
+		try {
+			return await Zotero.DB.executeTransaction(async () => {
+				await Zotero.DB.queryAsync(
+					"INSERT INTO agentRequests (requestID, method, scope, payloadHash, status) "
+						+ "VALUES (?, ?, ?, ?, 'pending')",
+					[requestId, method, scope, payloadHash]
+				);
+				let result = await fn();
+				await Zotero.DB.queryAsync(
+					"UPDATE agentRequests SET status='done', result=?, updatedAt=CURRENT_TIMESTAMP "
+						+ "WHERE requestID=?",
+					[JSON.stringify(result), requestId]
+				);
+				return result;
+			});
+		}
+		catch (e) {
+			// A concurrent request can win the unique insert between the read and the write.
+			let raced = await find();
+			if (raced) {
+				return this._requestResult(raced, method, scope, payloadHash);
+			}
+			throw e;
+		}
+	},
+
+	_createItem: async function ({
+		itemType, fields = {}, creators = [], tags = [], collections = [], requestId,
+	}) {
 		if (!itemType || typeof itemType != 'string') {
 			throw new AgentError(400, 'itemType is required');
 		}
 		if (!Zotero.ItemTypes.getID(itemType)) {
 			throw new AgentError(400, `Unknown item type: ${itemType}`);
 		}
-		let item = new Zotero.Item(itemType);
-		item.libraryID = 1;
-		this._applyFields(item, fields);
-		this._applyCreators(item, creators);
-		this._applyTags(item, tags);
-		let collectionIDs = await this._resolveCollections(collections);
-		if (collectionIDs.length) {
-			item.setCollections(collectionIDs);
-		}
-		await item.saveTx();
-		return {
-			key: item.key,
-			item: this._summary(item),
+		let create = async () => {
+			let item = new Zotero.Item(itemType);
+			item.libraryID = 1;
+			this._applyFields(item, fields);
+			this._applyCreators(item, creators);
+			this._applyTags(item, tags);
+			let collectionIDs = await this._resolveCollections(collections);
+			if (collectionIDs.length) {
+				item.setCollections(collectionIDs);
+			}
+			await item.save();
+			return {
+				key: item.key,
+				item: this._summary(item),
+				etag: this._etag(item),
+			};
 		};
+		if (requestId) {
+			let payloadHash = Zotero.Utilities.Internal.md5(stableStringify({
+				itemType, fields, creators, tags, collections
+			}));
+			return this._withRequest(requestId, "item.create", "library:1", payloadHash, create);
+		}
+		return Zotero.DB.executeTransaction(create);
 	},
 
 	_updateItem: async function ({ key, ifMatch, fields = {}, creators, tags }) {
@@ -600,20 +680,29 @@ Zotero.Server.Agent = {
 		};
 	},
 
-	_createCollection: async function ({ name, parentKey }) {
+	_createCollection: async function ({ name, parentKey, requestId }) {
 		if (!name || typeof name != 'string') {
 			throw new AgentError(400, 'name is required');
 		}
-		let collection = new Zotero.Collection();
-		collection.libraryID = 1;
-		collection.name = name;
-		if (parentKey) {
-			let parent = Zotero.Collections.getByLibraryAndKey(1, parentKey);
-			if (!parent) throw new AgentError(404, `Unknown collection: ${parentKey}`);
-			collection.parentID = parent.id;
+		let create = async () => {
+			let collection = new Zotero.Collection();
+			collection.libraryID = 1;
+			collection.name = name;
+			if (parentKey) {
+				let parent = Zotero.Collections.getByLibraryAndKey(1, parentKey);
+				if (!parent) throw new AgentError(404, `Unknown collection: ${parentKey}`);
+				collection.parentID = parent.id;
+			}
+			await collection.save();
+			return { key: collection.key, name: collection.name };
+		};
+		if (requestId) {
+			let payloadHash = Zotero.Utilities.Internal.md5(stableStringify({ name, parentKey }));
+			return this._withRequest(
+				requestId, "collection.create", "library:1", payloadHash, create
+			);
 		}
-		await collection.saveTx();
-		return { key: collection.key, name: collection.name };
+		return Zotero.DB.executeTransaction(create);
 	},
 
 	_addToCollection: async function ({ collectionKey, itemKeys }) {

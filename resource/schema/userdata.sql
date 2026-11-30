@@ -1,4 +1,4 @@
--- 131
+-- 132
 
 -- Copyright (c) 2009 Center for History and New Media
 --                    George Mason University, Fairfax, Virginia, USA
@@ -567,3 +567,15 @@ CREATE TABLE translatorCache (
 CREATE TABLE dbDebug1 (
     a INTEGER PRIMARY KEY
 );
+
+CREATE TABLE agentRequests (
+    requestID TEXT PRIMARY KEY,
+    method TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    payloadHash TEXT NOT NULL,
+    status TEXT NOT NULL,
+    result TEXT,
+    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX agentRequests_createdAt ON agentRequests(createdAt);

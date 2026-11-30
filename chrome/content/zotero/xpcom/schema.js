@@ -2571,6 +2571,10 @@ Zotero.Schema = new function () {
 					}
 				}
 			}
+			else if (i == 132) {
+				await Zotero.DB.queryAsync("CREATE TABLE IF NOT EXISTS agentRequests (\n    requestID TEXT PRIMARY KEY,\n    method TEXT NOT NULL,\n    scope TEXT NOT NULL,\n    payloadHash TEXT NOT NULL,\n    status TEXT NOT NULL,\n    result TEXT,\n    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)");
+				await Zotero.DB.queryAsync("CREATE INDEX IF NOT EXISTS agentRequests_createdAt ON agentRequests(createdAt)");
+			}
 		}
 		
 		await _updateDBVersion('userdata', toVersion);

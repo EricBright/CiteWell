@@ -65,10 +65,12 @@ partial `translate.save`, **13/13**. `verbs.json` declares
 `writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
 enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
-**R40 in progress.** The agent bridge is now `/agent/v2`: `item.get` returns a content etag,
+**R40 in progress.** The agent bridge is `/agent/v2`: `item.get` returns a content etag,
 `item.update` requires `ifMatch` (409 on a real conflict, 200 no-op on an exact retry), and the
 CLI/MCP report **outcome unknown** after a lost reply instead of a false failure, without replaying
-a mutation. The durable `agentRequests` table and create-only idempotency are the next R40 step.
+a mutation. Durable create idempotency is in: schema 132 adds `agentRequests`, and
+`item.create`/`collection.create` accept an optional `requestId` bound to the payload hash;
+`agentTest` is **16/16**. Long operations remain R41.
 
 **Next, in order.**
 

@@ -115,6 +115,97 @@ describe("Agent bridge", function () {
 		}
 	});
 
+	it("should return the original item for a repeated requestId", async function () {
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		let first = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title: "Idempotent create" },
+			requestId,
+		});
+		let second = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title: "Idempotent create" },
+			requestId,
+		});
+		assert.equal(second.key, first.key);
+		let count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemData d JOIN itemDataValues v ON v.valueID=d.valueID "
+				+ "WHERE v.value=?", ["Idempotent create"]
+		);
+		assert.equal(count, 1);
+
+		let differentPayload = await getPromiseError(Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title: "Different payload" },
+			requestId,
+		}));
+		assert.equal(differentPayload.status, 409);
+
+		let conflict = await getPromiseError(Zotero.Server.Agent.dispatch("collection.create", {
+			name: "Idempotent collection", requestId,
+		}));
+		assert.equal(conflict.status, 409);
+
+		let item = Zotero.Items.getByLibraryAndKey(1, first.key);
+		await item.eraseTx();
+	});
+
+	it("should roll back a request row and item together on failure", async function () {
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		let title = "Idempotent fault " + Zotero.Utilities.randomString();
+		DBFault.installWrite(2);
+		let error = await getPromiseError(Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title },
+			requestId,
+		}));
+		DBFault.restore();
+		assert.ok(error);
+		let request = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM agentRequests WHERE requestID=?", [requestId]
+		);
+		assert.equal(request, 0);
+		let count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemData d JOIN itemDataValues v ON v.valueID=d.valueID "
+				+ "WHERE v.value=?", [title]
+		);
+		assert.equal(count, 0);
+
+		let retried = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book",
+			fields: { title },
+			requestId,
+		});
+		assert.ok(retried.key);
+		count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemData d JOIN itemDataValues v ON v.valueID=d.valueID "
+				+ "WHERE v.value=?", [title]
+		);
+		assert.equal(count, 1);
+		let item = Zotero.Items.getByLibraryAndKey(1, retried.key);
+		await item.eraseTx();
+	});
+
+	it("should create two items when requestId is omitted", async function () {
+		let title = "Intentional duplicate " + Zotero.Utilities.randomString();
+		let first = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book", fields: { title },
+		});
+		let second = await Zotero.Server.Agent.dispatch("item.create", {
+			itemType: "book", fields: { title },
+		});
+		assert.notEqual(second.key, first.key);
+		let count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemData d JOIN itemDataValues v ON v.valueID=d.valueID "
+				+ "WHERE v.value=?", [title]
+		);
+		assert.equal(count, 2);
+		for (let key of [first.key, second.key]) {
+			let item = Zotero.Items.getByLibraryAndKey(1, key);
+			await item.eraseTx();
+		}
+	});
+
 	it("should require ifMatch and reject a stale update", async function () {
 		let created = await Zotero.Server.Agent.dispatch("item.create", {
 			itemType: "book",

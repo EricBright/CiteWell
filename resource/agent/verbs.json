@@ -54,7 +54,8 @@
         "fields": { "type": "object" },
         "creators": { "type": "array" },
         "tags": { "type": "array" },
-        "collections": { "type": "array" }
+        "collections": { "type": "array" },
+        "requestId": { "type": "string" }
       },
       "required": ["itemType"]
     },
@@ -184,7 +185,8 @@
       "idempotent": false,
       "params": {
         "name": { "type": "string" },
-        "parentKey": { "type": "string" }
+        "parentKey": { "type": "string" },
+        "requestId": { "type": "string" }
       },
       "required": ["name"]
     },

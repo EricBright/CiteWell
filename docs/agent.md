@@ -53,6 +53,9 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
 - Once a request has been sent, a lost reply is **`outcome unknown`** (CLI exit 4, MCP `isError`),
   not a failure. The CLI never replays a mutation after that point; inspect the library before
   deciding to repeat it. Read-only calls may be retried.
+- `item.create` and `collection.create` accept an optional `requestId`. Repeating the same ID with
+  the same payload returns the stored result instead of creating a second object; reusing it with a
+  different payload, method or scope is **409**. Requests are kept for **7 days**.
 
 ## Authentication and safety
 
