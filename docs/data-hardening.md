@@ -123,6 +123,27 @@ attachment row/file mismatches.
 The checker is the assertion layer for these tests. It is not a general doctor, not product-facing,
 and it does not grow unrelated checks.
 
+### Transaction boundaries — audited 2026-11-30
+
+A fault test may only claim rollback where the operation is one transaction. These are the
+boundaries in the code today:
+
+| Operation | Entry point | Boundary | Allowed partial state |
+|---|---|---|---|
+| Item save | `item.saveTx()` | one transaction ([`dataObject.js`](../chrome/content/zotero/xpcom/data/dataObject.js)) | none |
+| Item delete | `item.eraseTx()` | one transaction | none |
+| Collection delete | `collection.eraseTx()` | one transaction; descendants erase inside it | none |
+| Batch tag rename | `Zotero.Tags.rename()` | one transaction ([`tags.js`](../chrome/content/zotero/xpcom/data/tags.js)) | none |
+| Small merge | `mergeItems()` | one transaction ([`mergeItems.mjs`](../chrome/content/zotero/mergeItems.mjs)) | none |
+| Attachment save | `Attachments.importFromFile()` | one database transaction; the file copy is inside it ([`attachments.js`](../chrome/content/zotero/xpcom/attachments.js)) | an orphan file if the process dies mid-copy or cleanup fails |
+| Small import | `libraryImport` item loop | **one transaction per item** plus a checkpoint ([`libraryImport.js`](../chrome/content/zotero/xpcom/libraryImport.js)) | imported items remain; the next run resumes from the checkpoint |
+| Agent `translate.save` | one identifier at a time | **one transaction per item** | earlier items remain; no created keys are returned today |
+
+The last two are not candidates for a no-partial-state assertion. Their fault tests assert the
+documented recovery contract instead: import resumes from its checkpoint, and `translate.save`
+returns the keys created before the failure. Everything above them is one transaction, so a fault
+before commit must leave no row and a fault after commit must leave the full operation.
+
 **Exit:** the named fault tests fail if any transaction is incomplete, and each scenario is proven
 to be transactional before its crash story is believed.
 
