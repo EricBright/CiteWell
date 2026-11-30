@@ -150,6 +150,27 @@ describe("Agent bridge", function () {
 		await item.eraseTx();
 	});
 
+	it("should deduplicate two concurrent creates with the same requestId", async function () {
+		let requestId = "req-" + Zotero.Utilities.randomString();
+		let params = {
+			itemType: "book",
+			fields: { title: "Concurrent idempotent create" },
+			requestId,
+		};
+		let [first, second] = await Promise.all([
+			Zotero.Server.Agent.dispatch("item.create", params),
+			Zotero.Server.Agent.dispatch("item.create", params),
+		]);
+		assert.equal(second.key, first.key);
+		let count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemData d JOIN itemDataValues v ON v.valueID=d.valueID "
+				+ "WHERE v.value=?", ["Concurrent idempotent create"]
+		);
+		assert.equal(count, 1);
+		let item = Zotero.Items.getByLibraryAndKey(1, first.key);
+		await item.eraseTx();
+	});
+
 	it("should roll back a request row and item together on failure", async function () {
 		let requestId = "req-" + Zotero.Utilities.randomString();
 		let title = "Idempotent fault " + Zotero.Utilities.randomString();

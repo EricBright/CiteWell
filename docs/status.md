@@ -70,7 +70,7 @@ enforces it and has unit tests; MCP tools expose `idempotentHint`.
 CLI/MCP report **outcome unknown** after a lost reply instead of a false failure, without replaying
 a mutation. Durable create idempotency is in: schema 132 adds `agentRequests`, and
 `item.create`/`collection.create` accept an optional `requestId` bound to the payload hash;
-`agentTest` is **16/16**. Long operations remain R41.
+`agentTest` is **17/17**. Long operations remain R41.
 
 **Next, in order.**
 
