@@ -47,19 +47,19 @@ identifier (`protections.sqlite`, `formhistory.sqlite`), closes them, and skips 
 already closed.
 
 **Test state.** Full `-k` runs across Phase 1 and Phase 2 completed without a shutdown abort; the
-latest is **2709/2709**. Two earlier runs reached 2699/2699. Moving a test window to another
+latest is **2715/2715**. Two earlier runs reached 2699/2699. Moving a test window to another
 display is what produces the focus failures, so run the full suite on one display. The seam
-registry was empty at every quit. Three raw `_openConnectionAsync` handles still appeared in most
-full runs; they are unregistered, the harness closes them, and no run aborted. They are the next
-ownership question, not a shipping risk.
+registry is now persistent across `Zotero.reinit()` and `Zotero.shutdown()` closes every handle it
+still owns, so the three `test.sqlite#47–49` leaks are gone. The only quit output is Firefox's
+two platform handles (`protections.sqlite`, `formhistory.sqlite`), which the harness closes.
 
 **Phase 2's first slice is implemented.** The transaction audit in
 [data-hardening.md](data-hardening.md) records one transaction for item save, item/collection
 delete, tag rename, merge and attachment save, and per-item transactions for import and
 `translate.save`. The fault harness is `DBFault` in [`support.js`](../test/content/support.js):
 it throws on the Nth statement or the Nth write inside a transaction, and again after commit.
-`dbTest` has item-save and collection-delete tests on both sides plus four planted-corruption
-tests for `CatalogueIntegrity`, **75/75**. `agentTest` drives `item.create` through the endpoint
+`dbTest` has item-save, collection-delete, tag-rename, merge and attachment-import tests on both
+sides plus four planted-corruption tests for `CatalogueIntegrity`, **81/81**. `agentTest` drives `item.create` through the endpoint
 with a write fault and asserts a 500 with no row, and returns created items plus failures for a
 partial `translate.save`, **11/11**. `verbs.json` declares
 `writesLibrary`/`atomic`/`idempotent` (and `partial` for non-atomic writers); `validate-agent`
@@ -67,14 +67,12 @@ enforces it and has unit tests; MCP tools expose `idempotentHint`.
 
 **Next, in order.**
 
-1. Extend the fault scenarios to tag rename, merge and attachment save. The first slice's two
-   scenarios, the checker and the `translate.save` partial-key return are done; these three are
-   the remainder of Phase 2, not a blocker.
-2. Resolve the three unregistered `_openConnectionAsync` handles before claiming ownership is
-   absolute; the seam registry, not the raw map, should be the only mechanism.
-3. Remove known-failure entries once they stay green; the focus artifacts still need an idle
+1. Decide whether Phase 3 (SIGKILL mid-import, reopen, clean checker) is worth starting. Phase 2
+   has proven the transaction boundaries for five operations; import's per-item checkpoint
+   contract is documented but not fault-tested.
+2. Remove known-failure entries once they stay green; the focus artifacts still need an idle
    desktop.
-4. Screenshots and README polish.
+3. Screenshots and README polish.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

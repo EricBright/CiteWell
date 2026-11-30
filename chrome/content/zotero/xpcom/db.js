@@ -35,7 +35,21 @@ const DB_LOCK_EXCLUSIVE = true;
 // leaked handle can name its role and creation stack. The registry exists only in tests and
 // source builds; shipped builds pay nothing beyond the call.
 const STORAGE_CONNECTION_ROLES = ['main', 'external', 'auxiliary'];
-const storageConnections = new Map();
+
+// Zotero.reinit() reloads this file and deletes every string key on the reused Zotero object.
+// A symbol keeps the registry alive across that reload, so shutdown can still close a handle
+// that an older context opened.
+const STORAGE_CONNECTIONS_SYMBOL = Symbol.for("citewell.storageConnections");
+let storageConnections = Zotero[STORAGE_CONNECTIONS_SYMBOL];
+if (!storageConnections) {
+	storageConnections = new Map();
+	Object.defineProperty(Zotero, STORAGE_CONNECTIONS_SYMBOL, {
+		value: storageConnections,
+		enumerable: false,
+		configurable: false,
+		writable: false,
+	});
+}
 
 function isTrackingStorageConnections() {
 	return !!(Zotero.test || Zotero.isSourceBuild);
@@ -1648,6 +1662,26 @@ Zotero.DBConnection.getStorageConnections = function () {
 Zotero.DBConnection.getLeakedStorageConnections = function (expected = []) {
 	let allowed = new Set(expected);
 	return [...storageConnections.values()].filter(entry => !allowed.has(entry.connection));
+};
+
+
+/**
+ * Close every handle the seam still owns. Called from Zotero.shutdown() before the context is
+ * rebuilt, so a reinit cannot discard the registry and strand a handle.
+ */
+Zotero.DBConnection.closeAllStorageConnections = async function () {
+	let close = Zotero.DBConnection.prototype._closeStorageConnection;
+	for (let entry of [...storageConnections.values()]) {
+		// A close can fail while a statement is finalizing; retry once before giving up.
+		for (let attempt = 0; attempt < 2 && storageConnections.has(entry.connection); attempt++) {
+			await close.call(Zotero.DB || {}, entry.connection, { ignoreErrors: true });
+		}
+		if (storageConnections.has(entry.connection)) {
+			Zotero.debug(
+				"Couldn't close storage connection " + entry.role + " " + entry.path, 1
+			);
+		}
+	}
 };
 
 

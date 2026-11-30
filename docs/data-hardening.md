@@ -1,9 +1,9 @@
 # Data-layer hardening
 
-**Status:** Phase 1 implemented 2026-11-30; Phase 2's first slice is implemented with the
-transaction audit, the fault harness, the invariant checker, an endpoint fault test, the agent
-write contract and the `translate.save` partial-key return. This page is the plan, not a record of
-shipped behaviour.
+**Status:** Phase 1 implemented 2026-11-30; Phase 2's first slice and the tag/merge/attachment
+scenarios are implemented. The shutdown seam now closes every registered handle across a reinit,
+so the three `test.sqlite` leaks are gone. Import's per-item checkpoint contract is documented
+but not fault-tested. This page is the plan, not a record of shipped behaviour.
 
 ## Why
 

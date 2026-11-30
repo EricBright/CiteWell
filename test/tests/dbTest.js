@@ -1509,6 +1509,175 @@ describe("Zotero.DB", function () {
 			assert.equal(count, 0, "a committed delete must be complete");
 		});
 
+		it("should roll back a batch tag rename when a write fails", async function () {
+			var oldName = "old-" + Zotero.Utilities.randomString();
+			var newName = "new-" + Zotero.Utilities.randomString();
+			var item = new Zotero.Item('book');
+			item.libraryID = 1;
+			item.setField('title', "Tag fault " + Zotero.Utilities.randomString());
+			item.addTag(oldName);
+			await item.saveTx();
+			try {
+				DBFault.installWrite(2);
+				var error = await getPromiseError(Zotero.Tags.rename(1, oldName, newName));
+				DBFault.restore();
+				assert.ok(error, "rename should fail");
+				var oldCount = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM itemTags it JOIN tags t ON t.tagID=it.tagID "
+						+ "WHERE it.itemID=? AND t.name=?",
+					[item.id, oldName]
+				);
+				assert.equal(oldCount, 1, "the old tag must survive the failed rename");
+				var newCount = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM itemTags it JOIN tags t ON t.tagID=it.tagID "
+						+ "WHERE it.itemID=? AND t.name=?",
+					[item.id, newName]
+				);
+				assert.equal(newCount, 0, "the new tag must not exist after rollback");
+			}
+			finally {
+				DBFault.restore();
+				await item.eraseTx();
+			}
+		});
+
+		it("should rename a tag when the transaction commits", async function () {
+			var oldName = "old-" + Zotero.Utilities.randomString();
+			var newName = "new-" + Zotero.Utilities.randomString();
+			var item = new Zotero.Item('book');
+			item.libraryID = 1;
+			item.setField('title', "Tag commit " + Zotero.Utilities.randomString());
+			item.addTag(oldName);
+			await item.saveTx();
+			try {
+				var error = await getPromiseError(
+					DBFault.failAfterCommit(() => Zotero.Tags.rename(1, oldName, newName))
+				);
+				assert.ok(error, "the wrapper should fail");
+				var newCount = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM itemTags it JOIN tags t ON t.tagID=it.tagID "
+						+ "WHERE it.itemID=? AND t.name=?",
+					[item.id, newName]
+				);
+				assert.equal(newCount, 1, "the committed rename must be complete");
+			}
+			finally {
+				DBFault.restore();
+				await item.eraseTx();
+			}
+		});
+
+		it("should roll back a merge when a write fails", async function () {
+			const { mergeItems } = ChromeUtils.importESModule("chrome://zotero/content/mergeItems.mjs");
+			var master = await createDataObject('item');
+			var other = await createDataObject('item');
+			try {
+				DBFault.installWrite(2);
+				var error = await getPromiseError(mergeItems(master, [other]));
+				DBFault.restore();
+				assert.ok(error, "merge should fail");
+				var live = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM items WHERE itemID IN (?, ?)",
+					[master.id, other.id]
+				);
+				assert.equal(live, 2, "both items must survive the failed merge");
+				var trashed = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM deletedItems WHERE itemID=?",
+					[other.id]
+				);
+				assert.equal(trashed, 0, "the other item must not be trashed");
+			}
+			finally {
+				DBFault.restore();
+				await Zotero.DB.queryAsync(
+					"DELETE FROM items WHERE itemID IN (?, ?)", [master.id, other.id]
+				);
+			}
+		});
+
+		it("should merge two items when the transaction commits", async function () {
+			const { mergeItems } = ChromeUtils.importESModule("chrome://zotero/content/mergeItems.mjs");
+			var master = await createDataObject('item');
+			var other = await createDataObject('item');
+			try {
+				var error = await getPromiseError(
+					DBFault.failAfterCommit(() => mergeItems(master, [other]))
+				);
+				assert.ok(error, "the wrapper should fail");
+				var live = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM items WHERE itemID=?", [master.id]
+				);
+				assert.equal(live, 1, "the master must survive");
+				var trashed = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM deletedItems WHERE itemID=?", [other.id]
+				);
+				assert.equal(trashed, 1, "the committed merge must trash the other item");
+			}
+			finally {
+				DBFault.restore();
+				await Zotero.DB.queryAsync(
+					"DELETE FROM items WHERE itemID IN (?, ?)", [master.id, other.id]
+				);
+			}
+		});
+
+		it("should roll back an attachment import when a write fails", async function () {
+			var parent = await createDataObject('item');
+			var path = OS.Path.join(
+				Zotero.DataDirectory.dir, "attach-fault-" + Zotero.Utilities.randomString() + ".txt"
+			);
+			await Zotero.File.putContentsAsync(path, "fault");
+			try {
+				DBFault.installWrite(2);
+				var error = await getPromiseError(
+					Zotero.Attachments.importFromFile({ file: path, parentItemID: parent.id })
+				);
+				DBFault.restore();
+				assert.ok(error, "import should fail");
+				var count = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM itemAttachments WHERE parentItemID=?", [parent.id]
+				);
+				assert.equal(count, 0, "a failed import must not leave an attachment row");
+			}
+			finally {
+				DBFault.restore();
+				await IOUtils.remove(path, { ignoreAbsent: true });
+				await parent.eraseTx();
+			}
+		});
+
+		it("should import an attachment when the transaction commits", async function () {
+			var parent = await createDataObject('item');
+			var path = OS.Path.join(
+				Zotero.DataDirectory.dir, "attach-commit-" + Zotero.Utilities.randomString() + ".txt"
+			);
+			await Zotero.File.putContentsAsync(path, "commit");
+			var attachment;
+			try {
+				var error = await getPromiseError(
+					DBFault.failAfterCommit(
+						() => Zotero.Attachments.importFromFile({ file: path, parentItemID: parent.id })
+					)
+				);
+				assert.ok(error, "the wrapper should fail");
+				var count = await Zotero.DB.valueQueryAsync(
+					"SELECT COUNT(*) FROM itemAttachments WHERE parentItemID=?", [parent.id]
+				);
+				assert.equal(count, 1, "the committed import must leave the row");
+			}
+			finally {
+				DBFault.restore();
+				await IOUtils.remove(path, { ignoreAbsent: true });
+				var ids = await Zotero.DB.columnQueryAsync(
+					"SELECT itemID FROM itemAttachments WHERE parentItemID=?", [parent.id]
+				);
+				for (let id of ids) {
+					await Zotero.DB.queryAsync("DELETE FROM items WHERE itemID=?", [id]);
+				}
+				await parent.eraseTx();
+			}
+		});
+
 		it("should keep an item when the failure comes after commit", async function () {
 			var item = new Zotero.Item('book');
 			item.setField('title', title);

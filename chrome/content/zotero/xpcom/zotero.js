@@ -981,8 +981,17 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 			await Promise.all(shutdownPromises);
 			
 			if (Zotero.DB) {
-				// close DB
-				await Zotero.DB.closeDatabase(true)
+				try {
+					await Zotero.DB.closeDatabase(true);
+				}
+				catch (e) {
+					// Shutdown continues; closeAllStorageConnections() gets another attempt.
+					Zotero.logError(e);
+				}
+			}
+			// A reinit discards db.js and its registry; close every handle before that happens.
+			if (Zotero.DBConnection && Zotero.DBConnection.closeAllStorageConnections) {
+				await Zotero.DBConnection.closeAllStorageConnections();
 			}
 		} catch(e) {
 			Zotero.logError(e);
