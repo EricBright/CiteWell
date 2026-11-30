@@ -60,14 +60,15 @@ function quit(failed) {
 					if (seamHandles.has(connection)) {
 						continue;
 					}
-					let dbConn = connection._connectionData && connection._connectionData._dbConn;
+					let connectionData = connection._connectionData;
+					let dbConn = connectionData && connectionData._dbConn;
 					// A seam close can leave the wrapper object in the raw map; only report a
 					// handle SQLite still considers open.
-					if (!dbConn || dbConn.connectionReady === false) {
+					if (!dbConn || connectionData._open === false) {
 						continue;
 					}
 					dump("LEAKED PLATFORM DB CONNECTION: "
-						+ (connection._connectionData.path || "?") + "\n" + stack + "\n");
+						+ (connectionData._identifier || "?") + "\n" + stack + "\n");
 					try {
 						await Promise.race([
 							connection.close(),

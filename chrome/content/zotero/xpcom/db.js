@@ -1622,11 +1622,12 @@ Zotero.DBConnection.prototype._closeStorageConnection = async function (connecti
 		if (!options.ignoreErrors) {
 			throw e;
 		}
+		// Keep the handle registered: a close that failed is still an owned connection, and
+		// the quit path or the test assertion must be able to name it and retry.
 		Zotero.logError(e);
+		return;
 	}
-	finally {
-		storageConnections.delete(connection);
-	}
+	storageConnections.delete(connection);
 };
 
 

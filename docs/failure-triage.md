@@ -1,6 +1,6 @@
 # Failure triage
 
-**Date:** started 2026-11-28, updated 2026-11-29 · **Scope:** the original 51 failures plus the
+**Date:** started 2026-11-28, updated 2026-11-30 · **Scope:** the original 51 failures plus the
 full-suite order-dependent failures · **Status:** the original 51 are fixed or retired; the
 remaining known artifacts are listed at the end
 
@@ -307,6 +307,13 @@ five: three opened by `DBConnection._openConnectionAsync` and two by Firefox's t
 history services. It closed them, and the process exited without the abort. The stack is printed
 for any future occurrence. Treat a shutdown abort as a warning, not a test failure: the suite has
 already reported and written its results when the blocker appears.
+
+**2026-11-30:** the storage seam in `db.js` now owns every Zotero handle, records its role and
+stack, and keeps a handle registered when a close fails. `dbTest` asserts the registry is empty
+apart from the live main connection, and a full run prints only the two platform handles
+(`protections.sqlite`, `formhistory.sqlite`). Three `_openConnectionAsync` entries still appear
+intermittently; they are unregistered, closed by the fallback, and have not aborted a run. Later
+full runs reached **2699/2699**; the known list still covers the focus artifacts.
 
 ## Full-suite quarantine gate
 
