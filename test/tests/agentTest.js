@@ -76,6 +76,35 @@ describe("Agent bridge", function () {
 		assert.equal(exported.markdown, "A note from the test.");
 	});
 
+	it("should roll back a write that fails through the endpoint", async function () {
+		let title = "Agent fault " + Zotero.Utilities.randomString();
+		let token = await Zotero.Server.Agent.getToken();
+		DBFault.install(1);
+		let response;
+		try {
+			response = await Zotero.Server.Agent.Endpoint.prototype.init({
+				headers: {
+					'x-citewell-agent': '1',
+					authorization: 'Bearer ' + token,
+				},
+				data: {
+					method: 'item.create',
+					params: { itemType: 'book', fields: { title } },
+				},
+			});
+		}
+		finally {
+			DBFault.restore();
+		}
+		assert.equal(response[0], 500);
+		let body = JSON.parse(response[2]);
+		assert.isFalse(body.ok);
+		let count = await Zotero.DB.valueQueryAsync(
+			"SELECT COUNT(*) FROM itemDataValues WHERE value=?", [title]
+		);
+		assert.equal(count, 0, "the endpoint must not turn a failed write into a 200");
+	});
+
 	it("should attach a file and a URL, and reject an unknown identifier", async function () {
 		let created = await Zotero.Server.Agent.dispatch("item.create", {
 			itemType: "book",

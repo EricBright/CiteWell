@@ -80,6 +80,11 @@ without a trip through the UI.
 
 ## Verb surface
 
+Each library-writing verb declares `writesLibrary`, `atomic` and `idempotent` in the manifest; a
+non-atomic verb also names its allowed `partial` states. `validate-agent` rejects a library writer
+that omits the contract. A retry is safe only when `idempotent` is true; MCP clients receive the
+same signal as `idempotentHint`.
+
 <!-- BEGIN AGENT VERBS -->
 <!-- Generated from resource/agent/verbs.json by `cargo run -p xtask -- agent-docs`. Do not edit. -->
 | Method | MCP tool | What it does | Zotero API |

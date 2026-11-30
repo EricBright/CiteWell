@@ -1528,6 +1528,138 @@ describe("Zotero.DB", function () {
 		});
 	});
 
+	describe("CatalogueIntegrity", function () {
+		it("should report a collection cycle", async function () {
+			var a = await createDataObject('collection');
+			var b = await createDataObject('collection', { parentID: a.id });
+			try {
+				await Zotero.DB.queryAsync(
+					"UPDATE collections SET parentCollectionID=? WHERE collectionID=?",
+					[b.id, a.id]
+				);
+				var findings = await CatalogueIntegrity.check();
+				assert.ok(
+					findings.some(f => f.code == "collection-cycle"),
+					"a cycle must produce a named finding"
+				);
+			}
+			finally {
+				await Zotero.DB.queryAsync(
+					"UPDATE collections SET parentCollectionID=NULL WHERE collectionID=?",
+					[a.id]
+				);
+				await a.eraseTx();
+			}
+		});
+
+		it("should report a cross-library collection link", async function () {
+			var group = await getGroup();
+			var collection = await createDataObject('collection');
+			var item = await createDataObject('item', { collections: [collection.id] });
+			try {
+				// Move only the item; the collection link stays behind.
+				await Zotero.DB.queryAsync(
+					"UPDATE items SET libraryID=? WHERE itemID=?",
+					[group.libraryID, item.id]
+				);
+				var findings = await CatalogueIntegrity.check();
+				assert.ok(
+					findings.some(f => f.code == "cross-library-link"
+						&& f.detail.includes("contains item " + item.id)),
+					"a cross-library link must produce a named finding"
+				);
+			}
+			finally {
+				await Zotero.DB.queryAsync(
+					"UPDATE items SET libraryID=1 WHERE itemID=?", [item.id]
+				);
+				await Zotero.DB.queryAsync(
+					"DELETE FROM collectionItems WHERE collectionID=? AND itemID=?",
+					[collection.id, item.id]
+				);
+				await collection.eraseTx();
+				await item.eraseTx();
+			}
+		});
+
+		it("should report an annotation whose parents disagree", async function () {
+			var group = await getGroup();
+			var parent = await createDataObject('item');
+			var attachment1 = new Zotero.Item('attachment');
+			attachment1.libraryID = 1;
+			attachment1.parentID = parent.id;
+			attachment1.attachmentLinkMode = Zotero.Attachments.LINK_MODE_IMPORTED_FILE;
+			attachment1.attachmentPath = 'storage:one.pdf';
+			await attachment1.saveTx();
+			var attachment2 = new Zotero.Item('attachment');
+			attachment2.libraryID = 1;
+			attachment2.parentID = parent.id;
+			attachment2.attachmentLinkMode = Zotero.Attachments.LINK_MODE_IMPORTED_FILE;
+			attachment2.attachmentPath = 'storage:two.pdf';
+			await attachment2.saveTx();
+
+			var annotationID;
+			try {
+				var typeID = Zotero.ItemTypes.getID('annotation');
+				await Zotero.DB.queryAsync(
+					"INSERT INTO items (itemTypeID, libraryID, key, dateAdded, dateModified, "
+						+ "clientDateModified, version, synced) "
+						+ "VALUES (?, 1, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, "
+						+ "CURRENT_TIMESTAMP, 0, 0)",
+					[typeID, Zotero.DataObjectUtilities.generateKey()]
+				);
+				annotationID = await Zotero.DB.valueQueryAsync("SELECT last_insert_rowid()");
+				await Zotero.DB.queryAsync(
+					"INSERT INTO itemAnnotations (itemID, parentItemID, type, text, comment, "
+						+ "color, pageLabel, sortIndex, position, isExternal) "
+						+ "VALUES (?, ?, 1, '', '', '#ffff00', '', '00001|000000|00000', '{}', 0)",
+					[annotationID, attachment1.id]
+				);
+				// Move only the annotation; its parent attachment stays in the user library.
+				await Zotero.DB.queryAsync(
+					"UPDATE items SET libraryID=? WHERE itemID=?",
+					[group.libraryID, annotationID]
+				);
+				var findings = await CatalogueIntegrity.check();
+				assert.ok(
+					findings.some(f => f.code == "annotation-parent-mismatch"
+						&& f.detail.includes("annotation " + annotationID)),
+					"a disagreeing annotation parent must produce a named finding"
+				);
+			}
+			finally {
+				if (annotationID) {
+					await Zotero.DB.queryAsync("DELETE FROM items WHERE itemID=?", [annotationID]);
+				}
+				await attachment1.eraseTx();
+				await attachment2.eraseTx();
+				await parent.eraseTx();
+			}
+		});
+
+		it("should report an imported attachment with no file", async function () {
+			var parent = await createDataObject('item');
+			var attachment = new Zotero.Item('attachment');
+			attachment.libraryID = 1;
+			attachment.parentID = parent.id;
+			attachment.attachmentLinkMode = Zotero.Attachments.LINK_MODE_IMPORTED_FILE;
+			attachment.attachmentPath = 'storage:missing-' + Zotero.Utilities.randomString() + '.pdf';
+			await attachment.saveTx();
+			try {
+				var findings = await CatalogueIntegrity.check();
+				assert.ok(
+					findings.some(f => f.code == "attachment-file-missing"
+						&& f.detail.includes(attachment.libraryKey)),
+					"a missing attachment file must produce a named finding"
+				);
+			}
+			finally {
+				await attachment.eraseTx();
+				await parent.eraseTx();
+			}
+		});
+	});
+
 });
 
 

@@ -389,6 +389,45 @@ fn validate_agent_manifest(value: &serde_json::Value) -> Result<usize, String> {
         if verb.get("description").and_then(|v| v.as_str()).is_none() {
             return Err(format!("agent verb {name} is missing description"));
         }
+        let writes_library = verb
+            .get("writesLibrary")
+            .and_then(|v| v.as_bool())
+            .ok_or_else(|| format!("agent verb {name} is missing writesLibrary"))?;
+        let atomic = verb.get("atomic").and_then(|v| v.as_bool());
+        let idempotent = verb.get("idempotent").and_then(|v| v.as_bool());
+        let partial = verb.get("partial").and_then(|v| v.as_str());
+        if writes_library {
+            if verb.get("mutating").and_then(|v| v.as_bool()) != Some(true) {
+                return Err(format!(
+                    "agent verb {name} writes the library but is not marked mutating"
+                ));
+            }
+            let atomic =
+                atomic.ok_or_else(|| format!("agent verb {name} is missing atomic"))?;
+            idempotent.ok_or_else(|| format!("agent verb {name} is missing idempotent"))?;
+            if atomic {
+                if partial.is_some() {
+                    return Err(format!(
+                        "agent verb {name} is atomic but declares partial"
+                    ));
+                }
+            }
+            else {
+                let Some(partial) = partial else {
+                    return Err(format!(
+                        "agent verb {name} is not atomic but has no partial text"
+                    ));
+                };
+                if partial.trim().is_empty() {
+                    return Err(format!("agent verb {name} has empty partial text"));
+                }
+            }
+        }
+        else if atomic.is_some() || idempotent.is_some() || partial.is_some() {
+            return Err(format!(
+                "agent verb {name} does not write the library but declares a write contract"
+            ));
+        }
     }
     Ok(verbs.len())
 }

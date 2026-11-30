@@ -151,9 +151,17 @@ fn tools() -> Value {
                 .iter()
                 .filter_map(|verb| {
                     let name = verb["mcp"].as_str()?;
+                    let read_only = !verb["mutating"].as_bool().unwrap_or(true);
                     Some(json!({
                         "name": name,
                         "description": verb["description"],
+                        "annotations": {
+                            "readOnlyHint": read_only,
+                            "idempotentHint": verb["idempotent"]
+                                .as_bool()
+                                .unwrap_or(read_only),
+                            "destructiveHint": false
+                        },
                         "inputSchema": {
                             "type": "object",
                             "properties": verb["params"].clone(),
@@ -209,6 +217,22 @@ mod tests {
             }
         }
         assert_eq!(seen.len(), 18);
+    }
+
+    #[test]
+    fn marks_retry_safety_for_clients() {
+        let tools = tools();
+        let find = |name: &str| {
+            tools
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["name"] == name)
+                .unwrap()
+        };
+        assert_eq!(find("create_item")["annotations"]["idempotentHint"], false);
+        assert_eq!(find("update_item")["annotations"]["idempotentHint"], true);
+        assert_eq!(find("search_library")["annotations"]["readOnlyHint"], true);
     }
 
     #[test]

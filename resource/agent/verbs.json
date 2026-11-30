@@ -8,6 +8,7 @@
       "summary": "Version, data dir, capabilities",
       "api": "—",
       "mutating": false,
+      "writesLibrary": false,
       "params": {},
       "required": []
     },
@@ -18,6 +19,7 @@
       "summary": "Full-text / field search, paged",
       "api": "Zotero.Search",
       "mutating": false,
+      "writesLibrary": false,
       "params": {
         "query": { "type": "string" },
         "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
@@ -31,6 +33,7 @@
       "summary": "Fields, creators, tags, notes, attachments",
       "api": "Zotero.Items.get",
       "mutating": false,
+      "writesLibrary": false,
       "params": {
         "key": { "type": "string" }
       },
@@ -43,6 +46,9 @@
       "summary": "New item from itemType + fields + creators, optionally into collections",
       "api": "new Zotero.Item, save",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": true,
+      "idempotent": false,
       "params": {
         "itemType": { "type": "string" },
         "fields": { "type": "object" },
@@ -59,6 +65,9 @@
       "summary": "Change fields, creators or tags",
       "api": "Zotero.Item setters, save",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": true,
+      "idempotent": true,
       "params": {
         "key": { "type": "string" },
         "fields": { "type": "object" },
@@ -74,6 +83,10 @@
       "summary": "Child Markdown file attachment; no HTML, no in-app editor",
       "api": "Zotero.Notes.createMarkdownAttachment",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": false,
+      "idempotent": false,
+      "partial": "The Markdown file may exist without an attachment row if the row write fails.",
       "params": {
         "key": { "type": "string" },
         "text": { "type": "string" }
@@ -87,6 +100,10 @@
       "summary": "Import a file from an absolute path",
       "api": "Zotero.Attachments.importFromFile",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": false,
+      "idempotent": false,
+      "partial": "The copied file may remain in storage if the row write fails.",
       "params": {
         "key": { "type": "string" },
         "path": { "type": "string" },
@@ -101,6 +118,10 @@
       "summary": "Linked URL / snapshot",
       "api": "Zotero.Attachments.linkFromURL",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": false,
+      "idempotent": false,
+      "partial": "A snapshot file may remain without an attachment row.",
       "params": {
         "key": { "type": "string" },
         "url": { "type": "string" },
@@ -115,6 +136,10 @@
       "summary": "DOI, ISBN, PMID or URL → item(s) and optional attachments",
       "api": "Zotero.Translate.Search / .Web",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": false,
+      "idempotent": false,
+      "partial": "Earlier identifiers may already be saved; the response today is a bare error, so the created keys are not returned.",
       "params": {
         "identifier": { "type": "string" },
         "collections": { "type": "array" },
@@ -129,6 +154,7 @@
       "summary": "Markdown attachment contents",
       "api": "File read",
       "mutating": false,
+      "writesLibrary": false,
       "params": {
         "key": { "type": "string" }
       },
@@ -141,6 +167,7 @@
       "summary": "Collection tree",
       "api": "Zotero.Collections",
       "mutating": false,
+      "writesLibrary": false,
       "params": {},
       "required": []
     },
@@ -151,6 +178,9 @@
       "summary": "Create a collection, optionally nested",
       "api": "Zotero.Collections",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": true,
+      "idempotent": false,
       "params": {
         "name": { "type": "string" },
         "parentKey": { "type": "string" }
@@ -164,6 +194,9 @@
       "summary": "Add items to a collection",
       "api": "Zotero.Collections",
       "mutating": true,
+      "writesLibrary": true,
+      "atomic": true,
+      "idempotent": true,
       "params": {
         "collectionKey": { "type": "string" },
         "itemKeys": { "type": "array", "items": { "type": "string" } }
@@ -177,6 +210,7 @@
       "summary": "Formatted citation text for selected regular items (APA by default)",
       "api": "Zotero.Styles, Zotero.Cite",
       "mutating": false,
+      "writesLibrary": false,
       "params": {
         "keys": { "type": "array", "items": { "type": "string" } },
         "style": { "type": "string" }
@@ -190,6 +224,7 @@
       "summary": "Active tab, collection and selection",
       "api": "Zotero.getActiveZoteroPane(), Zotero_Tabs",
       "mutating": false,
+      "writesLibrary": false,
       "params": {},
       "required": []
     },
@@ -200,6 +235,7 @@
       "summary": "Select items in the main window",
       "api": "ZoteroPane.selectItems",
       "mutating": true,
+      "writesLibrary": false,
       "params": {
         "keys": { "type": "array", "items": { "type": "string" } }
       },
@@ -212,6 +248,7 @@
       "summary": "Select and open an item or note",
       "api": "ZoteroPane.viewItems, Zotero_Tabs",
       "mutating": true,
+      "writesLibrary": false,
       "params": {
         "key": { "type": "string" }
       },
@@ -224,6 +261,7 @@
       "summary": "Short in-app message so the person sees what happened",
       "api": "Zotero.ProgressWindow",
       "mutating": true,
+      "writesLibrary": false,
       "params": {
         "text": { "type": "string" }
       },

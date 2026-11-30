@@ -1462,3 +1462,133 @@ var DBFault = {
 		return this._calls;
 	},
 };
+
+
+/**
+ * Read-only invariant checks for the data layer. Test-only: this module never writes, never fixes
+ * anything, and is not loaded by the app.
+ */
+var CatalogueIntegrity = {
+	async check() {
+		return [
+			...(await this._collectionCycles()),
+			...(await this._crossLibraryLinks()),
+			...(await this._annotationParentMismatches()),
+			...(await this._attachmentFiles()),
+		];
+	},
+
+	async _collectionCycles() {
+		let rows = await Zotero.DB.queryAsync(
+			"SELECT collectionID, parentCollectionID FROM collections"
+		);
+		let parents = new Map(rows.map(row => [row.collectionID, row.parentCollectionID]));
+		let state = new Map();
+		let findings = [];
+		for (let start of parents.keys()) {
+			if (state.get(start) === 2) {
+				continue;
+			}
+			let path = [];
+			let current = start;
+			while (current) {
+				if (state.get(current) === 1) {
+					findings.push({
+						code: "collection-cycle",
+						detail: path.slice(path.indexOf(current)).join(" -> ")
+							+ " -> " + current,
+					});
+					break;
+				}
+				if (state.get(current) === 2) {
+					break;
+				}
+				state.set(current, 1);
+				path.push(current);
+				current = parents.get(current);
+			}
+			for (let id of path) {
+				state.set(id, 2);
+			}
+		}
+		return findings;
+	},
+
+	async _crossLibraryLinks() {
+		let findings = [];
+		let links = await Zotero.DB.queryAsync(
+			"SELECT ci.collectionID, ci.itemID, c.libraryID AS collectionLibraryID, "
+				+ "i.libraryID AS itemLibraryID "
+				+ "FROM collectionItems ci "
+				+ "JOIN collections c ON c.collectionID=ci.collectionID "
+				+ "JOIN items i ON i.itemID=ci.itemID "
+				+ "WHERE c.libraryID != i.libraryID"
+		);
+		for (let row of links) {
+			findings.push({
+				code: "cross-library-link",
+				detail: "collection " + row.collectionID + " (library "
+					+ row.collectionLibraryID + ") contains item " + row.itemID
+					+ " (library " + row.itemLibraryID + ")",
+			});
+		}
+		let parents = await Zotero.DB.queryAsync(
+			"SELECT c.collectionID, c.parentCollectionID, c.libraryID AS childLibraryID, "
+				+ "p.libraryID AS parentLibraryID "
+				+ "FROM collections c JOIN collections p ON p.collectionID=c.parentCollectionID "
+				+ "WHERE c.libraryID != p.libraryID"
+		);
+		for (let row of parents) {
+			findings.push({
+				code: "cross-library-link",
+				detail: "collection " + row.collectionID + " (library "
+					+ row.childLibraryID + ") is under collection " + row.parentCollectionID
+					+ " (library " + row.parentLibraryID + ")",
+			});
+		}
+		return findings;
+	},
+
+	async _annotationParentMismatches() {
+		let rows = await Zotero.DB.queryAsync(
+			"SELECT a.itemID, a.parentItemID, ai.libraryID AS annotationLibraryID, "
+				+ "pi.libraryID AS parentLibraryID "
+				+ "FROM itemAnnotations a "
+				+ "JOIN items ai ON ai.itemID=a.itemID "
+				+ "JOIN items pi ON pi.itemID=a.parentItemID "
+				+ "WHERE ai.libraryID != pi.libraryID"
+		);
+		return rows.map(row => ({
+			code: "annotation-parent-mismatch",
+			detail: "annotation " + row.itemID + " is in library "
+				+ row.annotationLibraryID + " but parent " + row.parentItemID
+				+ " is in library " + row.parentLibraryID,
+		}));
+	},
+
+	async _attachmentFiles() {
+		let findings = [];
+		let rows = await Zotero.DB.queryAsync(
+			"SELECT itemID FROM itemAttachments WHERE linkMode=? AND path LIKE ?",
+			[Zotero.Attachments.LINK_MODE_IMPORTED_FILE, 'storage:%']
+		);
+		for (let row of rows) {
+			let item = await Zotero.Items.getAsync(row.itemID);
+			let path = null;
+			try {
+				path = item && await item.getFilePathAsync();
+			}
+			catch (e) {
+				// A missing path is the finding, not an error to hide
+			}
+			if (!path || !(await IOUtils.exists(path))) {
+				findings.push({
+					code: "attachment-file-missing",
+					detail: (item ? item.libraryKey : "item " + row.itemID)
+						+ " points at " + (path || "no path"),
+				});
+			}
+		}
+		return findings;
+	},
+};
