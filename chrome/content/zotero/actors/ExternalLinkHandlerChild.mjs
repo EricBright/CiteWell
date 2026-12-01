@@ -27,6 +27,14 @@ export class ExternalLinkHandlerChild extends JSWindowActorChild {
 		}
 	}
 
+	/**
+	 * Decide whether a link should stay inside the current document.
+	 *
+	 * This is not a URL scheme allowlist: only javascript: links, same-document
+	 * hash links and Zotero style links are handled internally. Everything else
+	 * goes to Zotero.launchURL(), which rejects javascript:, data:, vbscript:,
+	 * chrome: and resource: before handing a URL to the OS.
+	 */
 	_shouldOpenInternally(href) {
 		let hrefURL;
 		try {

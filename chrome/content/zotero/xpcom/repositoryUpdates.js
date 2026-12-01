@@ -496,6 +496,9 @@ Zotero.RepositoryUpdates = new function () {
 		if (!Number.isFinite(delay) || delay < 0) {
 			delay = 0;
 		}
+		// The streamer supplies this value. Keep a hostile or broken value from
+		// scheduling an unbounded timer; seven days is already far beyond the
+		// normal one-day repository check.
 		delay = Math.min(delay, 7 * 24 * 60 * 60 * 1000);
 		
 		// If another repository check -- either from notification or daily check -- is scheduled
