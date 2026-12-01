@@ -2371,4 +2371,54 @@ describe("ZoteroPane", function () {
 		});
 	});
 
+	describe("Menu stability", function () {
+		let globalMenuIDs = [
+			"menu_newItem", "menu_addByIdentifier", "menu_attachmentAdd", "menu_noteAdd",
+			"menu_newCollection", "menu_groupAdd", "menu_feedAddMenu", "menu_import",
+			"menu_importFromClipboard", "menu_exportLibrary", "menu_find", "menu_close",
+			"column-picker-submenu", "sort-submenu", "manage-attachments-menu",
+		];
+
+		function switchMenuType(type) {
+			win.eval(`ZoteroStandalone.switchMenuType(${JSON.stringify(type)})`);
+		}
+
+		afterEach(function () {
+			switchMenuType("library");
+		});
+
+		it("should keep global commands visible and disable them outside the library", function () {
+			for (let type of ["note", "settings", "browse"]) {
+				switchMenuType(type);
+				for (let id of globalMenuIDs) {
+					let elem = doc.getElementById(id);
+					assert.ok(elem, id);
+					assert.isFalse(elem.hidden, `${id} hidden in ${type}`);
+					assert.isTrue(elem.disabled, `${id} enabled in ${type}`);
+				}
+			}
+
+			switchMenuType("library");
+			for (let id of globalMenuIDs) {
+				let elem = doc.getElementById(id);
+				assert.isFalse(elem.hidden, `${id} hidden in library`);
+				assert.isFalse(elem.disabled, `${id} disabled in library`);
+			}
+		});
+
+		it("should leave reader and dynamic menu state alone", function () {
+			let readerItem = doc.getElementById("menu_rotateLeft");
+			let dynamicItem = doc.getElementById("menu_copyCitation");
+			let readerHidden = readerItem.hidden;
+			let dynamicHidden = dynamicItem.hidden;
+			let dynamicDisabled = dynamicItem.disabled;
+
+			switchMenuType("settings");
+
+			assert.equal(readerItem.hidden, readerHidden);
+			assert.equal(dynamicItem.hidden, dynamicHidden);
+			assert.equal(dynamicItem.disabled, dynamicDisabled);
+		});
+	});
+
 })

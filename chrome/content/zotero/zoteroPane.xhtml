@@ -252,7 +252,7 @@
 					<menu id="fileMenu" label="&fileMenu.label;" accesskey="&fileMenu.accesskey;">
 						<menupopup id="menu_FilePopup"
 									onpopupshowing="ZoteroStandalone.onFileMenuOpen(event)">
-							<menu id="menu_newItem" class="menu-type-library" label="&zotero.toolbar.newItem.label;">
+							<menu id="menu_newItem" class="menu-type-library" label="&zotero.toolbar.newItem.label;" data-menu-global="true">
 								<menupopup id="menu_NewItemPopup"
 										onpopupshowing="ZoteroStandalone.buildNewItemMenu()"/>
 							</menu>
@@ -260,8 +260,7 @@
 								id="menu_addByIdentifier"
 								class="menu-type-library"
 								data-l10n-id="menu-add-by-identifier"
-								command="cmd_zotero_addByIdentifier"
-							/>
+								command="cmd_zotero_addByIdentifier" data-menu-global="true" />
 							<menuitem
 								id="menu_newBrowseTab"
 								data-l10n-id="menu-new-browse-tab"
@@ -270,7 +269,7 @@
 							<menu
 									id="menu_attachmentAdd"
 									class="menu-type-library"
-									data-l10n-id="menu-add-attachment">
+									data-l10n-id="menu-add-attachment" data-menu-global="true">
 								<menupopup onpopupshowing="ZoteroPane.updateAddAttachmentMenu(event, this)">
 									<menuitem
 										data-l10n-id="menu-add-standalone-file-attachment"
@@ -298,7 +297,7 @@
 							<menu
 									id="menu_noteAdd"
 									class="menu-type-library"
-									data-l10n-id="menu-new-note">
+									data-l10n-id="menu-new-note" data-menu-global="true">
 								<menupopup onpopupshowing="ZoteroPane_Local.updateNewNoteMenu(event, this)">
 									<menuitem
 										data-l10n-id="menu-new-standalone-note"
@@ -313,11 +312,11 @@
 							<menuseparator class="menu-type-library"/>
 							<menuitem id="menu_newCollection" class="menu-type-library"
 									data-l10n-id="menu-new-collection"
-									command="cmd_zotero_newCollection"/>
+									command="cmd_zotero_newCollection" data-menu-global="true" />
 							<menuitem id="menu_groupAdd" class="menu-type-library"
 									label="&zotero.toolbar.newGroup;"
-									oncommand="ZoteroPane_Local.newGroup()"/>
-							<menu id="menu_feedAddMenu" class="menu-type-library" label="&zotero.toolbar.feeds.new;">
+									oncommand="ZoteroPane_Local.newGroup()" data-menu-global="true" />
+							<menu id="menu_feedAddMenu" class="menu-type-library" label="&zotero.toolbar.feeds.new;" data-menu-global="true">
 								<menupopup>
 									<menuitem id="menu_feedAddFromURL" label="&zotero.toolbar.feeds.new.fromURL;" 
 										command="cmd_zotero_newFeed_fromURL"/>
@@ -346,7 +345,7 @@
 							<menuitem id="menu_showInLibrary" label="&zotero.items.menu.showInLibrary;" class="menu-type-reader menu-type-note" oncommand="ZoteroPane.showInLibrary()"/>
 							<menuseparator/>
 							<menuitem id="menu_close" class="menu-type-library" label="&closeCmd.label;" key="key_close"
-									accesskey="&closeCmd.accesskey;" command="cmd_close"/>
+									accesskey="&closeCmd.accesskey;" command="cmd_close" data-menu-global="true" />
 							<menuitem id="menu_close_tab" class="menu-type-reader menu-type-note" label="&closeCmd.label;" key="key_close"
 									accesskey="&closeCmd.accesskey;" oncommand="Zotero_Tabs.close()"/>
 							<menuseparator class="menu-type-library"/>
@@ -358,11 +357,11 @@
 									hidden="true"/>
 							<menuseparator class="menu-type-library"/>
 							<menuitem id="menu_import" class="menu-type-library" label="&importCmd.label;"
-									command="cmd_zotero_import" key="key_import"/>
+									command="cmd_zotero_import" key="key_import" data-menu-global="true" />
 							<menuitem id="menu_importFromClipboard" class="menu-type-library" label="&importFromClipboardCmd.label;"
-									command="cmd_zotero_importFromClipboard" key="key_importFromClipboard"/>
+									command="cmd_zotero_importFromClipboard" key="key_importFromClipboard" data-menu-global="true" />
 							<menuitem id="menu_exportLibrary" class="menu-type-library" label="&zotero.toolbar.export.label;"
-									command="cmd_zotero_exportLibrary"/>
+									command="cmd_zotero_exportLibrary" data-menu-global="true" />
 							<menuseparator id="menu_fileQuitSeparatorNonMac"/>
 							<menuitem id="menu_fileQuitItemWin"
 									label="&quitApplicationCmdWin.label;"
@@ -442,7 +441,7 @@
 							<menuseparator/>
 							<menuitem id="menu_find" class="menu-type-library" label="&findCmd.label;"
 									key="key_find" accesskey="&findCmd.accesskey;"
-									command="cmd_find"/>
+									command="cmd_find" data-menu-global="true" />
 							<menuitem id="menu_find_reader" class="menu-type-reader" label="&findCmd.label;"
 									key="key_find" accesskey="&findCmd.accesskey;"
 									oncommand="ZoteroStandalone.currentReader.toggleFindPopup({ open: true });"/>
@@ -696,13 +695,13 @@
 							<menu id="column-picker-submenu"
 								  class="menu-type-library"
 								  label="&columns.label;"
-								  onpopupshowing="ItemTreeMenuBar.handleItemTreeMenuShowing(event, this, ZoteroPane.itemsView)">
+								  onpopupshowing="ItemTreeMenuBar.handleItemTreeMenuShowing(event, this, ZoteroPane.itemsView)" data-menu-global="true">
 								<menupopup/>
 							</menu>
 							<menu id="sort-submenu"
 								  class="menu-type-library"
 								  label="&sortBy.label;"
-								  onpopupshowing="ItemTreeMenuBar.handleItemTreeMenuShowing(event, this, ZoteroPane.itemsView)">
+								  onpopupshowing="ItemTreeMenuBar.handleItemTreeMenuShowing(event, this, ZoteroPane.itemsView)" data-menu-global="true">
 								<menupopup/>
 							</menu>
 							<menuseparator class="menu-type-library"/>
@@ -781,7 +780,7 @@
 							<menuseparator class="menu-type-library"/>
 							<menu id="manage-attachments-menu" class="menu-type-library" label="&manageAttachments.label;"
 									onpopupshowing="ZoteroStandalone.onManageAttachmentsMenuOpen()"
-									oncommand="ZoteroStandalone.onManageAttachmentsMenuItemClick(event)">
+									oncommand="ZoteroStandalone.onManageAttachmentsMenuItemClick(event)" data-menu-global="true">
 								<menupopup id="manage-attachments-menupopup">
 									<menuitem
 											id="file-menuitem-convert-to-stored"

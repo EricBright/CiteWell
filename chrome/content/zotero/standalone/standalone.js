@@ -157,8 +157,17 @@ const ZoteroStandalone = new function () {
 	}
 
 	this.switchMenuType = function (type) {
-		document.querySelectorAll('.menu-type-library, .menu-type-reader, .menu-type-note').forEach(el => el.hidden = true);
+		let isLibrary = type === 'library';
+		// Global commands never disappear. They stay visible and are disabled outside
+		// the library, where they do not apply.
+		document.querySelectorAll(
+			'.menu-type-library:not([data-menu-global]), .menu-type-reader, .menu-type-note'
+		).forEach(el => el.hidden = true);
 		document.querySelectorAll('.menu-type-' + type).forEach(el => el.hidden = false);
+		document.querySelectorAll('[data-menu-global]').forEach(el => {
+			el.hidden = false;
+			el.disabled = !isLibrary;
+		});
 	};
 
 	this.switchReaderSubtype = function (subtype) {

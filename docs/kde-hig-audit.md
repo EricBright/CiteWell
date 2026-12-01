@@ -84,7 +84,7 @@ behaviour change; **C** is a project.
 | Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | Live en-US/en-GB keys rewritten as direct action prompts 2026-12-01; other locales remain upstream translation data | A |
 | Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | The cited account pane has been removed; no live occurrence was found in this batch | Stale |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
-| Irrelevant menu items are hidden rather than disabled | Menus are static | `standalone.js:159-169` hides 28 library, 41 reader and 2 note classed items by tab type; settings/browse show none of those classes. Tracked as R42 | B |
+| Irrelevant menu items are hidden rather than disabled | Menus are static | First R42 slice keeps 15 global library commands visible and disables them outside the library; reader View/Go, note-shared and dynamic copy items remain the recorded divergence | B |
 | The item list has no alternating row shading | Lists and grids | No `nth-child` striping outside the citation dialog | B |
 | 30 standard prompt calls remain (12 `confirm`, 10 `alert`, 6 `confirmEx`, 1 `prompt`, 1 `confirmCheck`), plus two `window.prompt` | Minimize dialogs | `grep Services.prompt` across `chrome/content/zotero` | C |
 | Second-person instructions in about 167 string lines | Mood and tone | `zotero.properties` | C, with eight-locale cost |
