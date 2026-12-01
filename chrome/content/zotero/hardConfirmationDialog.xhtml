@@ -35,9 +35,13 @@
 <window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 		xmlns:html="http://www.w3.org/1999/xhtml"
 		id="zotero-hardConfirmationDialog"
-		title=""
+		data-l10n-id="dialog-confirm-action-title"
+		data-l10n-attrs="title"
 		onload="Zotero.HardConfirmationDialog.init(); sizeToContent();"
 		style="display: flex;">
+	<linkset>
+		<html:link rel="localization" href="citewell.ftl"/>
+	</linkset>
 <dialog 
 	buttons="cancel,accept"
 	id="commonDialog">

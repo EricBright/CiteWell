@@ -3036,7 +3036,10 @@ Zotero.Integration.URIMap.prototype.getZoteroItemForURIs = async function (uris)
 				let result = Zotero.Prompt.confirm({
 					title: Zotero.getString('integration.mendeleyImport.title'),
 					text: Zotero.getString('integration.mendeleyImport.description', [Zotero.appName]),
-					button0: Zotero.getString('integration.mendeleyImport.openImporter'),
+					button0: Zotero.CiteWell.getString(
+						'integration-mendeley-import-open-importer',
+						'integration.mendeleyImport.openImporter'
+					),
 					button1: Zotero.getString('general.skip'),
 					checkLabel: Zotero.getString('general.dontAskAgain'),
 					checkbox

@@ -215,14 +215,97 @@ describe("UI copy", function () {
 		}
 	});
 
-	it("should carry the app-owned pane labels in every maintained locale", async function () {
+	it("should carry every app-owned key in every maintained locale", async function () {
+		let keys = [
+			"preferences-pane-maintenance",
+			"dialog-about-title",
+			"dialog-confirm-action-title",
+			"dialog-merge-title",
+			"dialog-quick-copy-site-editor-title",
+			"dialog-publications-title",
+			"integration-mendeley-import-open-importer",
+			"data-dir-nonempty-text",
+			"data-dir-empty-text",
+		];
 		for (let locale of SUPPORTED_LOCALES) {
 			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);
-			assert.include(
-				fluent,
-				"preferences-pane-maintenance",
-				`${locale} is missing the app-owned Maintenance label`
+			for (let key of keys) {
+				assert.include(fluent, `${key} = `, `${locale} is missing ${key}`);
+			}
+			assert.notInclude(fluent, "...", `${locale} still has an ASCII ellipsis`);
+		}
+	});
+
+	it("should resolve every app-owned dialog title", function () {
+		for (let [key, value] of [
+			["dialog-about-title", "About CiteWell"],
+			["dialog-confirm-action-title", "Confirm Action"],
+			["dialog-merge-title", "Merge Items"],
+			["dialog-quick-copy-site-editor-title", "Quick Copy Site Editor"],
+			["dialog-publications-title", "Publications"],
+		]) {
+			assert.equal(
+				Zotero.CiteWell.getString(key, "fallback"),
+				value,
+				`${key} did not resolve from citewell.ftl`
 			);
+		}
+	});
+
+	it("should resolve app-owned copy instead of the inherited strings", function () {
+		assert.match(
+			Zotero.CiteWell.getString(
+				"integration-mendeley-import-open-importer",
+				"integration.mendeleyImport.openImporter"
+			),
+			/…$/
+		);
+		let nonempty = Zotero.CiteWell.getString(
+			"data-dir-nonempty-text",
+			"dataDir.selectedDirNonEmpty.text"
+		);
+		assert.include(nonempty, "CiteWell");
+		assert.notInclude(nonempty, "Zotero");
+		let empty = Zotero.CiteWell.getString(
+			"data-dir-empty-text",
+			"dataDir.selectedDirEmpty.text",
+			"CiteWell"
+		);
+		assert.include(empty, "CiteWell");
+		assert.notInclude(empty, "Zotero");
+	});
+
+	it("should title the file locator as the locator, not Preferences", async function () {
+		let markup = await readLocale("chrome/content/zotero/locateManager.xhtml");
+		assert.include(
+			markup,
+			'title="&zotero.preferences.locate.locateEngineManager;"'
+		);
+		assert.notInclude(markup, 'title="&zotero.preferences.title;"');
+	});
+
+	it("should describe CiteWell in the desktop entry", async function () {
+		let desktop = await readLocale("packaging/citewell.desktop");
+		assert.include(desktop, "Comment=Citation catalogue for Linux");
+		assert.include(desktop, "GenericName=Citation Manager");
+		assert.include(desktop, "Keywords=citation;bibliography;reference;research;library;csl;bibtex;");
+		assert.include(desktop, "StartupNotify=true");
+		assert.notInclude(desktop, "text/application/x-research-info-systems");
+	});
+
+	it("should bind a title to every live dialog", async function () {
+		let dialogs = [
+			["chrome/content/zotero/about.xhtml", "dialog-about-title"],
+			["chrome/content/zotero/hardConfirmationDialog.xhtml", "dialog-confirm-action-title"],
+			["chrome/content/zotero/merge.xhtml", "dialog-merge-title"],
+			["chrome/content/zotero/preferences/quickCopySiteEditor.xhtml",
+				"dialog-quick-copy-site-editor-title"],
+			["chrome/content/zotero/publicationsDialog.xhtml", "dialog-publications-title"],
+		];
+		for (let [file, key] of dialogs) {
+			let markup = await readLocale(file);
+			assert.include(markup, `data-l10n-id="${key}"`, `${file} has no title key`);
+			assert.include(markup, 'data-l10n-attrs="title"', `${file} does not localize title`);
 		}
 	});
 

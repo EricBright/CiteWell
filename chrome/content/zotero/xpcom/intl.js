@@ -96,6 +96,50 @@ Zotero.Intl = new function () {
 			// Zotero.ftl.addResourceIds(['...'])
 		], true);
 		Zotero.ftl = ftl;
+
+		// App-owned strings are resolved explicitly, not added to the global
+		// getString() fallback chain. That keeps CiteWell copy from shadowing
+		// an upstream key by accident.
+		let citewellFtl;
+		try {
+			citewellFtl = new Localization(['citewell.ftl'], true);
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
+		Zotero.CiteWell = {
+			getString: function (name, fallbackName, params) {
+				if (citewellFtl) {
+					try {
+						let ftlParams;
+						if (params != undefined) {
+							if (typeof params != 'object') {
+								ftlParams = { arg1: params };
+							}
+							else if (Array.isArray(params)) {
+								ftlParams = {};
+								params.forEach((value, index) => {
+									ftlParams['arg' + (index + 1)] = value;
+								});
+							}
+							else {
+								ftlParams = params;
+							}
+						}
+						let value = ftlParams == undefined
+							? citewellFtl.formatValueSync(name)
+							: citewellFtl.formatValueSync(name, ftlParams);
+						if (value) {
+							return value;
+						}
+					}
+					catch (e) {
+						// Missing app-owned key: use the legacy string.
+					}
+				}
+				return Zotero.getString(fallbackName, params);
+			}
+		};
 	};
 
 

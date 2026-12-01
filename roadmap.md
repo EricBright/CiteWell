@@ -35,12 +35,12 @@ Completed outcomes, kept for context.
 | R40 | Agent write retries: request idempotency and conflict semantics | **Done 2026-11-30.** `/agent/v2`; `item.get` content etag, required `ifMatch`, 409 on real conflict and 200 no-op on an exact retry; schema 132 `agentRequests` with `requestId` bound to a payload hash. Retried creates return the original object; concurrent updates fail explicitly. `agentTest` covers missing/stale/exact/concurrent cases |
 | R41 | Long agent operations as durable jobs | **Done 2026-11-30.** Schema 133 `agentJobs`; `translate.save`, `item.addNote`, `item.attachFile` and `item.attachURL` return a job for a `requestId`; `job.status`/`job.cancel`/`job.wait`; a restart marks unfinished jobs `interrupted`. Final full gate 2725/2725 |
 | R7 | Localisation strategy for user-visible strings | **Done 2026-12-01.** D72 puts app-owned strings in per-locale `citewell.ftl`, loaded beside the upstream Fluent files. Pane labels may use `l10nId` with `rawLabel` as the English fallback; the first string is the Maintenance pane in all eight locales. Upstream locale files are untouched. `validate-settings`, `uiCopyTest` and `preferences_advancedTest` enforce the path |
+| R10 | User-facing documentation rename | **Done 2026-12-01.** D73 draws the line at app-self versus upstream references. The user-facing docs were audited; no remaining passage calls CiteWell "Zotero" or treats Zotero's settings/support/releases as ours. The desktop `Comment` is now "Citation catalogue for Linux", and `uiCopyTest` pins the desktop metadata |
 
 ## Next
 
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
-| R10 | User-facing documentation rename | Cosmetic until the UI rename lands | No user-facing doc says Zotero except in attribution |
 | R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |
 
 ## Later

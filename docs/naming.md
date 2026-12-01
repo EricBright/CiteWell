@@ -73,4 +73,13 @@ separate compatibility change, not a namespace claim.
 4. If it is a new file, use CiteWell. If it is an existing tracked file, prefer leaving it and
    adding a layer.
 
+## Audit 2026-12-01 (R10)
+
+The user-facing documentation set was checked against this table. No remaining mention calls
+CiteWell "Zotero" or treats Zotero's settings, support, forums or releases as ours. The remaining
+uses name the upstream project, imported data, compatibility boundaries or inherited identifiers.
+The desktop entry was the last app-self use and now reads `Comment=Citation catalogue for Linux`.
+
+The boundary is recorded in D73: upstream references are allowed; app-self references are not.
+
 *For the full documentation index, see [index.md](index.md).*

@@ -1,2 +1,13 @@
 # App-owned CiteWell strings. Zotero locale files are read-only.
 preferences-pane-maintenance = 維護
+
+dialog-about-title = 關於 CiteWell
+dialog-confirm-action-title = 確認操作
+dialog-merge-title = 合併條目
+dialog-quick-copy-site-editor-title = 快速複製網站編輯器
+dialog-publications-title = 出版物
+
+integration-mendeley-import-open-importer = 開啟 Mendeley 匯入器…
+
+data-dir-nonempty-text = 所選的目錄不空，而且不像是 CiteWell 儲存資料的目錄。 仍要在此目錄建立 CiteWell 的檔案嗎？
+data-dir-empty-text = 您所選擇的目錄是空的。要移動既有的 CiteWell 資料目錄，於 { $arg1 } 關閉後，得將檔案手動從既有的資料目錄移至新位置。

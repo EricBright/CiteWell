@@ -393,13 +393,20 @@ Zotero.DataDirectory = {
 						// Warn if non-empty and no zotero.sqlite
 						if (!dbfile.exists()) {
 							dialogTitle = Zotero.getString('dataDir.selectedDirNonEmpty.title');
-							dialogText = Zotero.getString('dataDir.selectedDirNonEmpty.text');
+							dialogText = Zotero.CiteWell.getString(
+								'data-dir-nonempty-text',
+								'dataDir.selectedDirNonEmpty.text'
+							);
 						}
 					}
 					// Directory empty
 					else {
 						dialogTitle = Zotero.getString('dataDir.selectedDirEmpty.title');
-						dialogText = Zotero.getString('dataDir.selectedDirEmpty.text', Zotero.appName) + '\n\n'
+						dialogText = Zotero.CiteWell.getString(
+							'data-dir-empty-text',
+							'dataDir.selectedDirEmpty.text',
+							Zotero.appName
+						) + '\n\n'
 								+ Zotero.getString('dataDir.selectedDirEmpty.useNewDir');
 					}
 					// Warning dialog to be displayed

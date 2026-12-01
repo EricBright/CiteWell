@@ -1,2 +1,13 @@
 # App-owned CiteWell strings. Zotero locale files are read-only.
 preferences-pane-maintenance = Mantenimiento
+
+dialog-about-title = Acerca de CiteWell
+dialog-confirm-action-title = Confirmar acción
+dialog-merge-title = Combinar elementos
+dialog-quick-copy-site-editor-title = Editor de sitios de copia rápida
+dialog-publications-title = Publicaciones
+
+integration-mendeley-import-open-importer = Abrir importador de Mendeley…
+
+data-dir-nonempty-text = El directorio que ha seleccionado no está vacío y no parece que sea un directorio de datos de CiteWell. ¿Crear los ficheros de CiteWell en este directorio de todas formas?
+data-dir-empty-text = El directorio seleccionado está vacío. Para mover un directorio de datos de CiteWell existente, tendrá que mover manualmente los archivos desde el directorio de datos existente a la nueva ubicación después de haber cerrado { $arg1 }.

@@ -78,9 +78,9 @@ behaviour change; **C** is a project.
 
 | Divergence | HIG topic | Evidence | Grade |
 |---|---|---|---|
-| One button label uses three periods instead of `…` | Ellipses, symbols | `integration.mendeleyImport.openImporter` (`zotero.properties:922`) | A |
-| One window has the wrong title: the file locator says "CiteWell Preferences" | Window titles | `locateManager.xhtml:35` uses `&zotero.preferences.title;` | A |
-| Six user-facing dialogs have no title at all: About, hard confirmation, Merge, Libraries to Sync, Quick Copy site editor, Publications | Window titles | No `title` attribute and no `document.title` assignment | A |
+| One button label uses three periods instead of `…` | Ellipses, symbols | `integration.mendeleyImport.openImporter` (`zotero.properties:922`); resolved by the app-owned override 2026-12-01 | A |
+| One window has the wrong title: the file locator says "CiteWell Preferences" | Window titles | `locateManager.xhtml:35` used `&zotero.preferences.title;`; fixed 2026-12-01 | A |
+| Five live dialogs had no title: About, hard confirmation, Merge, Quick Copy site editor, Publications | Window titles | App-owned Fluent titles added 2026-12-01; "Libraries to Sync" was stale because sync was removed | A |
 | Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | `zotero.properties:310-323`, `reader.ftl:57-64` | A, with eight-locale cost |
 | Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | `preferences_account.js:1097` passes `acceptLabel: yes` | A |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
@@ -117,6 +117,19 @@ rather than a verdict.
 6. **Bundled icons.** The HIG asks for the FreeDesktop icon theme. A XUL app cannot consume Breeze
    icon names wholesale, and the inherited icon set is part of the product's look. Accept and
    record.
+
+## Update 2026-12-01 (copy batch)
+
+The A-grade copy findings are now fixed without editing Zotero's locale files:
+
+- The file locator uses the existing `zotero.preferences.locate.locateEngineManager` title.
+- About, Confirm Action, Merge Items, Quick Copy Site Editor and Publications carry app-owned
+  Fluent titles. The audit's "Libraries to Sync" entry was stale because sync was removed; the
+  hard-confirmation dialog is currently unreferenced but titled for safety.
+- The Mendeley importer label and the two data-directory messages resolve through
+  `Zotero.CiteWell.getString()` and `citewell.ftl`, so they say CiteWell and use U+2026 rather than
+  three ASCII periods.
+- `uiCopyTest` pins every app-owned key, every dialog binding, and the runtime values.
 
 ## Update 2026-12-01 (D71)
 
@@ -161,8 +174,8 @@ Suggested order, smallest first:
 1. **Now, as a bug fix:** the Settings Help links to `zotero.org`, and the wrong title on the file
    locator. Both are small and both are currently misstatements about the product. The links were
    retargeted to the CiteWell repository and GitHub Discussions/Issues were enabled (D66).
-2. **One copy batch, next release:** the ASCII ellipsis, the six missing dialog titles, and the
-   confirmation rewrites. Batch them so the eight locales are touched once.
+2. **Copy batch:** the ASCII ellipsis and dialog titles are fixed (2026-12-01); the remaining
+   confirmation rewrites are still deferred because they touch eight locales.
 3. **One decision:** move the connector from Advanced to Integrations, or record why not.
 4. **Defer:** mnemonics, row shading, dialog minimization, second-person copy, and the runtime
    accessibility pass. None is worth a project on its own evidence yet.

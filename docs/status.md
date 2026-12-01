@@ -93,6 +93,14 @@ present as a draft in all eight locales. Upstream locale files are untouched. `v
 requires the fallback, `preferences_advancedTest` resolves the rendered label, and `uiCopyTest`
 checks the key in every maintained locale.
 
+**HIG copy and R10 (2026-12-01).** The file locator now uses its own title; About, Confirm Action,
+Merge Items, Quick Copy Site Editor and Publications carry app-owned Fluent titles; the Mendeley
+importer label uses U+2026; and the two data-directory messages say CiteWell. These resolve through
+`Zotero.CiteWell.getString()` and `citewell.ftl`, not a global override. The desktop entry now has
+`GenericName`, `Keywords` and `StartupNotify`, a CiteWell `Comment`, and a valid MIME list. D73
+records the documentation boundary: upstream Zotero references stay, app-self references do not.
+`uiCopyTest` passes 27/27.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
@@ -116,7 +124,7 @@ Do not treat either as a product failure without new evidence.
 2. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
 3. Re-audit the batch-edit entry only if it fails outside a full-suite run.
-4. R10 and R12 remain the next roadmap outcomes.
+4. R12 remains the next roadmap outcome; screenshots/AppStream are deferred until the screenshot slot.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

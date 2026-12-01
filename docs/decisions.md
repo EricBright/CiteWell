@@ -1730,6 +1730,26 @@ locale layout was designed for.
   `preferences_advancedTest` resolves the Maintenance key and checks the rendered label;
   `uiCopyTest` checks the key in every maintained locale.
 
+## D73 — Documentation may name upstream Zotero
+
+**Date:** 2026-12-01 · **Status:** accepted · **Reversible:** yes
+
+R10's exit criterion says no user-facing doc should call the product Zotero except in attribution.
+Read literally, that would also erase the upstream project's name from import, compatibility,
+inherited-identifier and comparison pages, where Zotero is the correct subject.
+
+- **The boundary is app-self versus upstream.** A user-facing doc must not call CiteWell "Zotero" or
+  point at Zotero's settings, support, forums or release process as if they were ours.
+- **Upstream names stay.** Import instructions ("Importing a Zotero library"), the engine and data
+  model, translator/style compatibility, `Zotero.*` internals, `~/Zotero`, legal attribution and
+  upstream bug links may say Zotero.
+- **The audit found no app-self use** in the user-facing doc set after the desktop `Comment` fix.
+  The remaining mentions are upstream, compatibility or inherited identifiers.
+- **Docs are not mechanically forbidden from the word.** A blanket replacement would be wrong; the
+  rule is the naming table in [naming.md](naming.md).
+- **Enforcement:** `uiCopyTest` checks the desktop entry; the naming table and this record guide
+  review. R10 closes against this boundary.
+
 ## Dead ends
 
 Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is
