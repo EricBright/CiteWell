@@ -226,6 +226,8 @@ describe("UI copy", function () {
 			"integration-mendeley-import-open-importer",
 			"data-dir-nonempty-text",
 			"data-dir-empty-text",
+			"data-dir-in-installation-dir-selected",
+			"data-dir-in-installation-dir-existing",
 		];
 		for (let locale of SUPPORTED_LOCALES) {
 			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);

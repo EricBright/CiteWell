@@ -11,3 +11,6 @@ integration-mendeley-import-open-importer = Mendeley-Import öffnen…
 
 data-dir-nonempty-text = Der Ordner, den Sie ausgewählt haben, ist nicht leer und scheint kein CiteWell-Datenverzeichnis zu sein. Die CiteWell-Dateien trotzdem in diesem Ordner anlegen?
 data-dir-empty-text = Das ausgewählte Verzeichnis ist leer. Um ein bestehendes CiteWell-Datenverzeichnis zu verschieben, müssen Sie die Dateien manuell aus dem bestehenden Verzeichnis an den neuen Speicherort verschieben, nachdem { $arg1 } geschlossen wurde.
+
+data-dir-in-installation-dir-selected = Das Datenverzeichnis darf nicht im CiteWell-Installationsordner liegen.
+data-dir-in-installation-dir-existing = Ihr CiteWell-Datenverzeichnis liegt im CiteWell-Installationsordner und könnte beim Aktualisieren oder Deinstallieren von CiteWell verloren gehen.

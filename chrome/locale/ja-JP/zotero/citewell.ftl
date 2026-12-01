@@ -11,3 +11,6 @@ integration-mendeley-import-open-importer = Mendeley インポーターを開く
 
 data-dir-nonempty-text = 選択されたディレクトリは空ではなく、CiteWell のデータディレクトリではないようです。 このディレクトリに CiteWell のファイルを作成してよろしいですか？
 data-dir-empty-text = 選択したディレクトリは空です。既存の CiteWell データディレクトリを移動するには、{ $arg1 } を終了した後、既存のデータディレクトリから新しい場所にファイルを手動で移動する必要があります。
+
+data-dir-in-installation-dir-selected = データディレクトリを CiteWell のインストールフォルダ内に置くことはできません。
+data-dir-in-installation-dir-existing = CiteWell のデータディレクトリがインストールフォルダ内にあります。CiteWell の更新時またはアンインストール時に失われる可能性があります。

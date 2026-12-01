@@ -101,6 +101,12 @@ importer label uses U+2026; and the two data-directory messages say CiteWell. Th
 records the documentation boundary: upstream Zotero references stay, app-self references do not.
 `uiCopyTest` passes 27/27.
 
+**Data-directory safety (2026-12-01).** Ported upstream `d434694a0`: a data directory inside
+the installation directory is refused in the picker and at startup, independently of the
+cloud-storage warning preference. `choose(true)` force-quits after a safe replacement, and
+`-datadir` unsafe paths alert and quit. New messages live in all eight app-owned `citewell.ftl`
+files. `dataDirectoryTest` + `uiCopyTest` pass 44/44; migration logic is unchanged.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the

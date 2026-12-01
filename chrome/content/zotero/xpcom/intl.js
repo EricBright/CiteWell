@@ -137,7 +137,10 @@ Zotero.Intl = new function () {
 						// Missing app-owned key: use the legacy string.
 					}
 				}
-				return Zotero.getString(fallbackName, params);
+				if (fallbackName) {
+					return Zotero.getString(fallbackName, params);
+				}
+				return null;
 			}
 		};
 	};

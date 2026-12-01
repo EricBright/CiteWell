@@ -364,6 +364,15 @@ Zotero.DataDirectory = {
 						file = Zotero.File.pathToFile(parentPath)
 					}
 					
+					if (this.isInInstallationDirectory(file.path)) {
+						ps.alert(
+							null,
+							Zotero.getString('general.error'),
+							Zotero.CiteWell.getString('data-dir-in-installation-dir-selected')
+								|| 'The data directory cannot be inside the CiteWell installation folder.'
+						);
+						continue;
+					}
 					if (file.path == (Zotero.Prefs.get('lastDataDir') || Zotero.Prefs.get('dataDir'))) {
 						Zotero.debug("Data directory hasn't changed");
 						return false;
@@ -502,11 +511,36 @@ Zotero.DataDirectory = {
 	
 	
 	checkForUnsafeLocation: async function (path) {
-		if (!this._warnOnUnsafeLocation || !Zotero.Prefs.get('warnOnUnsafeDataDir')) {
+		if (!this._warnOnUnsafeLocation) {
+			return;
+		}
+		if (this.isInInstallationDirectory(path)) {
+			this._warnOnUnsafeLocation = false;
+			Zotero.skipLoading = true;
+			let title = Zotero.getString('general.error');
+			let msg = (Zotero.CiteWell.getString('data-dir-in-installation-dir-existing')
+				|| 'Your CiteWell data directory is inside the CiteWell installation folder, where it could be lost when CiteWell is updated or uninstalled.')
+				+ "\n\n"
+				+ path;
+			// A location set with -datadir can only be changed on the command line
+			if (Zotero.forceDataDir) {
+				Services.prompt.alert(null, title, msg);
+				Zotero.Utilities.Internal.quit();
+				return;
+			}
+			let index = Zotero.Prompt.confirm({
+				title,
+				text: msg,
+				button0: Zotero.getString('dataDir.chooseNewDataDirectory'),
+				button1: Zotero.getString('general.quit')
+			});
+			if (index != 0 || !await this.choose(true)) {
+				Zotero.Utilities.Internal.quit();
+			}
 			return;
 		}
 		
-		if (Zotero.File.isCloudStorageFolder(path)) {
+		if (Zotero.Prefs.get('warnOnUnsafeDataDir') && Zotero.File.isCloudStorageFolder(path)) {
 			this._warnOnUnsafeLocation = false;
 			let check = {value: false};
 			let ps = Services.prompt;
@@ -538,6 +572,21 @@ Zotero.DataDirectory = {
 	},
 	
 	
+	isInInstallationDirectory: function (path) {
+		let installDir = Services.dirsvc.get('GreD', Ci.nsIFile);
+		// GreD is Contents/Resources inside the app bundle on macOS
+		if (Zotero.isMac) {
+			while (installDir && !installDir.leafName.endsWith('.app')) {
+				installDir = installDir.parent;
+			}
+			if (!installDir) {
+				return false;
+			}
+		}
+		let dir = Zotero.File.pathToFile(path);
+		return installDir.equals(dir) || installDir.contains(dir);
+	},
+
 	isLegacy: function (dir) {
 		// 'zotero'
 		return PathUtils.filename(dir) == this.legacyDirName
