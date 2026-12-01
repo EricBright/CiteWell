@@ -915,6 +915,10 @@ pub(crate) fn repo_root() -> PathBuf {
         .to_path_buf()
 }
 
+/// Top-level paths in the staged application that must never enter a release.
+/// Test staging is allowed to contain them; packaging is the release boundary.
+const PACKAGE_EXCLUDES: &[&str] = &["tests"];
+
 fn appimage() -> ExitCode {
     match appimage_inner() {
         Ok(path) => {
@@ -967,9 +971,9 @@ fn appimage_inner() -> Result<PathBuf, String> {
         fs::remove_dir_all(&appdir).map_err(|e| format!("clearing {}: {e}", appdir.display()))?;
     }
 
-    // 1. The application itself.
+    // 1. The application itself. Test staging may contain tests/; a release must not.
     let app_dest = appdir.join("usr/lib/citewell");
-    copy_dir(&staged, &app_dest)?;
+    copy_app_dir(&staged, &app_dest)?;
 
     // The import helper lives next to the app binary. It is built here, not
     // by the upstream staging script, so a source build keeps its own copy.
@@ -1035,6 +1039,12 @@ fn appimage_inner() -> Result<PathBuf, String> {
     let app_run = appdir.join("AppRun");
     copy(&launcher, &app_run)?;
     make_executable(&app_run)?;
+
+    let (files, bytes) = package_inventory(&appdir)?;
+    println!(
+        "package: {files} files, {:.1} MiB",
+        bytes as f64 / (1024.0 * 1024.0)
+    );
 
     // 4. Package. appimagetool and mksquashfs are build tools, not code of ours.
     let tool = env::var("APPIMAGETOOL").unwrap_or_else(|_| "appimagetool".to_string());
@@ -1256,6 +1266,84 @@ fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Copy the staged application into the AppDir, excluding release-only omissions.
+///
+/// The exclusion is deliberately top-level: a nested `tests/` directory is not
+/// the test suite and must survive. The staged tree is never modified.
+fn copy_app_dir(from: &Path, to: &Path) -> Result<(), String> {
+    fs::create_dir_all(to).map_err(|e| format!("creating {}: {e}", to.display()))?;
+    let entries = fs::read_dir(from).map_err(|e| format!("reading {}: {e}", from.display()))?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("reading {}: {e}", from.display()))?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if PACKAGE_EXCLUDES
+            .iter()
+            .any(|excluded| *excluded == name.as_ref())
+        {
+            continue;
+        }
+
+        let source = entry.path();
+        let target = to.join(entry.file_name());
+        let file_type = entry
+            .file_type()
+            .map_err(|e| format!("stat {}: {e}", source.display()))?;
+
+        if file_type.is_dir() {
+            copy_dir(&source, &target)?;
+        } else if file_type.is_file() {
+            copy(&source, &target)?;
+        } else if file_type.is_symlink() {
+            return Err(format!(
+                "unexpected top-level symlink in staged app: {}",
+                source.display()
+            ));
+        }
+    }
+
+    for excluded in PACKAGE_EXCLUDES {
+        let path = to.join(excluded);
+        if path.symlink_metadata().is_ok() {
+            return Err(format!(
+                "refusing to package excluded path {}",
+                path.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Count the files and bytes in a staged AppDir. Directories are not counted.
+fn package_inventory(root: &Path) -> Result<(u64, u64), String> {
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    let entries = fs::read_dir(root).map_err(|e| format!("reading {}: {e}", root.display()))?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("reading {}: {e}", root.display()))?;
+        let path = entry.path();
+        let file_type = entry
+            .file_type()
+            .map_err(|e| format!("stat {}: {e}", path.display()))?;
+        if file_type.is_dir() {
+            let (child_files, child_bytes) = package_inventory(&path)?;
+            files += child_files;
+            bytes += child_bytes;
+        } else if file_type.is_file() {
+            files += 1;
+            bytes += entry
+                .metadata()
+                .map_err(|e| format!("stat {}: {e}", path.display()))?
+                .len();
+        } else if file_type.is_symlink() {
+            files += 1;
+        }
+    }
+    Ok((files, bytes))
+}
+
 fn make_executable(path: &Path) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
     let mut permissions = fs::metadata(path)
@@ -1435,5 +1523,106 @@ mod agent_contract_tests {
         assert!(validate_agent_manifest(&value)
             .unwrap_err()
             .contains("declares a write contract"));
+    }
+}
+
+#[cfg(test)]
+mod package_tests {
+    use super::*;
+
+    fn scratch(name: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "citewell-xtask-{name}-{}-{nanos}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn excludes_top_level_tests_but_keeps_nested_tests() {
+        let root = scratch("exclude");
+        let staged = root.join("staged");
+        let appdir = root.join("AppDir");
+        fs::create_dir_all(staged.join("tests")).unwrap();
+        fs::write(staged.join("tests/shipped.txt"), "no").unwrap();
+        fs::create_dir_all(staged.join("assets/tests")).unwrap();
+        fs::write(staged.join("assets/tests/keep.txt"), "keep").unwrap();
+        fs::write(staged.join("application.ini"), "Version=1").unwrap();
+
+        copy_app_dir(&staged, &appdir).unwrap();
+
+        assert!(!appdir.join("tests").exists());
+        assert_eq!(
+            fs::read_to_string(appdir.join("assets/tests/keep.txt")).unwrap(),
+            "keep"
+        );
+        assert_eq!(
+            fs::read_to_string(appdir.join("application.ini")).unwrap(),
+            "Version=1"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn absent_excluded_path_is_not_an_error() {
+        let root = scratch("no-tests");
+        let staged = root.join("staged");
+        let appdir = root.join("AppDir");
+        fs::create_dir_all(&staged).unwrap();
+        fs::write(staged.join("application.ini"), "Version=1").unwrap();
+
+        copy_app_dir(&staged, &appdir).unwrap();
+
+        assert!(appdir.join("application.ini").is_file());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_destination_that_already_has_tests() {
+        let root = scratch("existing-tests");
+        let staged = root.join("staged");
+        let appdir = root.join("AppDir");
+        fs::create_dir_all(&staged).unwrap();
+        fs::create_dir_all(appdir.join("tests")).unwrap();
+
+        let error = copy_app_dir(&staged, &appdir).unwrap_err();
+
+        assert!(error.contains("refusing to package excluded path"), "{error}");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_an_unexpected_top_level_symlink() {
+        let root = scratch("symlink");
+        let staged = root.join("staged");
+        let appdir = root.join("AppDir");
+        fs::create_dir_all(&staged).unwrap();
+        std::os::unix::fs::symlink("/tmp", staged.join("linked")).unwrap();
+
+        let error = copy_app_dir(&staged, &appdir).unwrap_err();
+
+        assert!(error.contains("unexpected top-level symlink"), "{error}");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn counts_files_and_bytes() {
+        let root = scratch("inventory");
+        let appdir = root.join("AppDir");
+        fs::create_dir_all(appdir.join("usr")).unwrap();
+        fs::write(appdir.join("a"), b"123").unwrap();
+        fs::write(appdir.join("usr/b"), b"45").unwrap();
+
+        let (files, bytes) = package_inventory(&appdir).unwrap();
+
+        assert_eq!(files, 2);
+        assert_eq!(bytes, 5);
+        fs::remove_dir_all(root).unwrap();
     }
 }

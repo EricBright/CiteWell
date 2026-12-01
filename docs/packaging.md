@@ -20,7 +20,7 @@ app/scripts/dir_build -p l
 cargo run --manifest-path tools/Cargo.toml -p xtask -- appimage
 ```
 
-Output: `dist/CiteWell-x86_64.AppImage` (about 141 MB).
+Output: `dist/CiteWell-x86_64.AppImage` (about 120 MiB).
 
 The Gecko runtime is Firefox **153.7.0esr**, fetched by `app/scripts/fetch_xulrunner -p l -a
 x86_64` and ignored by git. It is prepared in place, so a later rebuild needs no re-download while
@@ -38,12 +38,24 @@ gets copied into the application itself (the bundle once grew to 532 MB this way
 | `citewell.desktop`, `citewell.png`, `.DirIcon` | Desktop integration |
 | `usr/share/icons/hicolor/256x256/apps/citewell.png` | Icon theme entry |
 | `usr/lib/citewell/citewell-import` | Rust import/backup helper, built by `xtask` |
-| `usr/lib/citewell/…` | The staged application, unchanged |
+| `usr/lib/citewell/…` | The staged application, except a top-level `tests/` directory |
 
 `AppRun` is a Rust binary rather than a shell script, so the bundle needs no extra interpreter.
 It uses `exec`, not `spawn`, so signals and the process group behave as a direct launch would.
 `citewell-import` is a separate std-only Rust binary, built in release mode by `xtask` and placed
 next to `zotero-bin`; a source build finds the debug or release copy under `tools/target/`.
+
+### Release contents and inventory
+
+Test staging may contain a top-level `tests/` directory; a release must not. `xtask appimage`
+copies the staged application through a release-specific filter, skips that top-level directory,
+and fails if it reaches the final AppDir. Nested `tests/` directories are not touched. The filter
+never mutates `app/staging`.
+
+The first build after this rule: **103 files**, **119.6 MiB compressed**, **118.66 MiB squashfs**,
+**252.2 MiB unpacked**. Before the rule the `.002` image had 331 files and 122 MiB; the extra files
+were the test tree staged from a `ZOTERO_TEST=1` build. `xtask appimage` prints the file and byte
+inventory so later changes can be compared without guessing.
 
 ## A clean rebuild
 

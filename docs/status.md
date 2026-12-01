@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-11-30 · branch `citewell` · companion to
+Last updated 2026-12-01 · branch `citewell` · companion to
 [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
 This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -43,6 +43,22 @@ jobs `interrupted`; done/error/cancelled jobs are pruned after seven days. The r
 **Verification.** `agentTest` **20/20**; CLI **10/10**; `dbTest` + `schemaTest` **106/106**,
 including the database-upgrade path. The final full gate with `-k` was **2725/2725**, exit 0. The
 only quit output is the two known Firefox platform DB handles and GTK shutdown noise.
+
+**Doc congruence (2026-12-01).** `SKILL.md` and the Agent access pane now match the v2 code:
+`item.get` returns an etag and `item.update` requires `ifMatch`; the four long writes become jobs
+when given a `requestId`; the MCP surface is 20 tools, including `get_job`, `cancel_job` and
+`wait_for_job`. The pane description previously said `/agent/v1`, and the skill table omitted the
+job tools. `docs/agent.md`, `docs/cli.md` and `docs/why-citewell.md` were corrected to the same
+count and contract. Targeted checks after the change: `preferences_advancedTest` 24/24,
+`agentTest` 20/20, CLI 10/10, `validate-agent` 21 verbs.
+
+**Packaging hygiene (2026-12-01).** `xtask appimage` now copies the staged application through a
+release-specific filter that skips a top-level `tests/` directory and fails if it reaches the final
+AppDir. It also prints the file/byte inventory. Rebuilding from the test-staged tree gives **103
+files and 119.6 MiB**, down from the `.002` image's 331 files and 122 MiB, with no runtime code
+change. `xtask` tests are 16/16; a packaged smoke test started the AppImage with a disposable
+`HOME` and answered `agent ping`. Optional AI/codec/hyphenation removal remains a separate measured
+experiment, not a shipped change.
 
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
