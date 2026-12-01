@@ -1248,8 +1248,14 @@ Zotero.Attachments = new function () {
 	
 	
 	this.canFindFileForItem = function (item) {
+		// Full-text lookup is for textual/scholarly records, not media items whose
+		// URL is a viewing page (for example, a YouTube video).
+		let mediaTypes = new Set([
+			'videoRecording', 'audioRecording', 'film', 'tvBroadcast', 'radioBroadcast', 'podcast'
+		]);
 		return item.isRegularItem()
 			&& !item.isFeedItem
+			&& !mediaTypes.has(item.itemType)
 			&& (!!item.getField('DOI') || !!item.getField('url') || !!item.getExtraField('DOI') || !!item.getField('PMCID'))
 			&& this.FIND_AVAILABLE_FILE_TYPES.every(type => item.numFileAttachmentsWithContentType(type) == 0);
 	};

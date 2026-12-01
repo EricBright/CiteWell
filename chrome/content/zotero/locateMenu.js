@@ -144,6 +144,7 @@ var Zotero_LocateMenu = new function () {
 		if (optionObject.className && showIcons) {
 			menuitem.setAttribute("class", `menuitem-iconic ${optionObject.className}`);
 		}
+		menuitem.disabled = !!optionObject.disabled;
 		menuitem.setAttribute("zotero-locate", "true");
 		
 		menuitem.addEventListener("command", function (event) {
@@ -719,10 +720,13 @@ var Zotero_LocateMenu = new function () {
 		this.hideInToolbar = true;
 		
 		this.canHandleItem = function (item) {
-			return ZoteroPane.canShowItemInFilesystem(item);
+			// Keep Show File in the context menu even when the selection has no
+			// file; updateMenuItem below disables it.
+			return true;
 		};
 		
 		this.updateMenuItem = function (items) {
+			this.disabled = !items.every(item => ZoteroPane.canShowItemInFilesystem(item));
 			if (Zotero.isMac) {
 				this.l10nId = 'menu-file-show-in-finder';
 			}

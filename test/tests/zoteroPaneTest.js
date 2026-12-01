@@ -821,6 +821,9 @@ describe("ZoteroPane", function () {
 						menu.querySelector(".zotero-menuitem-view-online"),
 						`${filename} must not substitute View Online`
 					);
+					let show = menu.querySelector(".zotero-menuitem-show-file");
+					assert.isFalse(show.hidden, `${filename} must keep Show File visible`);
+					assert.isFalse(show.disabled, `${filename} must enable Show File`);
 				}
 				finally {
 					await attachment.eraseTx();
@@ -853,6 +856,26 @@ describe("ZoteroPane", function () {
 					menu.querySelector(".zotero-menuitem-view-online"),
 					"a child attachment URL must not become the parent's View Online"
 				);
+			}
+			finally {
+				await item.eraseTx();
+			}
+		});
+
+		it("should keep Find Full Text and Show File visible but disabled for a video item", async function () {
+			let item = await createDataObject("item", { itemType: "videoRecording" });
+			item.setField("url", "https://www.youtube.com/watch?v=xWApW5pSa4M");
+			await item.saveTx();
+			try {
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				let menu = doc.getElementById("zotero-itemmenu");
+				let find = menu.querySelector(".zotero-menuitem-find-file");
+				let show = menu.querySelector(".zotero-menuitem-show-file");
+				assert.isFalse(find.hidden, "Find Full Text must remain visible");
+				assert.isTrue(find.disabled, "Find Full Text must be disabled for a video");
+				assert.isFalse(show.hidden, "Show File must remain visible");
+				assert.isTrue(show.disabled, "Show File must be disabled without a file");
 			}
 			finally {
 				await item.eraseTx();

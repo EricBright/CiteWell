@@ -3949,13 +3949,17 @@ var ZoteroPane = new function () {
 					}
 				}
 				
-				// Find Available PDFs
-				if (collectionTreeRows[0].filesEditable
-						&& !collectionTreeRows[0].isDuplicates()
+				// Find Full Text: keep the command visible and disable it when
+				// no selected record is eligible.
+				if (!collectionTreeRows[0].isDuplicates()
 						&& !collectionTreeRows[0].isFeedsOrFeed()
 						&& items.some(item => item.isRegularItem())) {
 					show.add(m.findFile);
 					show.add(m.sep3);
+					if (!collectionTreeRows[0].filesEditable
+							|| !items.some(item => Zotero.Attachments.canFindFileForItem(item))) {
+						disable.add(m.findFile);
+					}
 				}
 
 				let canCreateParent = true;
@@ -4004,10 +4008,11 @@ var ZoteroPane = new function () {
 						show.add(m.sep1);
 					}
 					
-					if (Zotero.Attachments.canFindFileForItem(item)) {
+					if (item.isRegularItem()) {
 						show.add(m.findFile);
 						show.add(m.sep3);
-						if (!collectionTreeRows[0].filesEditable) {
+						if (!Zotero.Attachments.canFindFileForItem(item)
+								|| !collectionTreeRows[0].filesEditable) {
 							disable.add(m.findFile);
 						}
 					}
