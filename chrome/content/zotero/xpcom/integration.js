@@ -3209,7 +3209,7 @@ Zotero.Integration.CitationField = class extends Zotero.Integration.Field {
 				return JSON.parse(code);
 			} catch(e) {
 				// fix for corrupted fields (corrupted by 2.1b1)
-				return JSON.parse(code.replace(/{{((?:\s*,?"unsorted":(?:true|false)|\s*,?"custom":"(?:(?:\\")?[^"]*\s*)*")*)}}/, "{$1}"));
+				return JSON.parse(code.replace(/{{((?:\s*,?"unsorted":(?:true|false)|\s*,?"custom":"(?:\\.|[^"\\])*")*)}}/, "{$1}"));
 			}
 		}
 		
