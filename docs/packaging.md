@@ -53,8 +53,8 @@ and fails if it reaches the final AppDir. Nested `tests/` directories are not to
 never mutates `app/staging`.
 
 The same filter omits `libonnxruntime.so` and `libmozinference.so`: no CiteWell surface uses the
-local AI/inference stack, and a packaged feature matrix passed without them. The current build is
-**101 files**, **115.8 MiB compressed**, **114.90 MiB squashfs**, **240.5 MiB unpacked**. Before
+local AI/inference stack, and a packaged feature matrix passed without them. The current release is
+**101 files**, **112.6 MiB compressed**, **111.65 MiB squashfs**, **237.2 MiB unpacked**. Before
 the release filter the `.002` image had 331 files and 122 MiB; the extra files were the test tree
 staged from a `ZOTERO_TEST=1` build. `xtask appimage` prints the file and byte inventory so later
 changes can be compared without guessing.

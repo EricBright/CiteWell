@@ -13,15 +13,16 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Handoff 2026-11-30 (R40/R41 complete; release 2026.11.30.000)
+## Handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
 
-Compaction anchor. Release **`v2026.11.30.002`** is the latest (published 2026-11-30); tag
-`v2026.11.30.002` points at corrective release commit `c5a3b7903`; `version` is back to
-`2026.11.30.SOURCE`. `.001` is superseded; its Gear Lever metadata was right but its internal
-`application.ini` still named the previous version. Branch `citewell`, pushed to `origin/citewell`. The corrective releases fix
-Gear Lever compatibility: the AppImage desktop entry carries `X-AppImage-Version`, the zsync header
-carries `SHA-1:` alongside `File-Hash: SHA-256`, and `xtask appimage` refuses a staged app whose
-`application.ini` version does not match `version`. R40 and R41 are complete; the next session should start from this
+Compaction anchor. Release **`v2026.12.01.000`** is the latest (published 2026-12-01); tag
+`v2026.12.01.000` points at release commit `366a5a511`; `version` is back to
+`2026.12.01.SOURCE`. `.002` is superseded; it was the last image before the test-tree and
+AI-library cleanup. Branch `citewell`, pushed to `origin/citewell`. The earlier corrective releases
+still matter for Gear Lever compatibility: the AppImage desktop entry carries
+`X-AppImage-Version`, the zsync header carries `SHA-1:` alongside `File-Hash: SHA-256`, and
+`xtask appimage` refuses a staged app whose `application.ini` version does not match `version`.
+R40 and R41 are complete; the next session should start from this
 page and [roadmap.md](../roadmap.md), not from the old data-hardening handoff.
 
 **R40, write retries and conflicts.** The bridge is `/agent/v2` (v1 is gone; the CLI, lo-core,
@@ -55,9 +56,9 @@ count and contract. Targeted checks after the change: `preferences_advancedTest`
 **Packaging hygiene (2026-12-01).** `xtask appimage` now copies the staged application through a
 release-specific filter that skips a top-level `tests/` directory and the unused
 `libonnxruntime.so`/`libmozinference.so`, and fails if an excluded path reaches the final AppDir.
-It also prints the file/byte inventory. The current build is **101 files and 115.8 MiB**, down from
-the `.002` image's 331 files and 122 MiB, with no runtime code change. `xtask` tests are 16/16; a
-packaged feature matrix passed, and `agent ping` answered on the final image. `libgkcodecs.so` is
+It also prints the file/byte inventory. The current release is **101 files and 112.6 MiB**, down
+from the `.002` image's 331 files and 122 MiB, with no runtime code change. `xtask` tests are 16/16;
+a packaged feature matrix passed, and `agent ping` answered on the final image. `libgkcodecs.so` is
 kept because it is required at startup; AV codec and hyphenation removal were not proven safe, so
 they stay.
 
