@@ -17,3 +17,6 @@ data-dir-in-installation-dir-existing = CiteWell のデータディレクトリ�
 
 locate-view-on-service =
     .label = { $service } で表示
+
+locate-open-file =
+    .label = ファイルを開く

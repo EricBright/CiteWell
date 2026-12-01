@@ -17,3 +17,6 @@ data-dir-in-installation-dir-existing = 您的 CiteWell 数据目录位于 CiteW
 
 locate-view-on-service =
     .label = 在 { $service } 中查看
+
+locate-open-file =
+    .label = 打开文件

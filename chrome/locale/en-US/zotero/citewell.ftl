@@ -17,3 +17,6 @@ data-dir-in-installation-dir-existing = Your CiteWell data directory is inside t
 
 locate-view-on-service =
     .label = View on { $service }
+
+locate-open-file =
+    .label = Open File

@@ -17,3 +17,6 @@ data-dir-in-installation-dir-existing = Su directorio de datos de CiteWell está
 
 locate-view-on-service =
     .label = Ver en { $service }
+
+locate-open-file =
+    .label = Abrir archivo

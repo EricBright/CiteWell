@@ -799,20 +799,48 @@ describe("ZoteroPane", function () {
 	});
 	
 	describe("#buildItemContextMenu()", function () {
-		it("shouldn't offer internal-reader commands for PDF attachments", async function () {
-			let attachment = await importFileAttachment('test.pdf');
+		it("should offer Open File for local attachments without View Online", async function () {
+			for (let filename of ["test.pdf", "test.html", "test.png"]) {
+				let attachment = await importFileAttachment(filename);
+				try {
+					attachment.setField("url", "https://example.com/source");
+					await attachment.saveTx();
+					await zp.selectItems([attachment.id]);
+					await zp.buildItemContextMenu();
+					let menu = doc.getElementById("zotero-itemmenu");
+					assert.ok(
+						menu.querySelector('menuitem[data-l10n-id="locate-open-file"]'),
+						`${filename} must offer Open File`
+					);
+					assert.lengthOf(
+						menu.querySelectorAll('[data-l10n-id="item-menu-viewAttachment"]'),
+						0,
+						`${filename} must not offer Open in New Tab/Window`
+					);
+					assert.isNull(
+						menu.querySelector(".zotero-menuitem-view-online"),
+						`${filename} must not substitute View Online`
+					);
+				}
+				finally {
+					await attachment.eraseTx();
+				}
+			}
+		});
+
+		it("should not offer Open File on a regular parent item", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
 			try {
-				await zp.selectItems([attachment.id]);
+				await zp.selectItems([item.id]);
 				await zp.buildItemContextMenu();
-				let menu = doc.getElementById('zotero-itemmenu');
-				assert.lengthOf(
-					menu.querySelectorAll('[data-l10n-id="item-menu-viewAttachment"]'),
-					0,
-					"PDF must not offer Open in New Tab/Window"
+				assert.isNull(
+					doc.getElementById("zotero-itemmenu")
+						.querySelector('menuitem[data-l10n-id="locate-open-file"]'),
+					"parent items have no file to open"
 				);
 			}
 			finally {
-				await attachment.eraseTx();
+				await item.eraseTx();
 			}
 		});
 

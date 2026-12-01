@@ -287,6 +287,7 @@ describe("UI copy", function () {
 			"data-dir-in-installation-dir-selected",
 			"data-dir-in-installation-dir-existing",
 			"locate-view-on-service",
+			"locate-open-file",
 		];
 		for (let locale of SUPPORTED_LOCALES) {
 			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);

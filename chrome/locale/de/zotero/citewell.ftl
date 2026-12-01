@@ -17,3 +17,6 @@ data-dir-in-installation-dir-existing = Ihr CiteWell-Datenverzeichnis liegt im C
 
 locate-view-on-service =
     .label = Anzeigen auf { $service }
+
+locate-open-file =
+    .label = Datei öffnen

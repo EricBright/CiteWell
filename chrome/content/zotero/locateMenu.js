@@ -428,9 +428,9 @@ var Zotero_LocateMenu = new function () {
 			if (!usableItem) {
 				return false;
 			}
-			// CiteWell does not render PDFs or EPUBs in an internal reader (D30).
-			// Never offer the internal-reader tab/window commands for those files.
-			if (["pdf", "epub"].includes(usableItem.attachmentReaderType)) {
+			// CiteWell does not render attachments in an internal reader (D30).
+			// Never offer the internal-reader tab/window commands for a file attachment.
+			if (usableItem.isAttachment()) {
 				return false;
 			}
 			// Don't show alternate-behavior option when using an external PDF viewer
@@ -515,6 +515,12 @@ var Zotero_LocateMenu = new function () {
 		this.className = "zotero-menuitem-view-online";
 		
 		this.canHandleItem = function (item) {
+			// A local file attachment must be opened, not treated as a web link.
+			// Keep View Online for linked URLs, where it is the meaningful action.
+			if (item.isAttachment()
+					&& item.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_LINKED_URL) {
+				return Promise.resolve(false);
+			}
 			return _getURL(item).then((val) => val !== false);
 		}
 		this.handleItems = async function (items, event) {
@@ -677,6 +683,33 @@ var Zotero_LocateMenu = new function () {
 		this.handleItems = ViewOptions.externalViewer.handleItems;
 	};
 	
+	/**
+	 * "Open File" option
+	 *
+	 * Should appear only when a file-backed attachment is selected. The host application
+	 * opens the file; CiteWell does not render it.
+	 */
+	ViewOptions.openFile = new function () {
+		this.className = "zotero-menuitem-open-file";
+		this.l10nId = "locate-open-file";
+		this.hideInToolbar = true;
+
+		this.canHandleItem = async function (item) {
+			if (!item.isAttachment()
+					|| item.attachmentLinkMode === Zotero.Attachments.LINK_MODE_LINKED_URL) {
+				return false;
+			}
+			return !!await item.getFilePathAsync();
+		};
+
+		this.handleItems = async function (items, event) {
+			let ids = items.filter(item => item.isAttachment()).map(item => item.id);
+			if (ids.length) {
+				ZoteroPane_Local.viewAttachment(ids, event);
+			}
+		};
+	};
+
 	/**
 	 * "Show File" option
 	 *
