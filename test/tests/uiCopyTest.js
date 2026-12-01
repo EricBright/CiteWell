@@ -76,6 +76,64 @@ describe("UI copy", function () {
 		}
 	});
 
+	it("should keep English confirmation prompts direct", async function () {
+		let keys = [
+			"dataDir.unsafeLocation.selected.areYouSure",
+			"pane.feed.deleteWithItems",
+			"pane.collections.emptyTrash",
+			"pane.collections.removeLibrary.text",
+			"pane.tagSelector.delete.message",
+			"pane.tagSelector.deleteAutomatic.message",
+			"pane.items.trash",
+			"pane.items.trash.multiple",
+			"pane.items.delete",
+			"pane.items.delete.multiple",
+			"pane.items.remove",
+			"pane.items.remove.multiple",
+			"pane.items.removeFromOther",
+			"pane.items.removeFromPublications",
+			"pane.items.removeFromPublications.multiple",
+			"pane.items.removeRecursive",
+			"pane.items.removeRecursive.multiple",
+			"pane.item.changeType.text",
+			"pane.item.notes.delete.confirm",
+			"pane.item.attachments.rename.confirmExtChange.text1",
+			"pane.item.attachments.delete.confirm",
+			"ingester.importFile.text",
+			"styles.validationWarning",
+			"integration.regenerate.title",
+			"integration.revertAll.title",
+			"integration.revert.title",
+			"integration.removeBibEntry.body",
+			"integration.emptyCitationWarning.body",
+			"integration.missingItem.single",
+			"integration.missingItem.multiple",
+			"integration.removeCodesWarning",
+			"integration.upgradeWarning",
+			"integration.citationChanged",
+			"integration.citationChanged.edit",
+		];
+		for (let locale of ["en-US", "en-GB"]) {
+			let text = await readLocale(`chrome/locale/${locale}/zotero/zotero.properties`);
+			for (let key of keys) {
+				let value;
+				for (let line of text.split("\n")) {
+					let index = line.indexOf("=");
+					if (index > 0 && line.slice(0, index).trim() === key) {
+						value = line.slice(index + 1).trim();
+						break;
+					}
+				}
+				assert.ok(value, `${locale} is missing ${key}`);
+				assert.notMatch(
+					value,
+					/\b(Are you sure|Do you want|you|your|you're|you've)\b/i,
+					`${locale} ${key} still addresses the reader`
+				);
+			}
+		}
+	});
+
 	it("should keep the Docs handoff generic and the reason specific", async function () {
 		let text = await readLocale(LOCALE_FILES[0]);
 		let open = text.match(/^docs-gate-open = (.+)$/m);

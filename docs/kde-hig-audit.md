@@ -81,8 +81,8 @@ behaviour change; **C** is a project.
 | One button label uses three periods instead of `…` | Ellipses, symbols | `integration.mendeleyImport.openImporter` (`zotero.properties:922`); resolved by the app-owned override 2026-12-01 | A |
 | One window has the wrong title: the file locator says "CiteWell Preferences" | Window titles | `locateManager.xhtml:35` used `&zotero.preferences.title;`; fixed 2026-12-01 | A |
 | Five live dialogs had no title: About, hard confirmation, Merge, Quick Copy site editor, Publications | Window titles | App-owned Fluent titles added 2026-12-01; "Libraries to Sync" was stale because sync was removed | A |
-| Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | `zotero.properties:310-323`, `reader.ftl:57-64` | A, with eight-locale cost |
-| Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | `preferences_account.js:1097` passes `acceptLabel: yes` | A |
+| Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | Live en-US/en-GB keys rewritten as direct action prompts 2026-12-01; other locales remain upstream translation data | A |
+| Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | The cited account pane has been removed; no live occurrence was found in this batch | Stale |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
 | Irrelevant menu items are hidden rather than disabled | Menus are static | `standalone.js:160-168` toggles `hidden` by tab type | B |
 | The item list has no alternating row shading | Lists and grids | No `nth-child` striping outside the citation dialog | B |
@@ -117,6 +117,14 @@ rather than a verdict.
 6. **Bundled icons.** The HIG asks for the FreeDesktop icon theme. A XUL app cannot consume Breeze
    icon names wholesale, and the inherited icon set is part of the product's look. Accept and
    record.
+
+## Update 2026-12-01 (confirmation copy)
+
+Live confirmation strings in en-US and en-GB now use direct action prompts instead of "Are you
+sure you want to…" or "Do you want to…", with placeholders and plural forms preserved. The batch
+covers item, collection, tag, feed, import, style-validation and integration confirmations. Other
+locales remain upstream translation data under `docs/ui.md` rule 1, not mechanically rewritten.
+Prompt buttons are unchanged. The audit's Yes/OK example was stale because the account pane is gone.
 
 ## Update 2026-12-01 (copy batch)
 
