@@ -3338,4 +3338,45 @@ describe("Item pane", function () {
 	});
 	
 
+	describe("Attachment preview removal", function () {
+		it("should not create attachment preview elements", async function () {
+			let item = await createDataObject('item', { itemType: 'book' });
+			let file = getTestDataDirectory();
+			file.append('test.pdf');
+			await Zotero.Attachments.importFromFile({
+				file,
+				parentItemID: item.id,
+			});
+			await ZoteroPane.selectItem(item.id);
+			await Zotero.Promise.delay(200);
+
+			let itemDetails = ZoteroPane.itemPane._itemDetails;
+			let attachmentsBox = itemDetails.getPane("attachments");
+			await waitForCallback(
+				() => attachmentsBox.querySelectorAll("attachment-row").length > 0,
+				1000,
+				50
+			);
+			assert.isAbove(
+				attachmentsBox.querySelectorAll("attachment-row").length,
+				0,
+				"attachment rows must render without a preview"
+			);
+			assert.isNull(
+				attachmentsBox.querySelector("attachment-preview"),
+				"attachments pane must not create a preview element"
+			);
+			assert.isFalse(
+				attachmentsBox.hasAttribute("data-use-preview"),
+				"attachments pane must not enable preview mode"
+			);
+			assert.isNull(
+				itemDetails.getPane("attachment-info").querySelector("attachment-preview"),
+				"attachment info must not create a preview element"
+			);
+
+			await item.eraseTx();
+		});
+	});
+
 });

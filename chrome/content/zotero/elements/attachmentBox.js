@@ -359,13 +359,6 @@
 			if (!this.item) return;
 			if (!this._section.open) return;
 			if (this._isAlreadyRendered("async")) {
-				if (this._previewDiscarded) {
-					this._previewDiscarded = false;
-					this.previewElem.render();
-				}
-				else {
-					this.previewElem.keepAlive();
-				}
 				return;
 			}
 

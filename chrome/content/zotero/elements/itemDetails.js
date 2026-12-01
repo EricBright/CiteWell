@@ -46,7 +46,7 @@
 
 						<note-box id="zotero-note-box" data-pane="note-info" hidden="true"/>
 
-						<attachment-box id="zotero-attachment-box" data-pane="attachment-info" data-use-preview="true" hidden="true"/>
+						<attachment-box id="zotero-attachment-box" data-pane="attachment-info" hidden="true"/>
 						
 						
 						<libraries-collections-box id="zotero-editpane-libraries-collections" class="zotero-editpane-libraries-collections" data-pane="libraries-collections"/>
