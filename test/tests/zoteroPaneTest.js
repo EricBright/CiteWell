@@ -828,8 +828,11 @@ describe("ZoteroPane", function () {
 			}
 		});
 
-		it("should not offer Open File or child-derived View Online on a regular parent item", async function () {
+		it("should not offer Open File or View Online on a regular parent item", async function () {
 			let item = await createDataObject("item", { itemType: "book" });
+			item.setField("DOI", "10.1234/example");
+			item.setField("url", "https://example.com/source");
+			await item.saveTx();
 			let file = getTestDataDirectory();
 			file.append("test.pdf");
 			let attachment = await Zotero.Attachments.importFromFile({

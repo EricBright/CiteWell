@@ -515,6 +515,11 @@ var Zotero_LocateMenu = new function () {
 		this.className = "zotero-menuitem-view-online";
 		
 		this.canHandleItem = function (item) {
+			// Parent items have no direct online representation here; a DOI or
+			// source URL on a catalogue record must not become View Online.
+			if (item.isRegularItem()) {
+				return Promise.resolve(false);
+			}
 			// A local file attachment must be opened, not treated as a web link.
 			// Keep View Online for linked URLs, where it is the meaningful action.
 			if (item.isAttachment()
