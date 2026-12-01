@@ -1,0 +1,14 @@
+# CodeQL analysis boundary.
+#
+# These paths are not CiteWell product code: test harnesses, the Windows-only
+# upstream 7z stub, and vendored third-party libraries. Excluding them here is
+# deliberate: it keeps alerts meaningful without dismissing individual findings
+# in code we do not own. First-party files stay in scope.
+name: CiteWell CodeQL
+
+paths-ignore:
+  - app/win/**                                # unsupported platform, upstream 7z stub
+  - chrome/content/zotero/xpcom/citeproc.js   # citeproc-js 1.4.61, vendored
+  - resource/ace/**                           # vendored Ace editor
+  - resource/vs/**                            # vendored Monaco/TypeScript worker
+  - test/**                                   # test-only code and fixtures
