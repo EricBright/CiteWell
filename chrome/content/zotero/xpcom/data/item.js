@@ -5236,17 +5236,13 @@ Zotero.Item.prototype.diff = function (item, includeMatches, ignoreFields) {
 			thisNote = thisNote.replace(re, "<p> </p>");
 			otherNote = otherNote.replace(re, "<p> </p>");
 			
-			// Unencode XML entities
-			thisNote = thisNote.replace(/&amp;/g, "&");
-			otherNote = otherNote.replace(/&amp;/g, "&");
-			thisNote = thisNote.replace(/&apos;/g, "'");
-			otherNote = otherNote.replace(/&apos;/g, "'");
-			thisNote = thisNote.replace(/&quot;/g, '"');
-			otherNote = otherNote.replace(/&quot;/g, '"');
-			thisNote = thisNote.replace(/&lt;/g, "<");
-			otherNote = otherNote.replace(/&lt;/g, "<");
-			thisNote = thisNote.replace(/&gt;/g, ">");
-			otherNote = otherNote.replace(/&gt;/g, ">");
+			// Unencode XML entities once. Chaining replacements would decode
+			// an encoded entity (e.g. "&amp;lt;") twice.
+			const entities = { amp: "&", apos: "'", quot: '"', lt: "<", gt: ">" };
+			const unescape = text => text.replace(/&(amp|apos|quot|lt|gt);/g,
+				(match, entity) => entities[entity]);
+			thisNote = unescape(thisNote);
+			otherNote = unescape(otherNote);
 			
 			changed = thisNote != otherNote;
 		}
