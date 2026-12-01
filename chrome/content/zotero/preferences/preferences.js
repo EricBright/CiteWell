@@ -1486,7 +1486,7 @@ var Zotero_Preferences = {
 	 * 		and the provided URL will open when it is clicked
 	 */
 	_addPane(options) {
-		let { id, parent, label, rawLabel, image } = options;
+		let { id, parent, label, rawLabel, l10nId, image } = options;
 
 		let listItem = document.createXULElement('richlistitem');
 		listItem.value = id;
@@ -1514,6 +1514,16 @@ var Zotero_Preferences = {
 				}
 			}
 			labelElem.value = rawLabel;
+			if (l10nId) {
+				// Resolve the app-owned string directly. A XUL label renders its
+				// value property, and DOM translation would leave that empty.
+				document.l10n.formatValue(l10nId).then(value => {
+					labelElem.value = value || rawLabel;
+				}).catch(e => {
+					Zotero.logError(e);
+					labelElem.value = rawLabel;
+				});
+			}
 			listItem.append(labelElem);
 		}
 

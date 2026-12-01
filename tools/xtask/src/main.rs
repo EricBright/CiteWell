@@ -687,6 +687,17 @@ fn validate_settings_inner() -> Result<usize, String> {
         if pane.get("order").and_then(|v| v.as_i64()).is_none() {
             return Err(format!("settings pane {id} is missing numeric order"));
         }
+        if let Some(l10n_id) = pane.get("l10nId") {
+            let l10n_id = l10n_id
+                .as_str()
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| format!("settings pane {id} has an invalid l10nId"))?;
+            if pane.get("rawLabel").and_then(|v| v.as_str()).is_none() {
+                return Err(format!(
+                    "settings pane {id} needs rawLabel as the fallback for l10nId {l10n_id}"
+                ));
+            }
+        }
         let content = pane
             .get("content")
             .ok_or_else(|| format!("settings pane {id} is missing content"))?;

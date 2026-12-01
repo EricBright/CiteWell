@@ -74,6 +74,7 @@ Zotero.PreferencePanes = {
 						id: pane.id,
 						label: pane.label,
 						rawLabel: pane.rawLabel,
+						l10nId: pane.l10nId,
 						image: pane.icon,
 						parent: pane.parent,
 						order: pane.order,

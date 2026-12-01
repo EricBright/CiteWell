@@ -114,6 +114,7 @@
     {
       "id": "zotero-prefpane-advanced",
       "rawLabel": "Maintenance",
+      "l10nId": "preferences-pane-maintenance",
       "icon": "chrome://zotero/skin/20/universal/wrench-screwdriver.svg",
       "order": 90,
       "status": "active",

@@ -225,6 +225,30 @@ describe("Settings manifest navigation", function () {
 		}
 	});
 
+	it("localizes the Maintenance pane label from the app-owned Fluent file", async function () {
+		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
+			pane: "zotero-prefpane-advanced"
+		});
+		try {
+			await win.Zotero_Preferences.waitForFirstPaneLoad();
+			let item = [...win.document.getElementById("prefs-navigation").children]
+				.find(child => child.value === "zotero-prefpane-advanced");
+			assert.ok(item, "the Maintenance navigation item did not render");
+			let label = item.querySelector("label");
+			assert.equal(
+				await win.document.l10n.formatValue("preferences-pane-maintenance"),
+				"Maintenance",
+				"the app-owned Fluent resource did not resolve"
+			);
+			// Fluent resolves the app-owned resource asynchronously.
+			await Zotero.Promise.delay(1000);
+			assert.equal(label.value.trim(), "Maintenance");
+		}
+		finally {
+			win.close();
+		}
+	});
+
 	it("renders Translator updates in Maintenance", async function () {
 		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
 			pane: "zotero-prefpane-advanced"

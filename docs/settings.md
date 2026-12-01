@@ -38,7 +38,9 @@ from raw preference values.
 5. **No new JavaScript for the registry phase.** The renderer starts in the existing preferences
    shell; complex sections keep their existing scripts. A new module would require a decision
    record.
-6. **Localizable from the start.** New labels use FTL keys; do not add more raw English labels.
+6. **Localizable from the start.** New labels use FTL keys. App-owned strings go in the
+   per-locale `citewell.ftl`; pane labels may use `l10nId` with `rawLabel` only as the English
+   fallback (D72). Do not add more raw English labels as the primary text.
 7. **The registry is data, not executable policy.** It may say "visible when preference X equals Y";
    it may not contain arbitrary functions or expressions.
 
@@ -188,7 +190,7 @@ by need, not by a desire to make every control generic.
 Phase 1 introduces a data document for structure only:
 
 ```text
-pane:    id, labelKey, icon, order, helpURL, visibility
+pane:    id, labelKey, rawLabel, l10nId, icon, order, helpURL, visibility
 section: id, paneId, labelKey, descriptionKey, order, visibility
 setting: id, sectionId, type, preferenceKey, labelKey, descriptionKey,
          searchAliases, options, visibility

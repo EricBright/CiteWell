@@ -12,6 +12,7 @@ const LOCALE_FILES = [
 	"chrome/locale/en-US/zotero/zotero.ftl",
 	"chrome/locale/en-US/zotero/zotero.properties",
 	"chrome/locale/en-US/zotero/mozilla/updates.properties",
+	"chrome/locale/en-US/zotero/citewell.ftl",
 ];
 
 function repoRoot() {
@@ -211,6 +212,17 @@ describe("UI copy", function () {
 			]) {
 				assert.include(fluent, key, `${locale} is missing ${key}`);
 			}
+		}
+	});
+
+	it("should carry the app-owned pane labels in every maintained locale", async function () {
+		for (let locale of SUPPORTED_LOCALES) {
+			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);
+			assert.include(
+				fluent,
+				"preferences-pane-maintenance",
+				`${locale} is missing the app-owned Maintenance label`
+			);
 		}
 	});
 

@@ -1704,6 +1704,32 @@ now makes a re-scope a manifest change rather than a new window.
 - **Enforcement:** the settings manifest and `preferences_advancedTest`/`settingsTabTest` pin the new
   pane ownership.
 
+## D72 — App-owned strings live in app-owned Fluent files
+
+**Date:** 2026-12-01 · **Status:** accepted · **Reversible:** yes
+
+R7 needs a path for CiteWell's own strings that does not turn every fork change into an edit to
+Zotero's translation files. R6 and the settings work added more app-owned labels than the inherited
+locale layout was designed for.
+
+- **`chrome/locale/<locale>/zotero/citewell.ftl` is the app-owned file.** It has the same key set in
+  all eight locales and is loaded by the preferences document next to the upstream Fluent files.
+  Draft translations follow D68; a missing key falls back to the English `rawLabel`, not to a
+  half-edited upstream file.
+- **Pane labels may declare `l10nId`.** `rawLabel` remains the English fallback and the internal
+  search/sort name. The pane renderer resolves `l10nId` through Fluent and sets the XUL label value.
+- **The first string is Maintenance.** `panes.json` uses `l10nId: "preferences-pane-maintenance"`,
+  the key is present in all eight `citewell.ftl` files, and `rawLabel: "Maintenance"` remains the
+  fallback.
+- **Migration is one string at a time.** Existing upstream DTD/properties and `preferences.ftl`
+  strings stay where they are until a change touches them. This is not a mass string migration and
+  adds no locale tooling.
+- **Rejected:** editing `preferences.dtd`/`preferences.ftl` in each locale (upstream files, repeated
+  merge conflicts); a second locale system or loader; and leaving new labels raw forever.
+- **Enforcement:** `validate-settings` accepts `l10nId` only with a `rawLabel` fallback;
+  `preferences_advancedTest` resolves the Maintenance key and checks the rendered label;
+  `uiCopyTest` checks the key in every maintained locale.
+
 ## Dead ends
 
 Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is
