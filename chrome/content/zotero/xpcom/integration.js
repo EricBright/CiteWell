@@ -171,7 +171,7 @@ Zotero.Integration = new function () {
 				let promptService = Services.prompt;
 				var deletePipe = promptService.confirm(null, Zotero.getString("integration.error.title"), Zotero.getString("integration.error.deletePipe"));
 				if(!deletePipe) return false;
-				let escapedFifoFile = pipe.path.replace("'", "'\\''");
+				let escapedFifoFile = pipe.path.replace(/'/g, "'\\''");
 				Zotero.Utilities.Internal.executeAppleScript("do shell script \"rmdir '"+escapedFifoFile+"'; rm -f '"+escapedFifoFile+"'\" with administrator privileges", true);
 				if(pipe.exists()) return false;
 			} catch(e) {

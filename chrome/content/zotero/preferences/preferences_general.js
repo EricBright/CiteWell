@@ -538,7 +538,7 @@ Zotero_Preferences.General = {
 			let menuitem = document.createXULElement('menuitem');
 			menuitem.label = font;
 			menuitem.value = font;
-			menuitem.style.fontFamily = `'${font.replace(/'/g, "\\'")}'`;
+			menuitem.style.fontFamily = `'${font.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 			popup.append(menuitem);
 		}
 	},

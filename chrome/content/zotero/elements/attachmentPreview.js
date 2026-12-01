@@ -290,7 +290,7 @@
 		async render() {
 			this._lastTask = {
 				type: "render",
-				uid: `${Date.now()}-${Math.random()}`,
+				uid: `${Date.now()}-${Zotero.Utilities.randomString()}`,
 				data: {
 					itemID: this._item?.id,
 					previewType: this.previewType
@@ -306,7 +306,7 @@
 		async discard() {
 			this._lastTask = {
 				type: "discard",
-				uid: `${Date.now()}-${Math.random()}`,
+				uid: `${Date.now()}-${Zotero.Utilities.randomString()}`,
 			};
 			this._debug(`Queue discard task`);
 			await this._processTask();
@@ -342,7 +342,7 @@
 			if (!this._lastTaskUID || this._isProcessingTask) {
 				return;
 			}
-			let newUID = `${Date.now()}-${Math.random()}`;
+			let newUID = `${Date.now()}-${Zotero.Utilities.randomString()}`;
 			this._lastTaskUID = newUID;
 		}
 

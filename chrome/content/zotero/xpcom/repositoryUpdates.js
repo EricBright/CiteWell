@@ -129,7 +129,7 @@ Zotero.RepositoryUpdates = new function () {
 		var date = Zotero.Date.sqlToDate(repotime.trim(), true);
 		repotime = Zotero.Date.toUnixTimestamp(date);
 		
-		var fileNameRE = new RegExp("^[^\.].+\\" + fileExt + "$");
+		var fileNameRE = new RegExp("^[^.].+\\" + fileExt + "$");
 		
 		// If directory is empty, force reinstall
 		var forceReinstall = true;
@@ -492,6 +492,11 @@ Zotero.RepositoryUpdates = new function () {
 		if (!Zotero.Prefs.get('automaticScraperUpdates')) {
 			return;
 		}
+		delay = Number(delay);
+		if (!Number.isFinite(delay) || delay < 0) {
+			delay = 0;
+		}
+		delay = Math.min(delay, 7 * 24 * 60 * 60 * 1000);
 		
 		// If another repository check -- either from notification or daily check -- is scheduled
 		// before delay, just wait for that one

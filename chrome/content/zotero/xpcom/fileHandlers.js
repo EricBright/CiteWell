@@ -80,16 +80,21 @@ Zotero.FileHandlers = {
 			{
 				name: /Skim/,
 				async open(appPath, { filePath, page }) {
-					// Escape double-quotes in path
-					var quoteRE = /"/g;
-					filePath = filePath.replace(quoteRE, '\\"');
+					// Escape backslashes before quotes: AppleScript strings use
+					// both as escapes, and a trailing backslash would otherwise
+					// escape the closing quote.
+					let originalFilePath = filePath;
+					filePath = filePath
+						.replace(/\\/g, '\\\\')
+						.replace(/"/g, '\\"');
 					let args = [
 						'-e', `tell app "${appPath}" to activate`,
 						'-e', `tell app "${appPath}" to open "${filePath}"`
 					];
 					if (page !== undefined) {
-						let filename = PathUtils.filename(filePath)
-							.replace(quoteRE, '\\"');
+						let filename = PathUtils.filename(originalFilePath)
+							.replace(/\\/g, '\\\\')
+							.replace(/"/g, '\\"');
 						args.push('-e', `tell document "${filename}" of application "${appPath}" to go to page ${page}`);
 					}
 					await Zotero.Utilities.Internal.exec('/usr/bin/osascript', args);

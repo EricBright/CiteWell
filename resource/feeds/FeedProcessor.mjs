@@ -37,7 +37,9 @@ function isFunction(a) {
 }
 
 function stripTags(someHTML) {
-	return someHTML.replace(/<[^>]+>/g, "");
+	// Parse as inert HTML and take the text. A tag-stripping regex can leave
+	// partial tags behind; the inert document also decodes entities correctly.
+	return new DOMParser().parseFromString(String(someHTML), "text/html").body.textContent || "";
 }
 
 /**
@@ -1483,7 +1485,8 @@ FeedProcessor.prototype = {
 		if (prefix) {
 			return prefix + ":";
 		}
-		if (uri.toLowerCase().indexOf("http://backend.userland.com") == 0) {
+		let backendUserland = "http://backend.userland.com";
+		if (uri == backendUserland || uri.startsWith(backendUserland + "/")) {
 			return "";
 		}
 		return null;

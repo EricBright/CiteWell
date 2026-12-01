@@ -396,7 +396,7 @@ var RTFConverter = new function() {
 			for (var i=0,ilen=_rexData.length; i < ilen; i++) {
 				for (var j=0,jlen=_rexData[i].length; j < jlen; j++) {
 					for (var k=0,klen=_rexData[i][j][segment].length; k < klen; k++) {
-						rexes[_rexData[i][j][segment][k].replace("\\", "\\\\")] = true;
+						rexes[_rexData[i][j][segment][k].replace(/\\/g, "\\\\")] = true;
 					}
 				}
 			}
@@ -411,7 +411,7 @@ var RTFConverter = new function() {
 			var rexes = {};
 			for (var i=0,ilen=_rexData.length; i < ilen; i++) {
 				for (var j=0,jlen=_rexData[i][0][segment].length; j < jlen; j++) {
-					rexes[_rexData[i][0][segment][j].replace("\\", "\\\\")] = true;
+					rexes[_rexData[i][0][segment][j].replace(/\\/g, "\\\\")] = true;
 				}
 			}
 			return composeRex(rexes);

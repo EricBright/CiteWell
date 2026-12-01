@@ -106,7 +106,7 @@ var Zotero_Long_Tag_Fixer = new function () { // eslint-disable-line camelcase, 
 		const delimiter = document.getElementById('zotero-old-tag-delimiter').value;
 		if (delimiter) {
 			Zotero.Prefs.set('lastLongTagDelimiter', delimiter);
-			const re = new RegExp("\\s*" + delimiter.replace(/([\.\-\[\]\(\)\?\*\+])/g, "\\$1") + "\\s*");
+			const re = new RegExp("\\s*" + delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*");
 			tags = [...new Set(oldTag.split(re).filter(t => t.length > 0))];
 		}
 		else {

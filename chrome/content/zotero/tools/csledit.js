@@ -134,7 +134,7 @@ var Zotero_CSL_Editor = new function () {
 			);
 		}
 		catch (e) {
-			this.updateIframe(Zotero.getString('styles.editor.warning.parseError') + '<div>' + e + '</div>', 'error');
+			this.updateIframe(Zotero.getString('styles.editor.warning.parseError') + '<div>' + Zotero.Utilities.htmlSpecialChars(String(e)) + '</div>', 'error');
 			throw e;
 		}
 		
@@ -178,7 +178,7 @@ var Zotero_CSL_Editor = new function () {
 			styleEngine = style.getCiteProc(style.locale || selectedLocale, 'html');
 		}
 		catch (e) {
-			this.updateIframe(Zotero.getString('styles.editor.warning.parseError') + '<div>' + e + '</div>');
+			this.updateIframe(Zotero.getString('styles.editor.warning.parseError') + '<div>' + Zotero.Utilities.htmlSpecialChars(String(e)) + '</div>');
 			throw e;
 		}
 		
@@ -231,7 +231,7 @@ var Zotero_CSL_Editor = new function () {
 			this.updateIframe(citations + multCitations + bibliography);
 		}
 		catch (e) {
-			this.updateIframe(Zotero.getString('styles.editor.warning.renderError') + '<div>' + e + '</div>', 'error');
+			this.updateIframe(Zotero.getString('styles.editor.warning.renderError') + '<div>' + Zotero.Utilities.htmlSpecialChars(String(e)) + '</div>', 'error');
 			throw e;
 		}
 		styleEngine.free();

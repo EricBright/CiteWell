@@ -234,13 +234,14 @@ export class CitationDialogHelpers {
 		string = string.trim();
 		// special case: colon followed by numbers (e.g. "History of the US: 10" or just ":10")
 		// counts as a page locator
-		let colonRegex = /^(.*):\s*(\d+(?:[\s,-]*\d*)*)(?:\s*)$/;
-		let colonMatch = colonRegex.exec(string);
+		let colonIndex = string.lastIndexOf(':');
+		let colonMatch = colonIndex === -1
+			? null
+			: /^\d+(?:[\s,:\-]+\d+)*$/.exec(string.slice(colonIndex + 1).trim());
 		if (colonMatch) {
-			let beforeColon = colonMatch[1].trim();
-			let pageNumbers = colonMatch[2].trim();
+			let beforeColon = string.slice(0, colonIndex).trim();
+			let pageNumbers = colonMatch[0];
 			// extract the actual colon and whitespace portion from the original string
-			let colonIndex = string.indexOf(':');
 			let pageNumbersIndex = string.indexOf(pageNumbers, colonIndex);
 			let fullLocatorString = string.substring(colonIndex, pageNumbersIndex + pageNumbers.length);
 			return {
@@ -291,7 +292,7 @@ export class CitationDialogHelpers {
 				// Now, check against a two different ways that locator value can be specified.
 
 				// first candidate is numbers with optional punctuation (e.g. chapt.11-12)
-				let numericRegex = /^(\d+(?:[\s,-:]+\d+)*)(?:\s+)?$/;
+				let numericRegex = /^(\d+(?:[\s,:\-]+\d+)*)(?:\s+)?$/;
 				let numericMatch = numericRegex.exec(potentialLocatorValue.trim());
 				if (numericMatch) {
 					locatorValue = numericMatch[1].trim();

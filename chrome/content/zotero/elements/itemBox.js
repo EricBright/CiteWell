@@ -698,9 +698,11 @@
 						doi = "https://doi.org/"
 							// Encode some characters that are technically valid in DOIs,
 							// though generally not used. '/' doesn't need to be encoded.
-							+ doi.replace(/#/g, '%23')
+							// Escape '%' first so already-escaped sequences aren't
+							// double-encoded by the later replacements.
+							+ doi.replace(/%/g, '%25')
+								.replace(/#/g, '%23')
 								.replace(/\?/g, '%3f')
-								.replace(/%/g, '%25')
 								.replace(/"/g, '%22');
 						openLinkButton = this.createOpenLinkIcon(doi, fieldName);
 						link = doi;
