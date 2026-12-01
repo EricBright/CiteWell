@@ -35,6 +35,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/r19-sync-removal.md` | starting the sync-removal program | Staged deletion, seams, verification |
 | `docs/settings.md` | reorganizing settings or adding a pane | Inventory, registry rules, tests |
 | `docs/kde-hig-audit.md` | UI polish decisions | HIG conformance |
+| `docs/r42-menu-unification.md` | unifying item context menus | R42 policy, command model, test matrix |
 | `docs/ublock-spike.md` | Browse content blocking | R38 spike |
 | `CLAUDE.md` | needing upstream architecture detail | Zotero's own guide, kept verbatim |
 

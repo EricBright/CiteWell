@@ -107,6 +107,12 @@ cloud-storage warning preference. `choose(true)` force-quits after a safe replac
 `-datadir` unsafe paths alert and quit. New messages live in all eight app-owned `citewell.ftl`
 files. `dataDirectoryTest` + `uiCopyTest` pass 44/44; migration logic is unchanged.
 
+**R42 menu planning (2026-12-01).** The bounded global-command slice and the item-menu corrections
+are on `test/r42-menu-stability`; they are not a unified policy yet. Tomorrow starts with the
+inventory in [r42-menu-unification.md](r42-menu-unification.md): one capability model for item
+context commands, a visible/disabled/removed test matrix, then a visual check. Do not add another
+one-off menu patch before that inventory.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
