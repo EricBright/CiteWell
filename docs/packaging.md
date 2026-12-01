@@ -62,7 +62,29 @@ changes can be compared without guessing.
 Two things deliberately stay: `libgkcodecs.so` is required at startup (removing it fails
 `XPCOMGlueLoad`), and `libmozavcodec.so`/`libmozavutil.so` stay because CiteWell has no media
 feature to prove them unused. Hyphenation dictionaries stay because there is no automated
-typography check.
+typography check. The current size is a soft baseline, not a hard gate: a release materially above
+**120 MiB compressed** or **110 files** should re-run the inventory and explain the growth rather
+than silently accepting it.
+
+### Support floor and clean-VM check
+
+The practical floor is **glibc 2.34**. `libxul.so` itself needs only 2.17, but the Rust launcher
+and helpers need 2.34. Tested on 2026-12-01 in clean KVM cloud VMs, not on the Bazzite host:
+
+| Guest | glibc | Result |
+|---|---:|---|
+| Rocky Linux 9 | 2.34 | AppImage starts; `agent ping`, item creation and DOI import pass |
+| Ubuntu 22.04 | 2.35 | AppImage starts; `agent ping`, item creation and DOI import pass |
+
+On glibc older than 2.39 the Rust launcher prints:
+
+```text
+weak version `GLIBC_2.39' not found
+```
+
+That is a non-fatal weak-symbol warning for `pidfd_spawnp`/`pidfd_getpid`; the launcher and updater
+fall back and the app starts normally. Do not treat it as a load failure or raise the documented
+floor because of it.
 
 ## A clean rebuild
 

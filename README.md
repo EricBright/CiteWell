@@ -64,8 +64,9 @@ chmod +x CiteWell-x86_64.AppImage
 ./CiteWell-x86_64.AppImage
 ```
 
-Linux x86-64 only, glibc 2.34 or newer. Replace the file to update, or use Gear Lever or the in-app
-updater; all three use the same path. CiteWell keeps its own profile and data directory, so your
+Linux x86-64 only, glibc 2.34 or newer (tested on Rocky Linux 9 and Ubuntu 22.04; older glibc may
+print a non-fatal weak-version warning). Replace the file to update, or use Gear Lever or the
+in-app updater; all three use the same path. CiteWell keeps its own profile and data directory, so your
 first launch starts a fresh library. Importing an existing Zotero library is built in.
 
 ## Status

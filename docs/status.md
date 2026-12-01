@@ -61,6 +61,13 @@ packaged feature matrix passed, and `agent ping` answered on the final image. `l
 kept because it is required at startup; AV codec and hyphenation removal were not proven safe, so
 they stay.
 
+**Support floor and clean VM (2026-12-01).** The final AppImage was tested in clean KVM cloud VMs,
+not just on Bazzite: Rocky Linux 9 (**glibc 2.34**) and Ubuntu 22.04 (**glibc 2.35**) both start it
+and pass `agent ping`, item creation and DOI import. On glibc older than 2.39 the Rust launcher
+prints a non-fatal `GLIBC_2.39` weak-version warning (`pidfd_spawnp`/`pidfd_getpid`); the app starts
+normally. The documented floor remains 2.34. `README.md` and `docs/packaging.md` record the tested
+matrix, the warning, and a soft baseline of 120 MiB compressed / 110 files.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
