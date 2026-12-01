@@ -14,3 +14,6 @@ data-dir-empty-text = 您所選擇的目錄是空的。要移動既有的 CiteWe
 
 data-dir-in-installation-dir-selected = 資料目錄不能位於 CiteWell 安裝資料夾內。
 data-dir-in-installation-dir-existing = 您的 CiteWell 資料目錄位於 CiteWell 安裝資料夾內，在更新或解除安裝 CiteWell 時可能會遺失。
+
+locate-view-on-service =
+    .label = 在 { $service } 中檢視

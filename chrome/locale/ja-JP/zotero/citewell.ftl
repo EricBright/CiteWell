@@ -14,3 +14,6 @@ data-dir-empty-text = 選択したディレクトリは空です。既存の Cit
 
 data-dir-in-installation-dir-selected = データディレクトリを CiteWell のインストールフォルダ内に置くことはできません。
 data-dir-in-installation-dir-existing = CiteWell のデータディレクトリがインストールフォルダ内にあります。CiteWell の更新時またはアンインストール時に失われる可能性があります。
+
+locate-view-on-service =
+    .label = { $service } で表示

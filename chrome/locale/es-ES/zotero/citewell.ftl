@@ -14,3 +14,6 @@ data-dir-empty-text = El directorio seleccionado está vacío. Para mover un dir
 
 data-dir-in-installation-dir-selected = El directorio de datos no puede estar dentro de la carpeta de instalación de CiteWell.
 data-dir-in-installation-dir-existing = Su directorio de datos de CiteWell está dentro de la carpeta de instalación de CiteWell, donde podría perderse al actualizar o desinstalar CiteWell.
+
+locate-view-on-service =
+    .label = Ver en { $service }

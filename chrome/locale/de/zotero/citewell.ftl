@@ -14,3 +14,6 @@ data-dir-empty-text = Das ausgewählte Verzeichnis ist leer. Um ein bestehendes 
 
 data-dir-in-installation-dir-selected = Das Datenverzeichnis darf nicht im CiteWell-Installationsordner liegen.
 data-dir-in-installation-dir-existing = Ihr CiteWell-Datenverzeichnis liegt im CiteWell-Installationsordner und könnte beim Aktualisieren oder Deinstallieren von CiteWell verloren gehen.
+
+locate-view-on-service =
+    .label = Anzeigen auf { $service }

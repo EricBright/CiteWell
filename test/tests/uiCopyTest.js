@@ -228,11 +228,12 @@ describe("UI copy", function () {
 			"data-dir-empty-text",
 			"data-dir-in-installation-dir-selected",
 			"data-dir-in-installation-dir-existing",
+			"locate-view-on-service",
 		];
 		for (let locale of SUPPORTED_LOCALES) {
 			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);
 			for (let key of keys) {
-				assert.include(fluent, `${key} = `, `${locale} is missing ${key}`);
+				assert.include(fluent, `${key} =`, `${locale} is missing ${key}`);
 			}
 			assert.notInclude(fluent, "...", `${locale} still has an ASCII ellipsis`);
 		}

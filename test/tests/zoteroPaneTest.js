@@ -2307,4 +2307,68 @@ describe("ZoteroPane", function () {
 				"Advanced Search button's right edge is within the items pane");
 		});
 	});
+	describe("Locate menu", function () {
+		it("should offer PubMed and PubMed Central only in the toolbar menu", async function () {
+			let item = await createDataObject('item', { itemType: 'journalArticle' });
+			item.setField('PMID', '12345678');
+			item.setField('PMCID', '7654321');
+			await item.saveTx();
+			await zp.selectItem(item.id);
+			await Zotero.Promise.delay(200);
+
+			let toolbarMenu = doc.createElement('menupopup');
+			doc.documentElement.append(toolbarMenu);
+			let contextMenu = doc.createElement('menupopup');
+			doc.documentElement.append(contextMenu);
+
+			try {
+				await win.Zotero_LocateMenu.buildLocateMenu(toolbarMenu, {});
+				let entries = [...toolbarMenu.querySelectorAll(
+					'menuitem[data-l10n-id="locate-view-on-service"]'
+				)];
+				assert.lengthOf(entries, 2);
+				assert.sameMembers(
+					entries.map(entry => entry.getAttribute('label')),
+					["View on PubMed", "View on PubMed Central"]
+				);
+
+				let urls = [];
+				let loadURI = sinon.stub(win.ZoteroPane_Local, 'loadURI').callsFake(uris => {
+					urls.push(...uris);
+				});
+				try {
+					for (let entry of entries) {
+						entry.dispatchEvent(new win.Event('command'));
+					}
+				}
+				finally {
+					loadURI.restore();
+				}
+				assert.sameMembers(urls, [
+					"https://pubmed.ncbi.nlm.nih.gov/12345678/",
+					"https://pmc.ncbi.nlm.nih.gov/articles/PMC7654321/",
+				]);
+
+				await win.Zotero_LocateMenu.buildContextMenu(contextMenu, true);
+				assert.lengthOf(
+					contextMenu.querySelectorAll(
+						'menuitem[data-l10n-id="locate-view-on-service"]'
+					),
+					0,
+					"PubMed entries must stay out of the context menu"
+				);
+			}
+			finally {
+				toolbarMenu.remove();
+				contextMenu.remove();
+				try {
+					await item.eraseTx();
+				}
+				catch (e) {
+					// The test item may already be detached by the menu fixture.
+				}
+			}
+		});
+	});
+
 })
