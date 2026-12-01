@@ -69,6 +69,16 @@ prints a non-fatal `GLIBC_2.39` weak-version warning (`pidfd_spawnp`/`pidfd_getp
 normally. The documented floor remains 2.34. `README.md` and `docs/packaging.md` record the tested
 matrix, the warning, and a soft baseline of 120 MiB compressed / 110 files.
 
+**CodeQL housekeeping (2026-12-01).** A current-branch scan started at **56** open alerts; the
+final scan has **0**. Vendored and test-only paths are excluded in
+`.github/codeql/codeql-config.yml`: citeproc-js, Ace, Monaco's TypeScript worker, the unsupported
+Windows 7z stub, and `test/**`. First-party fixes covered DOI encoding, AppleScript quoting,
+citation-locator ReDoS, feed sanitizing, entity decoding, CSL error escaping, repository timers and
+random task IDs. Three findings are dismissed with comments: the Windows stub (`won't fix`) and two
+documented false positives (`ExternalLinkHandlerChild` scheme classification and the clamped
+repository timer). Affected suites: 373/373 citation/item/integration/feed, 97/97 settings/item
+pane, 283/283 item/integration after the entity change.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
