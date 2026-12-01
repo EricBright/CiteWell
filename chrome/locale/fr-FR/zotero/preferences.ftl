@@ -285,11 +285,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    Autoriser un agent local, qu’il s’agisse de DeepSeek, MiMo, d’un script ou d’un client MCP, à travailler avec cette bibliothèque via le pont /agent/v1.
+    Autoriser un agent local, qu’il s’agisse de DeepSeek, MiMo, d’un script ou d’un client MCP, à travailler avec cette bibliothèque via le pont /agent/v2.
 agent-enabled-label =
     .label = Autoriser les agents locaux à utiliser cette bibliothèque
 agent-bridge-note =
-    Le pont n’écoute que sur 127.0.0.1. La lecture et l’écriture exigent le jeton ci-dessous. Supprimer un élément le place dans la corbeille ; il n’existe pas de commande « vider la corbeille ».
+    Le pont n’écoute que sur 127.0.0.1. La lecture et l’écriture exigent le jeton ci-dessous. Il n’existe aucun verbe de suppression ni de vidage de la corbeille ; supprimer dans l’application place un élément dans la corbeille.
 agent-connection-title =
     Connexion
 agent-token-label =
@@ -311,13 +311,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = Ouvrir le journal d’audit
 agent-mcp-note =
-    Les clients MCP peuvent lancer citewell mcp avec ce répertoire de données ; il expose les mêmes verbes sous forme d’outils via stdio. La CLI et la forme HTTP ci-dessus restent disponibles pour le reste.
+    Les clients MCP peuvent lancer citewell mcp avec ce répertoire de données ; il expose le pont sous forme d’outils via stdio. La CLI et la forme HTTP ci-dessus restent disponibles pour tous les verbes.
 agent-capabilities-title =
     Ce que les agents peuvent faire
 agent-capabilities-description =
-    Dans cette version : ping, search, item.get/create/update/addNote, item.attachFile/attachURL, translate.save pour DOI/ISBN/PMID/URL, export.note pour Markdown, collection.list/create/addItems, et ui.status/select/open/notify.
+    Dans cette version : ping, search, item.get (renvoie un etag), item.create/update (update exige ifMatch), item.addNote, item.attachFile/attachURL, translate.save pour DOI/ISBN/PMID/URL, export.note pour Markdown, collection.list/create/addItems, citation.preview, ui.status/select/open/notify et job.status/cancel/wait.
 agent-protocol-note =
-    La liste complète des verbes et le protocole se trouvent dans docs/agent.md.
+    La liste complète des verbes, les règles etag/requestId et le protocole des tâches se trouvent dans docs/agent.md.
 agent-setup-step1 = Installer la CLI depuis une copie des sources de CiteWell
 agent-setup-step2 = La pointer vers le répertoire de données de cette bibliothèque
 agent-setup-step3 = Vérifier le pont

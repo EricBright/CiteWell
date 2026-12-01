@@ -425,6 +425,10 @@ describe("Settings manifest navigation", function () {
 			assert.isAbove(
 				win.document.getElementById("agent-access-title").textContent.trim().length, 0
 			);
+			let accessDescription = win.document.getElementById("agent-access-description");
+			assert.ok(accessDescription, "the agent access description did not render");
+			assert.include(accessDescription.textContent, "/agent/v2");
+			assert.notInclude(accessDescription.textContent, "/agent/v1");
 			assert.isAbove(
 				win.document.getElementById("agent-token-path").textContent.trim().length, 0,
 				"the token path was not localized"
@@ -443,11 +447,12 @@ describe("Settings manifest navigation", function () {
 				setup.getBoundingClientRect().bottom - 1,
 				"the setup buttons must sit below the snippet, not over it"
 			);
-			assert.isAbove(
-				win.document.getElementById("agent-capabilities-description")
-					.textContent.trim().length,
-				0
+			let capabilitiesDescription = win.document.getElementById(
+				"agent-capabilities-description"
 			);
+			assert.isAbove(capabilitiesDescription.textContent.trim().length, 0);
+			assert.include(capabilitiesDescription.textContent, "ifMatch");
+			assert.include(capabilitiesDescription.textContent, "job.status");
 			for (let id of ["agent-skill-copy", "agent-skill-open", "agent-skill-url",
 				"agent-audit-path"]) {
 				assert.ok(win.document.getElementById(id), `${id} did not render`);

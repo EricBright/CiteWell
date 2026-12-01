@@ -283,11 +283,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    允许本地智能体（DeepSeek、MiMo、脚本或 MCP 客户端）通过 /agent/v1 桥接使用此文献库。
+    允许本地智能体（DeepSeek、MiMo、脚本或 MCP 客户端）通过 /agent/v2 桥接使用此文献库。
 agent-enabled-label =
     .label = 允许本地智能体使用此文献库
 agent-bridge-note =
-    桥接仅监听 127.0.0.1。读取和写入都需要下方令牌。删除条目会将其移入回收站；没有“清空回收站”命令。
+    桥接仅监听 127.0.0.1。读取和写入都需要下方令牌。没有删除或清空回收站的 verb；在应用中删除会将条目移入回收站。
 agent-connection-title =
     连接
 agent-token-label =
@@ -309,13 +309,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = 打开审计日志
 agent-mcp-note =
-    MCP 客户端可以使用此数据目录启动 citewell mcp；它通过 stdio 以工具形式提供相同的 verb。上方的 CLI 和 HTTP 形式仍可用于其他所有操作。
+    MCP 客户端可以使用此数据目录启动 citewell mcp；它通过 stdio 将桥接作为工具提供。上方的 CLI 和 HTTP 形式仍可用于所有 verb。
 agent-capabilities-title =
     智能体可以做什么
 agent-capabilities-description =
-    此版本中：ping、search、item.get/create/update/addNote、item.attachFile/attachURL、用于 DOI/ISBN/PMID/URL 的 translate.save、用于 Markdown 的 export.note、collection.list/create/addItems，以及 ui.status/select/open/notify。
+    此版本中：ping、search、item.get（返回 etag）、item.create/update（update 需要 ifMatch）、item.addNote、item.attachFile/attachURL、用于 DOI/ISBN/PMID/URL 的 translate.save、用于 Markdown 的 export.note、collection.list/create/addItems、citation.preview、ui.status/select/open/notify，以及 job.status/cancel/wait。
 agent-protocol-note =
-    完整的 verb 列表和协议位于 docs/agent.md。
+    完整的 verb 列表、etag/requestId 规则和作业协议位于 docs/agent.md。
 agent-setup-step1 = 从 CiteWell 源代码检出安装 CLI
 agent-setup-step2 = 将其指向此文献库的数据目录
 agent-setup-step3 = 检查桥接

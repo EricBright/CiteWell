@@ -21,7 +21,7 @@ calls — never SQLite.
 ## Bundled skill
 
 [SKILL.md](../SKILL.md) is the short, self-contained version for an agent that has never seen
-CiteWell: prerequisites, MCP setup, the 17 tools, a working loop, and the rules that keep it out of
+CiteWell: prerequisites, MCP setup, the 20 tools, a working loop, and the rules that keep it out of
 Zotero's data.
 
 In the app, it is two clicks away: **Help → Agents and SKILL.md** opens **Preferences → Agent
@@ -43,10 +43,11 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
   `{"ok": true, "result": ...}` or `{"ok": false, "error": {"code", "message"}}`.
 - The bridge is versioned (`/agent/v2`), returns ids/keys and timestamps, and never returns more
   than the caller asked for.
-- Long operations (translator saves, imports) run inside the app and return when the item exists.
-  The CLI's socket read times out after **30 seconds**, which is not a rollback: the operation may
-  still finish. `item.create`, `translate.save`, `attachFile` and `collection.create` add new state
-  on every call, so do not retry a write after a timeout without checking what already exists.
+- Long operations (translator saves, imports) run inside the app. Without a `requestId` they return
+  only when the work finishes; the CLI's socket read times out after **30 seconds**, which is not a
+  rollback: the operation may still finish. `item.create`, `translate.save`, `attachFile` and
+  `collection.create` add new state on every call, so do not retry a write after a timeout without
+  checking what already exists.
 - `item.get` returns an `etag`; `item.update` requires `ifMatch` and returns **409** when the item
   changed. An exact retry with the old etag is a no-op **200** when the current item already equals
   the requested payload, so a retry of the same update is safe; a different stale payload is not.
@@ -73,8 +74,8 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
   the server also checks `Host` is a loopback address.
 - The CLI finds the token with `--data-dir` or `$CITEWELL_DATA_DIR`; `citewell mcp` takes the same.
 - Reads and writes are both authenticated here, unlike the local API's open reads.
-- v1 has no destructive library verbs: there is no delete verb, and emptying the trash is not
-  exposed. Anything irreversible stays a human action.
+- The bridge has no destructive library verbs: there is no delete verb, and emptying the trash is
+  not exposed. Anything irreversible stays a human action.
 - Every call appends one line to `<data-dir>/agent-actions.log` (timestamp, method, object keys,
   outcome — not note text or field contents). The log is the audit trail when an agent goes wrong,
   and **Preferences → Agent access** can reveal it.
@@ -148,7 +149,8 @@ start local processes, and the CLI already knows how to reach the app. This keep
 protocol code and lets the same bridge serve CLI scripts, MCP agents, and a future HTTP agent.
 
 Example tools: `search_library`, `get_item`, `create_item`, `update_item`, `save_identifier`,
-`attach_file`, `add_note`, `add_to_collection`, `select_items`, `open_item`, `get_selection`.
+`attach_file`, `add_note`, `add_to_collection`, `select_items`, `open_item`, `get_selection`,
+`get_job`, `wait_for_job`.
 
 `citewell mcp --data-dir <library>` reads the same token file and speaks newline-delimited
 JSON-RPC on stdin/stdout. It never prints anything else to stdout; diagnostics go to stderr. A

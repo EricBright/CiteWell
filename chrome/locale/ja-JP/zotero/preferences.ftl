@@ -283,11 +283,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    ローカルエージェント（DeepSeek、MiMo、スクリプト、MCP クライアントなど）が /agent/v1 ブリッジ経由でこのライブラリを操作できるようにします。
+    ローカルエージェント（DeepSeek、MiMo、スクリプト、MCP クライアントなど）が /agent/v2 ブリッジ経由でこのライブラリを操作できるようにします。
 agent-enabled-label =
     .label = ローカルエージェントにこのライブラリの使用を許可する
 agent-bridge-note =
-    ブリッジは 127.0.0.1 でのみ待ち受けます。読み取りと書き込みの両方に下のトークンが必要です。アイテムを削除するとゴミ箱に移動します。「ゴミ箱を空にする」コマンドはありません。
+    ブリッジは 127.0.0.1 でのみ待ち受けます。読み取りと書き込みの両方に下のトークンが必要です。削除やゴミ箱を空にする verb はありません。アプリで削除するとアイテムはゴミ箱に移動します。
 agent-connection-title =
     接続
 agent-token-label =
@@ -309,13 +309,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = 監査ログを開く
 agent-mcp-note =
-    MCP クライアントはこのデータディレクトリで citewell mcp を起動できます。stdio 経由で同じ verb をツールとして公開します。上記の CLI と HTTP 形式はその他すべてに引き続き利用できます。
+    MCP クライアントはこのデータディレクトリで citewell mcp を起動できます。stdio 経由でブリッジをツールとして公開します。上記の CLI と HTTP 形式はすべての verb に引き続き利用できます。
 agent-capabilities-title =
     エージェントにできること
 agent-capabilities-description =
-    このビルドでは: ping、search、item.get/create/update/addNote、item.attachFile/attachURL、DOI/ISBN/PMID/URL の translate.save、Markdown の export.note、collection.list/create/addItems、ui.status/select/open/notify。
+    このビルドでは: ping、search、item.get（etag を返す）、item.create/update（update には ifMatch が必要）、item.addNote、item.attachFile/attachURL、DOI/ISBN/PMID/URL の translate.save、Markdown の export.note、collection.list/create/addItems、citation.preview、ui.status/select/open/notify、job.status/cancel/wait。
 agent-protocol-note =
-    verb の完全な一覧とプロトコルは docs/agent.md にあります。
+    verb の完全な一覧、etag/requestId の規則、ジョブのプロトコルは docs/agent.md にあります。
 agent-setup-step1 = CiteWell のソースチェックアウトから CLI をインストール
 agent-setup-step2 = このライブラリのデータディレクトリを指定
 agent-setup-step3 = ブリッジを確認

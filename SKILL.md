@@ -21,8 +21,9 @@ export CITEWELL_DATA_DIR="$HOME/CiteWell"
 citewell agent ping
 ```
 
-`{"ok":true,...}` means you are ready. `cannot read the agent token` means the app has never run
-with that data directory, or the path is wrong. `Connection refused` means CiteWell is not running.
+`{"version":2,"capabilities":[...]}` means you are ready. `cannot read the agent token` means the
+app has never run with that data directory, or the path is wrong. `Connection refused` means
+CiteWell is not running.
 
 The token is read from `<data-dir>/agent-token`. Never print it or put it in a prompt.
 
@@ -56,21 +57,31 @@ The server speaks newline-delimited JSON-RPC on stdio. Use the tools below; do n
 |---|---|---|
 | `citewell_status` | — | Verify the app and version |
 | `search_library` | `query`, `limit?` | Always search before creating |
-| `get_item` | `key` | Fields, creators, tags, notes, attachments |
-| `save_identifier` | `identifier`, `collections?`, `saveAttachments?` | DOI, ISBN, PMID or page URL → real metadata |
-| `create_item` | `itemType`, `fields`, `creators?`, `tags?`, `collections?` | Manual item when no identifier exists |
-| `update_item` | `key`, `fields?`, `creators?`, `tags?` | Fill or correct fields |
-| `add_note` | `key`, `text` | Child `.md` file attachment; edited by the host |
-| `attach_file` | `key`, `path`, `title?` | Import a PDF/file already on disk |
-| `attach_url` | `key`, `url`, `title?` | Linked URL attachment |
+| `get_item` | `key` | Fields, creators, tags, notes, attachments and the current `etag` |
+| `save_identifier` | `identifier`, `collections?`, `saveAttachments?`, `requestId?` | DOI, ISBN, PMID or page URL → real metadata; with `requestId`, returns a job |
+| `create_item` | `itemType`, `fields`, `creators?`, `tags?`, `collections?`, `requestId?` | Manual item when no identifier exists |
+| `update_item` | `key`, `ifMatch`, `fields?`, `creators?`, `tags?` | Fill or correct fields; `ifMatch` is the `etag` from `get_item` |
+| `add_note` | `key`, `text`, `requestId?` | Child `.md` file attachment; with `requestId`, returns a job |
+| `attach_file` | `key`, `path`, `title?`, `requestId?` | Import a PDF/file already on disk; with `requestId`, returns a job |
+| `attach_url` | `key`, `url`, `title?`, `requestId?` | Linked URL attachment; with `requestId`, returns a job |
 | `export_note` | `key` | Markdown note file contents |
 | `list_collections` | — | Collection tree |
-| `create_collection` | `name`, `parentKey?` | New collection |
+| `create_collection` | `name`, `parentKey?`, `requestId?` | New collection |
 | `add_to_collection` | `collectionKey`, `itemKeys` | File existing items |
 | `get_selection` | — | What the person has selected |
 | `select_items` | `keys` | Show items in the window |
 | `open_item` | `key` | Open item/note/PDF |
 | `notify` | `text` | Short message in the app |
+| `get_job` | `jobID` or `requestId` | Status and result of a long write |
+| `cancel_job` | `jobID` or `requestId` | Cancel a queued job; running jobs cannot be cancelled |
+| `wait_for_job` | `jobID` or `requestId`, `timeout?` | Wait up to 25 seconds; `timedOut` means it is still running |
+
+`create_item` and `create_collection` accept an optional `requestId`. Reusing a key with the same
+payload returns the first result; reusing it with a different payload, method or scope is a 409.
+`add_note`, `attach_file`, `attach_url` and `save_identifier` also accept `requestId`; with one they
+return `{ "jobID": "...", "status": "queued" }` and run in the background. Poll `get_job`, or use
+`wait_for_job`; `cancel_job` only works while the job is queued. A job left running when the app
+restarts is marked `interrupted`; inspect before starting another.
 
 ## A good working loop
 
@@ -78,8 +89,8 @@ The server speaks newline-delimited JSON-RPC on stdio. Use the tools below; do n
    DOI, ISBN or a distinctive phrase.
 2. **Prefer `save_identifier`.** For a DOI/ISBN/PMID/URL it creates correct metadata and optional
    attachments. Do not invent titles or authors.
-3. **Then enrich.** Use `update_item` for missing fields, `add_note` for reading notes, and
-   `attach_file` for a PDF path.
+3. **Then enrich.** Fetch the item with `get_item`, then pass its `etag` as `ifMatch` to
+   `update_item`; use `add_note` for reading notes and `attach_file` for a PDF path.
 4. **File it.** Use `add_to_collection` with the collection key; create a collection first if
    needed.
 5. **Show the result.** `select_items` and `open_item` put the item in front of the person;
@@ -94,17 +105,26 @@ Example: “Add 10.1038/nphys1170, attach ~/Downloads/paper.pdf, and show me.”
 
 ## Rules
 
-- **Never touch `~/Zotero`, the Zotero profile, or Zotero’s port 23119.** CiteWell is isolated;
-  its data is `~/CiteWell`, profile `~/.config/citewell/profile`, port 23120.
-- **No destructive verbs exist.** Do not try to delete items, empty the trash, or modify the
-  database directly. Ask the person to do it in the app.
+- **Never touch `~/Zotero`, the Zotero profile, or a Zotero instance’s port 23119.** CiteWell’s
+  data is `~/CiteWell`, profile `~/.config/citewell/profile`, and its agent bridge is port 23120.
+  It may listen on 23119 only for Zotero’s browser connector; that is not your route.
+- **There is no delete or empty-trash verb.** Anything destructive stays a human action in the
+  app. Never read or write `zotero.sqlite` or `ftindex` directly.
+- **Read before update.** `update_item` requires the `etag` from `get_item` as `ifMatch`. A 409
+  means the item changed; fetch it again and reapply. An exact retry with the old etag is a 200
+  no-op only when the item already matches your payload.
 - **Absolute paths only** for `attach_file`. Files are copied into CiteWell storage; the original
   is left alone.
 - **Use Zotero field names** (`title`, `date`, `publicationTitle`, `DOI`, `url`, `abstractNote`,
   …) and item types (`book`, `journalArticle`, `preprint`, `webpage`, …).
 - **If a tool returns `isError: true`**, read the message. A 401 means the token changed; ask the
-  person to copy the current token from Preferences → Agent access. A connection error means the
-  app is not running.
+  person to copy the current token from Preferences → Agent access. A 409 on `update_item` is a
+  real conflict. `outcome unknown:` (CLI exit 4) means the request may have run; inspect with
+  `search_library` or `get_item` before retrying. A connection error means the app is not running.
+- **`save_identifier` can partly succeed.** If the result has `failures`, the items in `items`
+  already exist; do not retry the whole identifier list blindly.
+- **A long write without `requestId` is still synchronous** and can outlive the client timeout.
+  After a lost reply, treat it as outcome unknown; never replay it automatically.
 - **Do not batch blindly.** Create one item, check its key and fields, then continue. This keeps
   failures small and reversible.
 - **`export_note`** takes a Markdown attachment key and returns its file contents; it does not write a file.
@@ -118,9 +138,13 @@ If MCP is unavailable, the same bridge is reachable one call at a time:
 citewell agent search --params '{"query":"attention","limit":5}'
 citewell agent translate.save --params '{"identifier":"10.1038/nphys1170"}'
 citewell agent item.attachFile --params '{"key":"ABCD1234","path":"/home/me/paper.pdf"}'
+# item.get returns the etag; item.update requires it as ifMatch
+citewell agent item.update --params '{"key":"ABCD1234","ifMatch":"<etag>","fields":{"date":"2026"}}'
 citewell agent ui.notify --params '{"text":"Added the paper"}'
 ```
 
 Method names are the bridge names, not the MCP tool names. Prefer MCP when it is available.
+Without `requestId`, writes are synchronous; with one, the long writes return a job. A lost reply
+after any write is an unknown outcome, so inspect before retrying.
 
 More detail: `docs/agent.md` and `docs/cli.md` in the CiteWell repository.

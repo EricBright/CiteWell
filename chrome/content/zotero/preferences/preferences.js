@@ -819,6 +819,7 @@ const CATALOG_COMPONENTS = {
 	'agent-access': groupbox => {
 		const HTML = 'http://www.w3.org/1999/xhtml';
 		let description = document.createXULElement('description');
+		description.id = 'agent-access-description';
 		Zotero_Preferences._applyText(description, 'agent-access-description');
 		let enabled = document.createXULElement('checkbox');
 		enabled.id = 'agent-enabled';

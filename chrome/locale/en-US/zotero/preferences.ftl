@@ -268,11 +268,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    Allow a local agent, whether DeepSeek, MiMo, a script, or an MCP client, to work with this library through the /agent/v1 bridge.
+    Allow a local agent, whether DeepSeek, MiMo, a script, or an MCP client, to work with this library through the /agent/v2 bridge.
 agent-enabled-label =
     .label = Allow local agents to use this library
 agent-bridge-note =
-    The bridge listens on 127.0.0.1 only. Reads and writes both require the token below. Deleting an item moves it to the trash; there is no "empty trash" verb.
+    The bridge listens on 127.0.0.1 only. Reads and writes both require the token below. There is no delete or empty-trash verb; deleting in the app moves an item to the trash.
 agent-connection-title =
     Connection
 agent-token-label =
@@ -294,13 +294,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = Open audit log
 agent-mcp-note =
-    MCP clients can start citewell mcp with this data directory; it exposes the same verbs as tools over stdio. The CLI and the HTTP form above remain available for everything else.
+    MCP clients can start citewell mcp with this data directory; it exposes the bridge as tools over stdio. The CLI and the HTTP form above remain available for every verb.
 agent-capabilities-title =
     What agents can do
 agent-capabilities-description =
-    In this build: ping, search, item.get/create/update/addNote, item.attachFile/attachURL, translate.save for DOI/ISBN/PMID/URL, export.note for Markdown, collection.list/create/addItems, and ui.status/select/open/notify.
+    In this build: ping, search, item.get (returns an etag), item.create/update (update requires ifMatch), item.addNote, item.attachFile/attachURL, translate.save for DOI/ISBN/PMID/URL, export.note for Markdown, collection.list/create/addItems, citation.preview, ui.status/select/open/notify, and job.status/cancel/wait.
 agent-protocol-note =
-    The full verb list and protocol are in docs/agent.md.
+    The full verb list, etag/requestId rules and job protocol are in docs/agent.md.
 agent-setup-step1 = Install the CLI from a CiteWell source checkout
 agent-setup-step2 = Point it at this library's data directory
 agent-setup-step3 = Check the bridge

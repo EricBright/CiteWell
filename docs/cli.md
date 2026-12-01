@@ -114,8 +114,8 @@ profile. The CLI fetches the server ID itself for writes.
 
 ## Limits
 
-- The bridge has no arbitrary JavaScript execution and no destructive verbs: delete moves to the
-  trash, emptying it is not exposed.
+- The bridge has no arbitrary JavaScript execution and no destructive verbs: there is no delete
+  verb, and emptying the trash is not exposed. Deleting in the app moves an item to the trash.
 - Notes and `export.note` are available through the bridge; PDF annotation verbs are gone (D30).
   See [agent.md](agent.md).
 - No HTTPS: both surfaces are loopback-only by design. Never expose port 23120 to a network.
@@ -124,7 +124,7 @@ profile. The CLI fetches the server ID itself for writes.
 
 ## MCP
 
-`citewell mcp --data-dir "$CITEWELL_DATA_DIR"` starts a stdio MCP server. It exposes 17 tools
+`citewell mcp --data-dir "$CITEWELL_DATA_DIR"` starts a stdio MCP server. It exposes 20 tools
 (`search_library`, `create_item`, `save_identifier`, `attach_file`,
 `export_note`, `select_items`, `open_item`, `notify`, and the rest of the bridge). Add it to an MCP client as:
 

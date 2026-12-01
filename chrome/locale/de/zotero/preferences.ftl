@@ -284,11 +284,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    Erlauben Sie einem lokalen Agenten, ob DeepSeek, MiMo, ein Skript oder ein MCP-Client, über die /agent/v1-Brücke mit dieser Bibliothek zu arbeiten.
+    Erlauben Sie einem lokalen Agenten, ob DeepSeek, MiMo, ein Skript oder ein MCP-Client, über die /agent/v2-Brücke mit dieser Bibliothek zu arbeiten.
 agent-enabled-label =
     .label = Lokalen Agenten erlauben, diese Bibliothek zu verwenden
 agent-bridge-note =
-    Die Brücke lauscht nur auf 127.0.0.1. Lesen und Schreiben erfordern das unten stehende Token. Das Löschen eines Eintrags verschiebt ihn in den Papierkorb; es gibt kein „Papierkorb leeren“.
+    Die Brücke lauscht nur auf 127.0.0.1. Lesen und Schreiben erfordern das unten stehende Token. Es gibt kein Verb zum Löschen oder Leeren des Papierkorbs; Löschen in der App verschiebt einen Eintrag in den Papierkorb.
 agent-connection-title =
     Verbindung
 agent-token-label =
@@ -310,13 +310,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = Audit-Protokoll öffnen
 agent-mcp-note =
-    MCP-Clients können citewell mcp mit diesem Datenverzeichnis starten; es bietet dieselben Verben als Werkzeuge über stdio. CLI und HTTP-Form oben bleiben für alles andere verfügbar.
+    MCP-Clients können citewell mcp mit diesem Datenverzeichnis starten; es bietet die Brücke als Werkzeuge über stdio an. CLI und HTTP-Form oben bleiben für jedes Verb verfügbar.
 agent-capabilities-title =
     Was Agenten tun können
 agent-capabilities-description =
-    In diesem Build: ping, search, item.get/create/update/addNote, item.attachFile/attachURL, translate.save für DOI/ISBN/PMID/URL, export.note für Markdown, collection.list/create/addItems sowie ui.status/select/open/notify.
+    In diesem Build: ping, search, item.get (liefert ein etag), item.create/update (update erfordert ifMatch), item.addNote, item.attachFile/attachURL, translate.save für DOI/ISBN/PMID/URL, export.note für Markdown, collection.list/create/addItems, citation.preview, ui.status/select/open/notify sowie job.status/cancel/wait.
 agent-protocol-note =
-    Die vollständige Verbliste und das Protokoll stehen in docs/agent.md.
+    Die vollständige Verbliste, die etag/requestId-Regeln und das Job-Protokoll stehen in docs/agent.md.
 agent-setup-step1 = CLI aus einem CiteWell-Quellcode-Checkout installieren
 agent-setup-step2 = Auf das Datenverzeichnis dieser Bibliothek zeigen
 agent-setup-step3 = Die Brücke prüfen

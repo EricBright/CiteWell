@@ -284,11 +284,11 @@ annotations-export =
 
 agent-access-title = Agent access
 agent-access-description =
-    允許本機代理程式（DeepSeek、MiMo、指令碼或 MCP 用戶端）透過 /agent/v1 橋接使用此文獻庫。
+    允許本機代理程式（DeepSeek、MiMo、指令碼或 MCP 用戶端）透過 /agent/v2 橋接使用此文獻庫。
 agent-enabled-label =
     .label = 允許本機代理程式使用此文獻庫
 agent-bridge-note =
-    橋接僅監聽 127.0.0.1。讀取和寫入都需要下方權杖。刪除項目會將其移入垃圾桶；沒有「清空垃圾桶」命令。
+    橋接僅監聽 127.0.0.1。讀取和寫入都需要下方權杖。沒有刪除或清空垃圾桶的 verb；在應用程式中刪除會將項目移入垃圾桶。
 agent-connection-title =
     連線
 agent-token-label =
@@ -310,13 +310,13 @@ agent-copy-setup =
 agent-open-audit =
     .label = 開啟稽核記錄
 agent-mcp-note =
-    MCP 用戶端可以使用此資料目錄啟動 citewell mcp；它透過 stdio 以工具形式提供相同的 verb。上方的 CLI 與 HTTP 形式仍可用於其他所有操作。
+    MCP 用戶端可以使用此資料目錄啟動 citewell mcp；它透過 stdio 將橋接作為工具提供。上方的 CLI 與 HTTP 形式仍可用於所有 verb。
 agent-capabilities-title =
     代理程式可以做什麼
 agent-capabilities-description =
-    此版本中：ping、search、item.get/create/update/addNote、item.attachFile/attachURL、用於 DOI/ISBN/PMID/URL 的 translate.save、用於 Markdown 的 export.note、collection.list/create/addItems，以及 ui.status/select/open/notify。
+    此版本中：ping、search、item.get（傳回 etag）、item.create/update（update 需要 ifMatch）、item.addNote、item.attachFile/attachURL、用於 DOI/ISBN/PMID/URL 的 translate.save、用於 Markdown 的 export.note、collection.list/create/addItems、citation.preview、ui.status/select/open/notify，以及 job.status/cancel/wait。
 agent-protocol-note =
-    完整的 verb 清單與協定位於 docs/agent.md。
+    完整的 verb 清單、etag/requestId 規則與作業協定位於 docs/agent.md。
 agent-setup-step1 = 從 CiteWell 原始碼檢出安裝 CLI
 agent-setup-step2 = 將其指向此文獻庫的資料目錄
 agent-setup-step3 = 檢查橋接
