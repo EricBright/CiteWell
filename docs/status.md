@@ -113,6 +113,14 @@ inventory in [r42-menu-unification.md](r42-menu-unification.md): one capability 
 context commands, a visible/disabled/removed test matrix, then a visual check. Do not add another
 one-off menu patch before that inventory.
 
+**Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
+match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
+`d42808872ad7bd354cc45dd83afabb29c2a06d7ab9d14589ae10df33a1f42244`, zsync SHA-1
+`af96cb2efe4ce885d9ff1dbc47a3d9f1f672594b`; `latest` and the zsync URL resolve. The release carries
+the R42 first slice, attachment preview removal, host-only Open File, disabled inapplicable menu
+actions, and parent View Online removal. Targeted gate 208/208; `xtask` 16/16; full 2725 suite not
+rerun. Version is back to `2026.12.01.SOURCE`.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
