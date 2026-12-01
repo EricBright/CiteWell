@@ -828,15 +828,27 @@ describe("ZoteroPane", function () {
 			}
 		});
 
-		it("should not offer Open File on a regular parent item", async function () {
+		it("should not offer Open File or child-derived View Online on a regular parent item", async function () {
 			let item = await createDataObject("item", { itemType: "book" });
+			let file = getTestDataDirectory();
+			file.append("test.pdf");
+			let attachment = await Zotero.Attachments.importFromFile({
+				file,
+				parentItemID: item.id,
+			});
 			try {
+				attachment.setField("url", "https://example.com/source");
+				await attachment.saveTx();
 				await zp.selectItems([item.id]);
 				await zp.buildItemContextMenu();
+				let menu = doc.getElementById("zotero-itemmenu");
 				assert.isNull(
-					doc.getElementById("zotero-itemmenu")
-						.querySelector('menuitem[data-l10n-id="locate-open-file"]'),
+					menu.querySelector('menuitem[data-l10n-id="locate-open-file"]'),
 					"parent items have no file to open"
+				);
+				assert.isNull(
+					menu.querySelector(".zotero-menuitem-view-online"),
+					"a child attachment URL must not become the parent's View Online"
 				);
 			}
 			finally {

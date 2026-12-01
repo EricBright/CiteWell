@@ -551,16 +551,9 @@ var Zotero_LocateMenu = new function () {
 				}
 			}
 			
-			// Try attachment url fields
-			if (item.isRegularItem()) {
-				for (let attachment of Zotero.Items.get(item.getAttachments())) {
-					let attachmentURL = attachment.getField('url');
-					if (attachmentURL) {
-						return attachmentURL;
-					}
-				}
-			}
-			
+			// Do not derive View Online from a child attachment. A local file's
+			// source URL is not the item's online representation; use Open File
+			// for the attachment itself.
 			return false;
 		};
 	};
