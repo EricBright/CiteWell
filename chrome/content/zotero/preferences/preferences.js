@@ -1194,6 +1194,7 @@ const CATALOG_CONDITIONS = {
 
 const CATALOG_INITIALIZERS = {
 	'dns': () => Zotero_Preferences.DNS.init(),
+	'keyboard-shortcuts': () => Zotero_Preferences.Keys.init(),
 	'agent-init': () => {
 		Zotero.Promise.delay().then(() => Zotero_Preferences.Agent.init()).catch(
 			e => Zotero.logError(e)

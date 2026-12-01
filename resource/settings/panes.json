@@ -113,7 +113,7 @@
     },
     {
       "id": "zotero-prefpane-advanced",
-      "label": "zotero.preferences.prefpane.advanced",
+      "rawLabel": "Maintenance",
       "icon": "chrome://zotero/skin/20/universal/wrench-screwdriver.svg",
       "order": 90,
       "status": "active",
@@ -149,9 +149,9 @@
     },
     {
       "id": "zotero-prefpane-dns",
-      "paneId": "zotero-prefpane-advanced",
+      "paneId": "zotero-prefpane-general",
       "status": "merged",
-      "reason": "DNS is a section of Advanced now (D50 amendment)."
+      "reason": "DNS is a section of General now (D71)."
     }
   ],
   "sections": [
@@ -250,8 +250,8 @@
     {
       "id": "dns",
       "kind": "group",
-      "paneId": "zotero-prefpane-advanced",
-      "order": 5,
+      "paneId": "zotero-prefpane-general",
+      "order": 15,
       "titleKey": "dns-title",
       "descriptionKey": "dns-description",
       "init": "dns",
@@ -289,9 +289,10 @@
       "id": "keyboard-shortcuts",
       "kind": "component",
       "component": "keyboard-shortcuts",
-      "paneId": "zotero-prefpane-advanced",
-      "order": 20,
-      "titleKey": "keyboard-shortcuts-title"
+      "paneId": "zotero-prefpane-general",
+      "order": 35,
+      "titleKey": "keyboard-shortcuts-title",
+      "init": "keyboard-shortcuts"
     },
     {
       "id": "translator-updates",
@@ -326,8 +327,8 @@
       "id": "feeds",
       "kind": "component",
       "component": "feeds",
-      "paneId": "zotero-prefpane-advanced",
-      "order": 40,
+      "paneId": "zotero-prefpane-library",
+      "order": 45,
       "titleKey": "feeds-title"
     },
     {

@@ -1619,6 +1619,9 @@ tuning knob.
 - **Rejected:** putting both under Integrations. The local API is what scripts and agents call; the
   connector is what a browser calls. Splitting by task keeps each next to the thing it serves.
 
+**Amended 2026-12-01 (D71):** DNS moved to General, Keyboard Shortcuts moved to General, Feeds moved
+to Library & Files, and Advanced was relabelled Maintenance. The pane ID is unchanged.
+
 ## D68 — New settings strings ship as drafts, and native review is opportunistic
 
 **Date:** 2026-11-27 · **Status:** accepted · **Reversible:** yes
@@ -1679,6 +1682,27 @@ real coverage. A named quarantine is the honest middle.
 
 **Enforcement:** the runner implements the comparison; [failure-triage.md](failure-triage.md) holds
 the current list and the reason for each cluster.
+
+## D71 — Maintenance replaces the Advanced pane
+
+**Date:** 2026-12-01 · **Status:** accepted · **Reversible:** yes
+
+The HIG audit found `Advanced` holding settings that belong to ordinary tasks. The settings catalog
+now makes a re-scope a manifest change rather than a new window.
+
+- **Keyboard shortcuts move to General**, where they are part of using the app.
+- **DNS moves to General**, under a Network section. The retired `zotero-prefpane-dns` id resolves
+  there.
+- **Feeds move to Library & Files**, beside the other library content.
+- **Database Maintenance, Search Index and Translator Updates stay**, under the new label
+  **Maintenance**. The pane ID `zotero-prefpane-advanced` stays for deep links and saved panes.
+- **The Config Editor and Memory Info remain** in the Maintenance pane for now. Hiding the
+  developer escape hatch is a separate decision, not part of this move.
+- **Rejected:** a new tab for DNS, shortcuts or feeds, which would add chrome for one section; and
+  dissolving the remaining maintenance tools into Library & Files, which would bury them among
+  routine file settings.
+- **Enforcement:** the settings manifest and `preferences_advancedTest`/`settingsTabTest` pin the new
+  pane ownership.
 
 ## Dead ends
 

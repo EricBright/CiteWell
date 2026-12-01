@@ -118,6 +118,14 @@ rather than a verdict.
    icon names wholesale, and the inherited icon set is part of the product's look. Accept and
    record.
 
+## Update 2026-12-01 (D71)
+
+The settings registry landed after this audit. **Advanced is now Maintenance** in the current
+target: Keyboard Shortcuts and Network (DNS) moved to General, Feeds moved to Library & Files, and
+Database Maintenance, Search Index and Translator Updates remain. The pane ID is preserved for deep
+links. This removes the audit's "Advanced is a dumping ground" concern without adding a tab.
+The Config Editor/Memory Info area remains a separate troubleshooting decision.
+
 ## Not verified
 
 These need a person or a virtual display; the audit does not claim them either way:

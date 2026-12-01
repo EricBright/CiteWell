@@ -572,6 +572,34 @@ Zotero_Preferences.General = {
 	}
 }
 
+Zotero_Preferences.Keys = {
+	init: function () {
+		for (let label of document.querySelectorAll('#zotero-keys-grid .modifier')) {
+			// Display the appropriate modifier keys for the platform
+			label.textContent = Zotero.isMac ? Zotero.getString('general.keys.cmdShift') : Zotero.getString('general.keys.ctrlShift');
+		}
+
+		var textboxes = document.querySelectorAll('#zotero-keys-grid input');
+		for (let i=0; i<textboxes.length; i++) {
+			let textbox = textboxes[i];
+			textbox.value = textbox.value.toUpperCase();
+			// .value takes care of the initial value, and this takes care of direct pref changes
+			// while the window is open
+			textbox.addEventListener('syncfrompreference', () => {
+				textbox.value = Zotero_Preferences.Keys.capitalizePref(textbox.id) || '';
+			});
+			textbox.addEventListener('input', () => {
+				textbox.value = textbox.value.toUpperCase();
+			});
+		}
+	},
+
+	capitalizePref: function (id) {
+		var elem = document.getElementById(id);
+		return Zotero.Prefs.get(elem.getAttribute('preference'), true).toUpperCase();
+	}
+};
+
 Zotero_Preferences.Locate = {
 	init: function () {
 		Zotero_Preferences.General._initLocateUI();

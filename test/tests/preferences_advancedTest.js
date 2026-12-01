@@ -225,7 +225,7 @@ describe("Settings manifest navigation", function () {
 		}
 	});
 
-	it("renders Translator updates in Advanced", async function () {
+	it("renders Translator updates in Maintenance", async function () {
 		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
 			pane: "zotero-prefpane-advanced"
 		});
@@ -304,9 +304,9 @@ describe("Settings manifest navigation", function () {
 		}
 	});
 
-	it("renders the DNS resolver from the catalog", async function () {
+	it("renders the DNS resolver from the catalog in General", async function () {
 		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
-			pane: "zotero-prefpane-advanced"
+			pane: "zotero-prefpane-general"
 		});
 		try {
 			await win.Zotero_Preferences.waitForFirstPaneLoad();
@@ -332,9 +332,9 @@ describe("Settings manifest navigation", function () {
 		}
 	});
 
-	it("renders feeds and the index panel from components", async function () {
+	it("renders feeds from the catalog in Library & Files", async function () {
 		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
-			pane: "zotero-prefpane-advanced"
+			pane: "zotero-prefpane-library"
 		});
 		try {
 			await win.Zotero_Preferences.waitForFirstPaneLoad();
@@ -346,6 +346,18 @@ describe("Settings manifest navigation", function () {
 				win.document.getElementById("zotero-prefpane-advanced-feeds-feedDefaults"),
 				"the feed defaults group is missing"
 			);
+		}
+		finally {
+			win.close();
+		}
+	});
+
+	it("renders the search index from the catalog in Maintenance", async function () {
+		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
+			pane: "zotero-prefpane-advanced"
+		});
+		try {
+			await win.Zotero_Preferences.waitForFirstPaneLoad();
 			assert.isAbove(
 				win.document.getElementById("search-index-title").textContent.trim().length, 0
 			);
@@ -363,9 +375,9 @@ describe("Settings manifest navigation", function () {
 		}
 	});
 
-	it("renders keyboard shortcuts from the catalog component", async function () {
+	it("renders and initializes keyboard shortcuts in General", async function () {
 		let win = await loadWindow("chrome://zotero/content/preferences/preferences.xhtml", {
-			pane: "zotero-prefpane-advanced"
+			pane: "zotero-prefpane-general"
 		});
 		try {
 			await win.Zotero_Preferences.waitForFirstPaneLoad();
@@ -383,6 +395,8 @@ describe("Settings manifest navigation", function () {
 				label.textContent.trim().length, 0,
 				"a shortcut label was not translated"
 			);
+			let field = win.document.getElementById("textbox-newItem");
+			assert.isAbove(field.value.length, 0, "Keys.init did not populate the shortcut field");
 		}
 		finally {
 			win.close();

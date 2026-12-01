@@ -73,8 +73,8 @@ describe("Settings tab (D48)", function () {
 		let SettingsTab = win.Zotero_SettingsTab;
 		let Zotero_Tabs = win.Zotero_Tabs;
 
-		// Open straight to the DNS pane we shipped in D50.
-		let id = SettingsTab.open("zotero-prefpane-advanced");
+		// Open straight to the General pane, where DNS now lives (D71).
+		let id = SettingsTab.open("zotero-prefpane-general");
 		assert.ok(id, "open() returns a tab id");
 		assert.equal(Zotero_Tabs.selectedID, id, "settings tab is selected");
 		assert.isTrue(SettingsTab.isOpen(id));
@@ -257,15 +257,15 @@ describe("Settings tab (D48)", function () {
 		assert.ok(id, "settings tab opened");
 		let frameWin = SettingsTab.getFrame(id).contentWindow;
 		await waitForCallback(
-			() => frameWin.Zotero_Preferences?.navigation?.value === "zotero-prefpane-advanced"
+			() => frameWin.Zotero_Preferences?.navigation?.value === "zotero-prefpane-general"
 				&& frameWin.document.getElementById("dns-resolver"),
 			30000,
 			100
 		);
 		assert.equal(
 			frameWin.Zotero_Preferences.navigation.value,
-			"zotero-prefpane-advanced",
-			"the retired DNS id must resolve to Advanced, where DNS now lives"
+			"zotero-prefpane-general",
+			"the retired DNS id must resolve to General, where DNS now lives"
 		);
 		win.Zotero_Tabs.close(id);
 	});
@@ -301,7 +301,7 @@ describe("Settings tab (D48)", function () {
 	});
 
 	// The saved pane is read on load, not through a deep link; both paths have to
-	// map an id that was merged away (DNS into Advanced).
+	// map an id that was merged away (DNS into General).
 	it("maps a saved pane that no longer exists", async function () {
 		this.timeout(45000);
 		let previous = Zotero.Prefs.get("lastSelectedPrefPane");
@@ -313,13 +313,13 @@ describe("Settings tab (D48)", function () {
 			assert.ok(id, "settings tab opened");
 			let frameWin = win.Zotero_SettingsTab.getFrame(id).contentWindow;
 			await waitForCallback(
-				() => frameWin.Zotero_Preferences?.navigation?.value === "zotero-prefpane-advanced",
+				() => frameWin.Zotero_Preferences?.navigation?.value === "zotero-prefpane-general",
 				30000,
 				100
 			);
 			assert.equal(
 				frameWin.Zotero_Preferences.navigation.value,
-				"zotero-prefpane-advanced",
+				"zotero-prefpane-general",
 				"a saved retired id must land on the pane that absorbed it"
 			);
 		}

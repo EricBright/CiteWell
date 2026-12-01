@@ -51,14 +51,14 @@ documented.
 <!-- Generated from resource/settings/panes.json by `cargo run -p xtask -- settings-docs`. Do not edit. -->
 | Pane | Order | Sections |
 |---|---|---|
-| `zotero-prefpane-general` | 10 | `general-appearance` (component, 0 items); `language-region` (group, 1 item); `groups` (group, 5 items); `behaviour` (group, 2 items) |
+| `zotero-prefpane-general` | 10 | `general-appearance` (component, 0 items); `language-region` (group, 1 item); `dns` (group, 3 items); `groups` (group, 5 items); `behaviour` (group, 2 items); `keyboard-shortcuts` (component, 0 items) |
 | `zotero-prefpane-cite` | 20 | `styles` (component, 0 items); `cite-tools` (component, 0 items); `citation-dialog` (group, 1 item); `citation-options` (group, 1 item); `wordProcessors` (component, 0 items) |
 | `zotero-prefpane-notes` | 40 | `notes-migration` (component, 0 items); `annotations-export` (component, 0 items); `note-behaviour` (group, 1 item) |
 | `zotero-prefpane-import-export` | 50 | `import-library` (component, 0 items); `restore-points` (component, 0 items); `duplicate-review` (component, 0 items); `last-import` (component, 0 items); `quick-copy` (component, 0 items) |
 | `zotero-prefpane-integrations` | 60 | `browser-connector` (content, 3 items); `libreoffice` (component, 0 items); `system-integration` (component, 0 items) |
 | `zotero-prefpane-agent` | 70 | `agent-access` (component, 0 items); `agent-setup` (component, 0 items); `local-api` (group, 5 items); `agent-capabilities` (component, 0 items); `agent-skill` (component, 0 items); `agent-audit` (component, 0 items) |
-| `zotero-prefpane-library` | 80 | `library-current` (component, 0 items); `file-handling` (group, 3 items); `library-file-renaming` (component, 0 items); `attachment-titles` (group, 1 item); `library-base-dir` (component, 0 items); `library-data-dir` (component, 0 items); `library-locate` (component, 0 items) |
-| `zotero-prefpane-advanced` | 90 | `dns` (group, 3 items); `database-maintenance` (group, 2 items); `keyboard-shortcuts` (component, 0 items); `feeds` (component, 0 items); `search-index` (component, 0 items); `translator-updates` (group, 3 items) |
+| `zotero-prefpane-library` | 80 | `library-current` (component, 0 items); `file-handling` (group, 3 items); `library-file-renaming` (component, 0 items); `attachment-titles` (group, 1 item); `library-base-dir` (component, 0 items); `library-data-dir` (component, 0 items); `feeds` (component, 0 items); `library-locate` (component, 0 items) |
+| `zotero-prefpane-advanced` | 90 | `database-maintenance` (group, 2 items); `search-index` (component, 0 items); `translator-updates` (group, 3 items) |
 <!-- END SETTINGS CATALOG -->
 
 ## Current inventory
@@ -87,21 +87,22 @@ Eight visible panes:
 
 | Tab | Sections |
 |---|---|
-| **General** | Appearance, Language & Region, item-pane header, Behaviour (automatic tags, trash, group copy) |
+| **General** | Appearance, Language & Region, Network (DNS), item-pane header, Behaviour (automatic tags, trash, group copy), Keyboard Shortcuts |
 | **Citations & Writing** | Styles, citation dialog, citation options |
 | **Notes & Annotations** | Note opening, Markdown migration, legacy annotation export |
 | **Import & Export** | Import from Zotero, restore points, last import, Quick Copy |
 | **Integrations** | Browser Connector, LibreOffice extension, system integration, Word-processor/Google Docs bridges and the hidden upgrade group |
 | **Agent & API** | Agent access, local API, authorizations, audit |
-| **Library & Files** | Current library, locations, item lookup/OpenURL, file handling, file renaming, attachment titles, data directory, attachment base directory |
-| **Advanced** | Database maintenance, search index, feeds, keyboard shortcuts, translator updates/diagnostics |
+| **Library & Files** | Current library, locations, item lookup/OpenURL, file handling, file renaming, attachment titles, feeds, data directory, attachment base directory |
+| **Maintenance** | Database maintenance, search index, translator updates/diagnostics |
 
 Locked defaults:
 
 - **Notes & Annotations** is a standalone tab.
 - **Locate/OpenURL** belongs in **Library & Files**.
 - Word-processor bridges belong in **Integrations**; Citation settings stay formatting-focused.
-- **Feeds** is an Advanced subpane, not a top-level tab.
+- **Feeds** is a Library & Files section, not a top-level tab.
+- **Keyboard shortcuts** live in General; Maintenance is not a general advanced dumping ground.
 
 ## Phase 1 implementation
 
@@ -174,6 +175,9 @@ by need, not by a desire to make every control generic.
 - The old `preferences_export.xhtml` is retired; Quick Copy lives in
   `preferences_import_export.xhtml`, and the old Export pane is recorded as a retired manifest
   entry.
+- **D71 (2026-12-01):** Advanced is now **Maintenance**. Keyboard Shortcuts and Network (DNS)
+  live in General, and Feeds lives in Library & Files. The pane ID is unchanged for deep
+  links.
 - Legacy PDF annotation export stays in Notes & Annotations as `migration-only` until the
   migration window closes. It is not a supported PDF feature.
 - The hidden Word-processor integration group stays in Cite for now; it is the target of the

@@ -79,6 +79,13 @@ documented false positives (`ExternalLinkHandlerChild` scheme classification and
 repository timer). Affected suites: 373/373 citation/item/integration/feed, 97/97 settings/item
 pane, 283/283 item/integration after the entity change.
 
+**Settings IA (2026-12-01).** D71 re-scopes the old Advanced pane to **Maintenance**. Keyboard
+Shortcuts and DNS moved to General, Feeds moved to Library & Files, and Database Maintenance, Search
+Index and Translator Updates remain. The pane ID is unchanged for deep links. `Keys` moved to the
+General script and now initializes from the catalog rather than `Advanced.init`. Settings, tab and
+DNS suites pass 37/37. The target and HIG audit are updated; the Config Editor/Memory Info
+troubleshooting decision is separate.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
