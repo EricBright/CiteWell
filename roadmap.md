@@ -42,6 +42,7 @@ Completed outcomes, kept for context.
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
 | R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |
+| R42 | Menu stability: shared commands stay visible, unavailable actions are disabled | The HIG requires a static menubar; `switchMenuType()` currently hides 28 library, 41 reader and 2 note classed items wholesale, and settings/browse tabs show none of them | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; a runtime menu test covers each tab type |
 
 ## Later
 
@@ -51,6 +52,9 @@ Completed outcomes, kept for context.
 | R20 | Obsidian/Markdown export: one-way first, design in [docs/export.md](docs/export.md) | Portability without giving up SQLite; becomes mostly a copy of the `.md` attachments | 10k-item export under a minute, vault opens with working links, second run changes nothing |
 | R31 | Translator safeguards without freezing updates (D33) | **Parked 2026-11-22 by owner**: Zotero's translator integration risk is accepted for now; revisit only if the threat model changes | Updates install/roll back; Firefox and Google Docs insertion tested; permissions/sandbox documented |
 | R33 | Numeric-style citation renumbering: measure and batch field updates | Correctness first; numbered styles are inherently O(k) per insertion and no numeric batching exists yet; benchmark before optimising | 200-citation insertion in the middle stays under 1 s and 500 under 3 s; only changed fields are rewritten |
+| R43 | Keyboard and accessibility pass: mnemonics, focus, Orca | The HIG keyboard/mnemonic check is the remaining audit cluster; 6/26 menus and 8/199 items set accesskeys, and the runtime pass has not been done | Keyboard-only pass recorded; high-frequency menus have accesskeys; focus is visibly distinct; Orca names checked |
+| R44 | Row-shading visual experiment | The item list is dense; the HIG recommends alternating rows when rows carry right-side data, but this needs a screenshot decision | Screenshot comparison in light and dark themes; keep or record the divergence |
+| R45 | Config Editor and Memory Info troubleshooting decision | They remain in Maintenance after D71; HIG's simple-by-default rule says developer tooling should not be ordinary settings | Decide visible, source-build-only, or separate troubleshooting surface; record the decision |
 
 ## Not doing
 

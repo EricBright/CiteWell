@@ -130,7 +130,7 @@ Do not treat either as a product failure without new evidence.
 2. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
 3. Re-audit the batch-edit entry only if it fails outside a full-suite run.
-4. R12 remains the next roadmap outcome; screenshots/AppStream are deferred until the screenshot slot.
+4. R12 and R42 are the next roadmap outcomes; screenshots/AppStream are deferred until the screenshot slot. R43–R45 are the remaining HIG follow-ups.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

@@ -84,7 +84,7 @@ behaviour change; **C** is a project.
 | Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | Live en-US/en-GB keys rewritten as direct action prompts 2026-12-01; other locales remain upstream translation data | A |
 | Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | The cited account pane has been removed; no live occurrence was found in this batch | Stale |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
-| Irrelevant menu items are hidden rather than disabled | Menus are static | `standalone.js:160-168` toggles `hidden` by tab type | B |
+| Irrelevant menu items are hidden rather than disabled | Menus are static | `standalone.js:159-169` hides 28 library, 41 reader and 2 note classed items by tab type; settings/browse show none of those classes. Tracked as R42 | B |
 | The item list has no alternating row shading | Lists and grids | No `nth-child` striping outside the citation dialog | B |
 | 30 standard prompt calls remain (12 `confirm`, 10 `alert`, 6 `confirmEx`, 1 `prompt`, 1 `confirmCheck`), plus two `window.prompt` | Minimize dialogs | `grep Services.prompt` across `chrome/content/zotero` | C |
 | Second-person instructions in about 167 string lines | Mood and tone | `zotero.properties` | C, with eight-locale cost |
@@ -185,7 +185,9 @@ Suggested order, smallest first:
 2. **Copy batch:** the ASCII ellipsis and dialog titles are fixed (2026-12-01); the remaining
    confirmation rewrites are still deferred because they touch eight locales.
 3. **One decision:** move the connector from Advanced to Integrations, or record why not.
-4. **Defer:** mnemonics, row shading, dialog minimization, second-person copy, and the runtime
-   accessibility pass. None is worth a project on its own evidence yet.
+4. **Menu stability (R42):** keep shared commands visible and disable unavailable actions
+   instead of hiding whole menu classes. **Keyboard/accessibility (R43), row shading (R44) and
+   Config Editor placement (R45)** follow; dialog minimization, broad second-person copy and
+   system icons remain deliberate deferrals.
 
 *For the full documentation index, see [index.md](index.md).*
