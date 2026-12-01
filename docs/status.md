@@ -53,12 +53,13 @@ count and contract. Targeted checks after the change: `preferences_advancedTest`
 `agentTest` 20/20, CLI 10/10, `validate-agent` 21 verbs.
 
 **Packaging hygiene (2026-12-01).** `xtask appimage` now copies the staged application through a
-release-specific filter that skips a top-level `tests/` directory and fails if it reaches the final
-AppDir. It also prints the file/byte inventory. Rebuilding from the test-staged tree gives **103
-files and 119.6 MiB**, down from the `.002` image's 331 files and 122 MiB, with no runtime code
-change. `xtask` tests are 16/16; a packaged smoke test started the AppImage with a disposable
-`HOME` and answered `agent ping`. Optional AI/codec/hyphenation removal remains a separate measured
-experiment, not a shipped change.
+release-specific filter that skips a top-level `tests/` directory and the unused
+`libonnxruntime.so`/`libmozinference.so`, and fails if an excluded path reaches the final AppDir.
+It also prints the file/byte inventory. The current build is **101 files and 115.8 MiB**, down from
+the `.002` image's 331 files and 122 MiB, with no runtime code change. `xtask` tests are 16/16; a
+packaged feature matrix passed, and `agent ping` answered on the final image. `libgkcodecs.so` is
+kept because it is required at startup; AV codec and hyphenation removal were not proven safe, so
+they stay.
 
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it

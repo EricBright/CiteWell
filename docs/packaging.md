@@ -38,7 +38,7 @@ gets copied into the application itself (the bundle once grew to 532 MB this way
 | `citewell.desktop`, `citewell.png`, `.DirIcon` | Desktop integration |
 | `usr/share/icons/hicolor/256x256/apps/citewell.png` | Icon theme entry |
 | `usr/lib/citewell/citewell-import` | Rust import/backup helper, built by `xtask` |
-| `usr/lib/citewell/…` | The staged application, except a top-level `tests/` directory |
+| `usr/lib/citewell/…` | The staged application, except a top-level `tests/` directory and the AI/inference libraries |
 
 `AppRun` is a Rust binary rather than a shell script, so the bundle needs no extra interpreter.
 It uses `exec`, not `spawn`, so signals and the process group behave as a direct launch would.
@@ -52,10 +52,17 @@ copies the staged application through a release-specific filter, skips that top-
 and fails if it reaches the final AppDir. Nested `tests/` directories are not touched. The filter
 never mutates `app/staging`.
 
-The first build after this rule: **103 files**, **119.6 MiB compressed**, **118.66 MiB squashfs**,
-**252.2 MiB unpacked**. Before the rule the `.002` image had 331 files and 122 MiB; the extra files
-were the test tree staged from a `ZOTERO_TEST=1` build. `xtask appimage` prints the file and byte
-inventory so later changes can be compared without guessing.
+The same filter omits `libonnxruntime.so` and `libmozinference.so`: no CiteWell surface uses the
+local AI/inference stack, and a packaged feature matrix passed without them. The current build is
+**101 files**, **115.8 MiB compressed**, **114.90 MiB squashfs**, **240.5 MiB unpacked**. Before
+the release filter the `.002` image had 331 files and 122 MiB; the extra files were the test tree
+staged from a `ZOTERO_TEST=1` build. `xtask appimage` prints the file and byte inventory so later
+changes can be compared without guessing.
+
+Two things deliberately stay: `libgkcodecs.so` is required at startup (removing it fails
+`XPCOMGlueLoad`), and `libmozavcodec.so`/`libmozavutil.so` stay because CiteWell has no media
+feature to prove them unused. Hyphenation dictionaries stay because there is no automated
+typography check.
 
 ## A clean rebuild
 

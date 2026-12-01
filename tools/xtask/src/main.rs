@@ -916,8 +916,17 @@ pub(crate) fn repo_root() -> PathBuf {
 }
 
 /// Top-level paths in the staged application that must never enter a release.
-/// Test staging is allowed to contain them; packaging is the release boundary.
-const PACKAGE_EXCLUDES: &[&str] = &["tests"];
+/// Test staging may contain them; packaging is the release boundary.
+///
+/// The AI/inference libraries are not used by any CiteWell surface. They are
+/// omitted only after a packaged feature matrix passed without them. The media
+/// codec group is not listed: `libgkcodecs.so` is required at startup, and
+/// `libmozavcodec.so`/`libmozavutil.so` have no CiteWell feature to prove safe.
+const PACKAGE_EXCLUDES: &[&str] = &[
+    "tests",
+    "libonnxruntime.so",
+    "libmozinference.so",
+];
 
 fn appimage() -> ExitCode {
     match appimage_inner() {
@@ -1550,6 +1559,8 @@ mod package_tests {
         let appdir = root.join("AppDir");
         fs::create_dir_all(staged.join("tests")).unwrap();
         fs::write(staged.join("tests/shipped.txt"), "no").unwrap();
+        fs::write(staged.join("libonnxruntime.so"), "no").unwrap();
+        fs::write(staged.join("libmozinference.so"), "no").unwrap();
         fs::create_dir_all(staged.join("assets/tests")).unwrap();
         fs::write(staged.join("assets/tests/keep.txt"), "keep").unwrap();
         fs::write(staged.join("application.ini"), "Version=1").unwrap();
@@ -1557,6 +1568,8 @@ mod package_tests {
         copy_app_dir(&staged, &appdir).unwrap();
 
         assert!(!appdir.join("tests").exists());
+        assert!(!appdir.join("libonnxruntime.so").exists());
+        assert!(!appdir.join("libmozinference.so").exists());
         assert_eq!(
             fs::read_to_string(appdir.join("assets/tests/keep.txt")).unwrap(),
             "keep"
