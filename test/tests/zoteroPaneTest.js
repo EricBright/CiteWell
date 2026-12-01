@@ -799,6 +799,23 @@ describe("ZoteroPane", function () {
 	});
 	
 	describe("#buildItemContextMenu()", function () {
+		it("shouldn't offer internal-reader commands for PDF attachments", async function () {
+			let attachment = await importFileAttachment('test.pdf');
+			try {
+				await zp.selectItems([attachment.id]);
+				await zp.buildItemContextMenu();
+				let menu = doc.getElementById('zotero-itemmenu');
+				assert.lengthOf(
+					menu.querySelectorAll('[data-l10n-id="item-menu-viewAttachment"]'),
+					0,
+					"PDF must not offer Open in New Tab/Window"
+				);
+			}
+			finally {
+				await attachment.eraseTx();
+			}
+		});
+
 		it("shouldn't show export or bib options for multiple standalone file attachments without notes", async function () {
 			var item1 = await importFileAttachment('test.png');
 			var item2 = await importFileAttachment('test.png');

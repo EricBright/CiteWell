@@ -428,6 +428,11 @@ var Zotero_LocateMenu = new function () {
 			if (!usableItem) {
 				return false;
 			}
+			// CiteWell does not render PDFs or EPUBs in an internal reader (D30).
+			// Never offer the internal-reader tab/window commands for those files.
+			if (["pdf", "epub"].includes(usableItem.attachmentReaderType)) {
+				return false;
+			}
 			// Don't show alternate-behavior option when using an external PDF viewer
 			if (!item.isNote()
 				&& Zotero.Prefs.get(`fileHandler.${usableItem.attachmentReaderType}`)
