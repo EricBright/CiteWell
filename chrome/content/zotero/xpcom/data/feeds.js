@@ -44,7 +44,9 @@ Zotero.Feeds = new function () {
 			await Zotero.Promise.delay(5000);
 			return this.scheduleNextFeedCheck();
 		})
-		.then(() => _initPromise = null);
+		.finally(() => {
+			_initPromise = null;
+		});
 		
 	};
 	
@@ -100,6 +102,10 @@ Zotero.Feeds = new function () {
 	
 	function _resumeInternal() {
 		Zotero.debug("Resuming feed updating");
+		// init() schedules the first check after its startup delay
+		if (_initPromise) {
+			return;
+		}
 		Zotero.Feeds.scheduleNextFeedCheck();
 	};
 	
