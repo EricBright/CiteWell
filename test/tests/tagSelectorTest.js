@@ -40,6 +40,15 @@ describe("Tag Selector", function () {
 		yield Zotero.Promise.delay(100);
 	});
 	
+	it("should cache the measuring font and refresh it when it changes", function () {
+		let first = "12px sans-serif";
+		let second = "16px serif";
+		tagSelector.getTextWidth("citation", first);
+		assert.equal(tagSelector.canvasFont, first);
+		tagSelector.getTextWidth("citation", second);
+		assert.equal(tagSelector.canvasFont, second);
+	});
+
 	beforeEach(async function () {
 		await selectLibrary(win);
 		await clearTagColors(libraryID);

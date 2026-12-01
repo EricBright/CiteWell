@@ -186,13 +186,21 @@ Zotero.Integration = new function () {
 	 * @param {Integer} templateVersion Plugin reported template version
 	 * @returns {Boolean} true if integration operation should be cancelled
 	 */
+	this._getUpgradeTemplateDelayedOn = function () {
+		return Zotero.Prefs.get('integration.upgradeTemplateDelayedOn');
+	};
+
+	this._setUpgradeTemplateDelayedOn = function (time) {
+		Zotero.Prefs.set('integration.upgradeTemplateDelayedOn', time);
+	};
+
 	this.warnOutdatedTemplate = function (agent, templateVersion) {
 		const expectedTemplateVersion = TEMPLATE_VERSIONS[agent];
 		if (typeof expectedTemplateVersion == 'undefined' || templateVersion >= expectedTemplateVersion) return false;
 		const daysToIgnore = 30;
 		const now = Math.floor(Date.now() / 1000);
-		const updateTemplateDelayedOn = Zotero.Prefs.get('integration.updateTemplateDelayedOn');
-		if (updateTemplateDelayedOn + (daysToIgnore * 86400) > now || upgradeTemplateNotNowTime + 86400 > now) {
+		const upgradeTemplateDelayedOn = this._getUpgradeTemplateDelayedOn();
+		if (upgradeTemplateDelayedOn + (daysToIgnore * 86400) > now || upgradeTemplateNotNowTime + 86400 > now) {
 			return false;
 		}
 		Zotero.debug(`Integration: ${agent} command invoked with outdated template.`);
@@ -229,7 +237,7 @@ Zotero.Integration = new function () {
 
 		upgradeTemplateNotNowTime = now;
 		if (checkbox.value) {
-			Zotero.Prefs.set('integration.upgradeTemplateDelayedOn', now);
+			this._setUpgradeTemplateDelayedOn(now);
 		}
 		return false;
 	};

@@ -544,6 +544,14 @@
 			await waitForUnregister(columnKey);
 		});
 
+		it("should keep require() working after the Zotero getter is cached", function () {
+			let first = win.require('zotero/collectionViewItemTree');
+			let second = win.require('zotero/itemTreeRow');
+			assert.ok(first);
+			assert.ok(second);
+			assert.strictEqual(win.require('zotero/collectionViewItemTree'), first);
+		});
+
 		it("should finish column refresh in an item tree with no collection selected", async function () {
 			let CollectionViewItemTree = win.require('zotero/collectionViewItemTree');
 			let elem = doc.createElement('div');

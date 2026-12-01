@@ -17,6 +17,25 @@ describe("Zotero.Integration", function () {
 		Zotero.Integration.currentDoc = Zotero.Integration.currentWindow = false;
 	});
 	
+	describe("#warnOutdatedTemplate", function () {
+		it("should read and write the upgradeTemplateDelayedOn preference", function () {
+			let previous = Zotero.Integration._getUpgradeTemplateDelayedOn();
+			let value = Math.floor(Date.now() / 1000);
+			try {
+				Zotero.Integration._setUpgradeTemplateDelayedOn(value);
+				assert.equal(Zotero.Integration._getUpgradeTemplateDelayedOn(), value);
+			}
+			finally {
+				if (previous === undefined) {
+					Zotero.Prefs.clear('integration.upgradeTemplateDelayedOn');
+				}
+				else {
+					Zotero.Integration._setUpgradeTemplateDelayedOn(previous);
+				}
+			}
+		});
+	});
+
 	const INTEGRATION_TYPE_ITEM = 1;
 	const INTEGRATION_TYPE_BIBLIOGRAPHY = 2;
 	const INTEGRATION_TYPE_TEMP = 3;

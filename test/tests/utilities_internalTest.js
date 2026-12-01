@@ -65,6 +65,29 @@ describe("Zotero.Utilities.Internal", function () {
 	})
 	
 	
+	describe("#sha1()", function () {
+		it("should produce the standard SHA-1 hex digest", function () {
+			assert.equal(
+				ZUI.sha1("abc"),
+				"a9993e364706816aba3e25717850c26c9cd0d89d"
+			);
+			assert.equal(
+				ZUI.sha1(""),
+				"da39a3ee5e6b4b0d3255bfef95601890afd80709"
+			);
+			assert.equal(
+				ZUI.sha1("Voilà! 🐕"),
+				"57fed3b6f7a6b167214823ee03c33d8d8785726b"
+			);
+		});
+
+		it("should produce the same digest on repeated calls", function () {
+			let first = ZUI.sha1("repeated input");
+			assert.equal(ZUI.sha1("repeated input"), first);
+			assert.equal(ZUI.sha1("different input").length, 40);
+		});
+	});
+
 	describe("#gzip()/gunzip()", function () {
 		it("should compress and decompress a Unicode text string", async function () {
 			var text = "Voilà! \u1F429";
