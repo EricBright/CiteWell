@@ -8,9 +8,7 @@
 <window
 	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 	xmlns:html="http://www.w3.org/1999/xhtml"
-	data-l10n-id="dialog-about-title"
-	data-l10n-attrs="title"
-	onload="moveToAlertPosition(); sizeToContent(); document.getElementById('zotero-about').getButton('accept').focus();"
+	onload="Zotero.CiteWell.setWindowTitle(window, 'dialog-about-title'); moveToAlertPosition(); sizeToContent(); document.getElementById('zotero-about').getButton('accept').focus();"
 	inwindowmenu="false">
 	<linkset>
 		<html:link rel="localization" href="citewell.ftl"/>

@@ -366,8 +366,9 @@ describe("UI copy", function () {
 		];
 		for (let [file, key] of dialogs) {
 			let markup = await readLocale(file);
-			assert.include(markup, `data-l10n-id="${key}"`, `${file} has no title key`);
-			assert.include(markup, 'data-l10n-attrs="title"', `${file} does not localize title`);
+			assert.include(markup, `setWindowTitle(window, '${key}')`, `${file} has no title key`);
+			assert.notInclude(markup, `data-l10n-id="${key}"`,
+				`${file} must not localize the window root`);
 		}
 	});
 

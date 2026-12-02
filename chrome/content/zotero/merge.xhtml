@@ -33,9 +33,7 @@
 
 <window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 		xmlns:html="http://www.w3.org/1999/xhtml"
-		data-l10n-id="dialog-merge-title"
-		data-l10n-attrs="title"
-		onload="Zotero_Merge_Window.init()"
+		onload="Zotero.CiteWell.setWindowTitle(window, 'dialog-merge-title'); Zotero_Merge_Window.init()"
 		drawintitlebar-platforms="mac"
 		style="min-width: 850px; min-height: 500px;"
 >

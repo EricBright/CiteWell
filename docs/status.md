@@ -140,6 +140,16 @@ change and needs its own triage before it is treated as a product regression. Th
 visual check passed for a book and a child PDF attachment; the remaining R42 evidence is a clean
 full-suite run.
 
+**Publications dialog fix (2026-12-02).** The My Publications tests were right: the dialog really
+was blank. The HIG title work had put `data-l10n-id="dialog-publications-title"` and
+`data-l10n-attrs="title"` on the `<window>` root. Fluent then localised the root's text and wiped
+its children. The same pattern was present on About, Confirm Action, Merge Items and Quick Copy
+Site Editor. App-owned titles now use `Zotero.CiteWell.setWindowTitle(window, key)` from the
+existing `Zotero.CiteWell` helper; the root `data-l10n-id` is gone. Publications tests 3/3 pass
+(plus the intentionally skipped first one), `uiCopyTest` 28/28. Full suite: 2767/2768. The single
+failure was `agentTest`'s preferences-pane token check; it passes isolated, so it is a flake to
+re-run, not a product failure.
+
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
 `d42808872ad7bd354cc45dd83afabb29c2a06d7ab9d14589ae10df33a1f42244`, zsync SHA-1

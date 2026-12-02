@@ -108,6 +108,12 @@ Zotero.Intl = new function () {
 			Zotero.logError(e);
 		}
 		Zotero.CiteWell = {
+			setWindowTitle: function (win, name) {
+				let title = this.getString(name);
+				if (title) {
+					win.document.documentElement.setAttribute("title", title);
+				}
+			},
 			getString: function (name, fallbackName, params) {
 				if (citewellFtl) {
 					try {
