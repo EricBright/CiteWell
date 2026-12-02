@@ -126,14 +126,16 @@ The first behavior slice is in: Add Note and Add Attachment return; Add to Colle
 Metadata, Unrecognize, Reindex, Open File and Show File stay visible disabled when their
 precondition fails; Open File now covers a parent's best child; View in Tab/Window is gone from
 the item context menu; Remove from Collection is visible disabled for an unremovable child; empty
-selections resolve to no commands. `zoteroPaneTest` is 109/109, `itemPaneTest` + `uiCopyTest` are
-102/102, and the truth-table includes regular items, child PDFs, parents with file children,
-linked URLs, empty selections, feeds, multi-select, read-only views and trash. The full suite did
-not complete: `collectionTreeTest`'s My Publications wizard failed with
-`Zotero_Publications_Dialog is not defined` and then cascaded timeouts. That is outside the menu
-change and needs its own triage before it is treated as a product regression. The toolbar locate
-menu still uses the older mutable `ViewOptions` objects; that is the remaining Phase 3 adapter
-along with the real staging-app visual check.
+selections resolve to no commands. The sidebar locate menu is now a small `LocateCommands` table
+too: View Online, PubMed, PubMed Central and Library Lookup, followed by the dynamic locate
+engines and Manage Lookup Engines. The old mutable `ViewOptions` objects and in-app View in
+Tab/Window commands are gone. `zoteroPaneTest` is 110/110, `itemPaneTest` is 74/74 and
+`uiCopyTest` is 28/28; the truth-table includes regular items, child PDFs, parents with file
+children, linked URLs, empty selections, feeds, multi-select, read-only views and trash. The full suite did not complete:
+`collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
+defined` and then cascaded timeouts. That is outside the menu change and needs its own triage
+before it is treated as a product regression. The remaining R42 evidence is a real staging-app
+visual check and a clean full-suite run.
 
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
@@ -162,8 +164,8 @@ Do not treat either as a product failure without new evidence.
 
 **Next, in order.**
 
-1. R42: finish the toolbar locate adapter (Phase 3), then run the full suite, inspect the staging
-   app and merge to `citewell`. No one-off menu patch before that merge.
+1. R42: run the full suite, inspect the staging app and merge to `citewell`. No one-off menu
+   patch before that merge.
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.

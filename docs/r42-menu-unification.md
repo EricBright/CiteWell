@@ -1,8 +1,8 @@
 # R42: one item-menu policy
 
-**Status:** Phase 1 and Phase 2 implemented on `test/r42-unified-menu` on 2026-12-02.
-The item context menu now renders from the model. The toolbar locate adapter, the remaining visual
-check and the merge to `citewell` are still open.
+**Status:** Phases 1–3 implemented on `test/r42-unified-menu` on 2026-12-02. The item context
+menu and the toolbar locate menu now use declarative command rows. The remaining evidence is the
+real staging-app visual check and a clean full-suite run.
 
 ## What the first draft said
 
@@ -188,7 +188,7 @@ filesEditable.
 | Open File | selection resolves to a file-backed attachment (child, or a parent's best child) | no path | Current only offers this for a child attachment and hides it when the path is missing. Replaces the parent's mislabelled View in Tab/Window action |
 | Show File | any item | no file-backed child/attachment | Current |
 | View Online | UA | no valid URL | Current hides invalid URL; show disabled |
-| View in Tab/Window | **retired from the item menu** | — | The label promises an in-app view but `Zotero.FileHandlers.open()` hands the file to the host (D30). The parent case moves to Open File; the toolbar copy is removed with the Phase 3 adapter |
+| View in Tab/Window | **retired** | — | The label promised an in-app view but `Zotero.FileHandlers.open()` hands the file to the host (D30). The parent case moves to Open File; the toolbar copy is gone as well |
 | External/Internal Viewer | **retired** | — | `canHandleItem()` already returns false; remove dead rows |
 | PubMed / PMC | toolbar only | no PMID/PMCID | Keep as toolbar-only locate commands |
 | Library Lookup | toolbar only | no resolver | Keep toolbar-only |
@@ -232,17 +232,17 @@ them, applies labels and disabled state, and generates separators. Add Note and 
 return; Add to Collection, Retrieve Metadata, Unrecognize, Reindex and Open File stay visible
 disabled when their precondition fails; Open File now covers a parent's best child.
 
-### Phase 3 — toolbar locate adapter (remaining)
+### Phase 3 — toolbar locate adapter (done 2026-12-02)
 
-The item context menu no longer calls `Zotero_LocateMenu.buildContextMenu()`. The toolbar locate
-menu still uses the mutable `ViewOptions` objects. Replace those with registry rows and a shared
-resolver, remove View in Tab/Window from that surface, and keep PubMed/PMC and Library Lookup
-toolbar-only. This is not a blocker for the item context menu, but it is the remaining half of
-the one-model goal.
+`locateMenu.js` no longer has the mutable `ViewOptions` objects or the in-app View in Tab/Window
+commands. The sidebar locate menu renders `LocateCommands` rows: View Online, PubMed, PubMed
+Central, Library Lookup, then the dynamic locate engines and Manage Lookup Engines. The item
+context menu's locate rows remain in the item registry. `buildContextMenu()` is retained only for
+compatibility with the old test; it renders no toolbar-only commands.
 
 ### Phase 4 — contract, matrix, visual check (in progress)
 
-The model, DOM contract and separator tests pass. The full suite did not complete:
+The model, DOM contract, separator and locate-row tests pass. The full suite did not complete:
 `collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
 defined` and cascaded timeouts; that is outside this menu change and needs separate triage. The
 real staging-app visual check is also still open. Merge to `citewell` only after those agree.
@@ -301,9 +301,13 @@ Tests stay in the existing suites; no new standalone JS file.
 
 ## Implementation notes
 
-- `ZoteroPane._itemMenu` is the model and resolver. `ZoteroPane._itemMenuRenderer` is the DOM
-  projection. `ZoteroPane.openSelectedFiles()` and `openSelectedURLs()` are the two new actions;
-  Show File reuses `showItemsInFilesystem()`.
+- `ZoteroPane._itemMenu` is the item model and resolver. `ZoteroPane._itemMenuRenderer` is its
+  DOM projection. `ZoteroPane.openSelectedFiles()` and `openSelectedURLs()` are the two new
+  actions; Show File reuses `showItemsInFilesystem()`.
+- `Zotero_LocateMenu` now has a small `LocateCommands` table for the sidebar: Open File, View
+  Online, PubMed, PubMed Central and Library Lookup. It keeps the dynamic locate engines and
+  Manage Lookup Engines after those rows. The sidebar no longer carries the obsolete
+  tab/window-mode plumbing.
 - The add-attachment submenu listener is now declared once in `zoteroPane.xhtml`; the old
   per-build listener is gone.
 - `ZoteroPane.buildItemContextMenu()` returns `false` when the selection changes during the async
