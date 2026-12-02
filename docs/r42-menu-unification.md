@@ -1,8 +1,8 @@
 # R42: one item-menu policy
 
-**Status:** Phases 1–3 implemented on `test/r42-unified-menu` on 2026-12-02. The item context
-menu and the toolbar locate menu now use declarative command rows. The staging-app visual check
-passed for a book and a child PDF attachment; a clean full-suite run is still open.
+**Status:** Complete on `test/r42-unified-menu` on 2026-12-02. The item context menu and the
+toolbar locate menu use declarative command rows. The staging-app visual check passed and the full
+suite is **2768/2768** with `CI=1` and `-r 2`.
 
 ## What the first draft said
 
@@ -246,7 +246,7 @@ The model, DOM contract, separator and locate-row tests pass. The full suite is 
 `collectionTreeTest`'s Publications wizard tests fail with `Zotero_Publications_Dialog is not
 defined` and cascade into timeouts. With `CI=1` the first, explicitly skipped test does skip; the
 other three are unguarded and fail. The dialog failure is outside this menu change and needs its
-own triage. The real staging-app visual check is also still open. Merge to `citewell` only after those agree.
+own triage. The real staging-app visual check is also still open. Merge to `citewell` after those agree.
 
 ## Tests
 

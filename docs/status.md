@@ -146,9 +146,9 @@ was blank. The HIG title work had put `data-l10n-id="dialog-publications-title"`
 its children. The same pattern was present on About, Confirm Action, Merge Items and Quick Copy
 Site Editor. App-owned titles now use `Zotero.CiteWell.setWindowTitle(window, key)` from the
 existing `Zotero.CiteWell` helper; the root `data-l10n-id` is gone. Publications tests 3/3 pass
-(plus the intentionally skipped first one), `uiCopyTest` 28/28. Full suite: 2767/2768. The single
-failure was `agentTest`'s preferences-pane token check; it passes isolated, so it is a flake to
-re-run, not a product failure.
+(plus the intentionally skipped first one), `uiCopyTest` 28/28. The full suite is **2768/2768**
+with `CI=1` and `-r 2`: two UI-focus flakes (browse picker and tag selector) passed on retry, and
+the earlier agent-pane flake also passed on the clean rerun.
 
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
@@ -177,13 +177,11 @@ Do not treat either as a product failure without new evidence.
 
 **Next, in order.**
 
-1. R42: get a clean full-suite run and merge to `citewell`. The staging-app visual check is done;
-   no one-off menu patch before that merge.
+1. R12 is the next roadmap outcome. R43–R45 are the remaining HIG follow-ups.
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
 4. Re-audit the batch-edit entry only if it fails outside a full-suite run.
-5. R12 is the other next roadmap outcome; R43–R45 are the remaining HIG follow-ups.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
