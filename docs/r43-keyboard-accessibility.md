@@ -1,6 +1,6 @@
 # R43: keyboard and accessibility pass
 
-**Status:** reviewed draft, 2026-12-02. Planning only; no shortcut or accessibility behaviour has
+**Status:** final plan, 2026-12-02. Planning only; no shortcut or accessibility behaviour has
 changed. Development branch: `test/r43-keyboard-accessibility`.
 
 ## Why this exists
@@ -25,26 +25,37 @@ A future macOS or Windows build gets its own platform profile and its own access
 is no universal cross-platform shortcut map. The existing `accel` modifier already handles the
 main Ctrl/Cmd split; the rest is a profile, not a fork.
 
+Flatpak is a delivery format, not a separate desktop. A future Flatpak on Flathub can run under
+GNOME or another desktop; KDE remains the supported default, with a desktop-aware profile only if
+broad Flatpak distribution requires it. R43 does not implement Flatpak portals, sandbox
+permissions, local-API transport or update handling; those are packaging concerns and must not be
+baked into the keyboard/accessibility model.
+
 Precedence, highest first:
 
-1. Plasma global shortcuts; CiteWell never binds `Meta`.
-2. Browser content while the Browse tab has focus; do not hijack Firefox keys there.
-3. CiteWell app chrome; KDE standard shortcuts and the documented app deviations.
-4. Context-menu and dialog-local access keys, scoped as below.
+1. Plasma global shortcuts. They are external to CiteWell and always win.
+2. Browser content while the Browse tab has focus. Firefox handles the key; app shortcuts do not
+   fire.
+3. CiteWell app chrome. KDE-profile shortcuts and documented app deviations apply.
+4. Menu-popup and dialog-local access keys. They are local to that surface.
 
-That ranking is a policy, not an implementation. It must be expressed as a runtime routing table
-with explicit context states:
+“No `Meta`” means **CiteWell defines no `Meta` shortcut**. It does not mean that Plasma's own
+`Meta` shortcuts are blocked; CiteWell never sees or overrides them.
 
-| Context | Owner | App shortcuts |
-|---|---|---|
-| `browse-content` | Firefox inside the Browse tab | app-chrome shortcuts must not fire |
-| `app-chrome` | CiteWell library, item pane, settings | KDE-profile shortcuts |
-| `menu-popup` | the open menu/dialog | local access keys and navigation |
-| `dialog` | modal dialog | dialog-local keys; only explicitly scoped app commands |
-| no active window | Plasma/window manager | no app key handling |
+This ranking must be a runtime routing table, not just policy:
 
-Every shortcut row carries a `scope` and is enabled only in the matching context. Plasma's global
-shortcuts are outside this table and are never overridden.
+| Context | Owner | App-chrome shortcuts | Local access keys |
+|---|---|---|---|
+| `browse-content` | Firefox inside the Browse tab | disabled | not applicable |
+| `app-chrome` | CiteWell library, item pane, settings | KDE profile | menus only |
+| `menu-popup` | the open menu | disabled | menu navigation and access keys |
+| `dialog` | modal dialog | only keys explicitly scoped to that dialog | dialog-local access keys |
+| no active window | Plasma/window manager | none | none |
+
+Every shortcut row carries a `scope` and is enabled only in the matching context. Browser content
+never loses a key to app chrome: `Ctrl+N`, `Ctrl+Shift+N`, `F3` and the rest belong to Firefox
+while focus is inside the Browse tab. In app chrome, the KDE profile takes over. A user who wants
+New Item while in the Browse tab switches to the library or uses its visible controls.
 
 ## The three contracts
 
@@ -84,6 +95,24 @@ Changing platform conventions is a behaviour change, not a silent cleanup.
   no default and remain assignable in the editor.
 - A release note and an in-app shortcut summary must name the changed bindings. A one-release
   compatibility alias is allowed only where it does not collide.
+
+### Collision taxonomy
+
+“Collision” means different things in different scopes. A migration check must test all of them:
+
+1. **Plasma global:** a `Meta` binding or a registered global shortcut. CiteWell never overrides it.
+2. **Browser content:** a Firefox key while the Browse tab has focus. CiteWell disables app-chrome
+   shortcuts there rather than fighting the browser.
+3. **App chrome:** two app shortcuts with the same key/modifiers, or an app binding that repurposes
+   a KDE standard without a recorded deviation.
+4. **Menu/dialog access key:** two access keys in the same scope, or an access key that is not in
+   the localized label.
+5. **Locale:** an access key that is valid in English but duplicates or disappears in another
+   shipped locale.
+6. **Migration:** an old binding that maps to the new binding of a different action. That old binding
+   is removed, not aliased.
+
+An alias is allowed only when it passes all six checks.
 
 ### 2. Access-key contract
 
@@ -159,12 +188,13 @@ are still open.
   data, not a new JavaScript file.
 - Compare the real XUL `<key>` elements with the registry. Fail on duplicate bindings, missing
   standard actions, app-specific `Meta`, and known Firefox/Plasma collisions.
-- Decide the Settings shortcut explicitly. CiteWell currently uses `Ctrl+,`; current KDE
-  `KStandardShortcut` lists `Ctrl+Shift+Comma`. Keep or migrate only after the inventory records
-  the reason.
-- Expand the existing Preferences keyboard section to cover every command that already has a
-  default shortcut. Do not require every command to have a shortcut.
-- Do not build a second global shortcut system; app bindings stay in-app.
+- Apply the final key map: New Item `Ctrl+N`, New Collection `Ctrl+Shift+N`, Settings
+  `Ctrl+Shift+Comma`, Find Next `F3`, and no `Ctrl+G` for Find Next. Remove defaults that cannot
+  avoid a KDE/Firefox collision; leave those actions assignable in the editor.
+- Expand the existing Preferences keyboard section from `Ctrl+Shift` + one character to a full key
+  sequence, covering every command that already has a default shortcut.
+- Do not require every command to have a shortcut. Do not build a second global shortcut system;
+  app bindings stay in-app.
 
 ## Phase 2 — focus and keyboard access
 
@@ -206,11 +236,13 @@ A green test suite does not substitute for this pass.
 
 Static and runtime tests belong in existing suites; no new standalone JavaScript file.
 
-1. **Static:** KDE profile coverage; duplicate bindings; app-specific `Meta`; access-key
+1. **Static:** KDE profile coverage; duplicate app-chrome bindings; app-defined `Meta`; access-key
    uniqueness per scope; access-key letter present in every shipped locale; missing accessible
-   name; migration table has no alias/collision.
+   name; migration collision catalogue; alias allowed only after all six collision classes pass.
 2. **Runtime context matrix:** `browse-content`, `app-chrome`, `menu-popup`, `dialog` and no
    active window. For each, assert which owner handles the key and that the other owners do not.
+   Specifically assert that app-chrome keys do not fire in `browse-content`, and that Plasma’s
+   external `Meta` shortcuts are not consumed by CiteWell.
 3. **Runtime focus:** `F10`, `Shift+F10`, `Esc` focus return, tab order, focus ring presence,
    dialog focus restore, and a keyboard-only workflow test.
 4. **Manual:** the Orca checklist and the recorded keyboard-only walkthrough.
@@ -228,19 +260,22 @@ Static and runtime tests belong in existing suites; no new standalone JavaScript
 - Access keys are localized, unique per scope and used only where useful.
 - Static, runtime and manual evidence are recorded.
 
-## Open decisions
+## Final decisions
 
-KDE-first is the approved direction. The key choices below still need confirmation before code:
+KDE-first is the approved direction. These are the plan's defaults:
 
 1. **Settings:** migrate to `Ctrl+Shift+Comma`; do not keep `Ctrl+,` as a hidden default.
 2. **New Item / New Collection:** `Ctrl+N` and `Ctrl+Shift+N`; clean break because the old New Item
    key becomes the New Collection key.
-3. **Shortcut editor scope:** every command with a default first; do not invent defaults for other
-   commands.
+3. **Shortcut editor scope:** every command with a default first; full key sequences supported; do
+   not invent defaults for commands that have none.
 4. **Access-key strategy:** explicit localized attributes for the initial high-value menus;
    allocator only after the all-locale tests exist.
 5. **Migration:** clean break for colliding keys; aliases only for non-conflicting conveniences.
    Release note and in-app shortcut summary are required.
+6. **Browser content:** Firefox conventions inside the Browse tab; CiteWell app shortcuts never
+   fire there.
+7. **Access keys:** not user-assignable; localized and unique per scope; no coverage target.
 
 ## Out of scope
 
