@@ -118,8 +118,10 @@ Verification: full suite **2768/2768** with `CI=1 -r 2`; `zoteroPaneTest` **110/
 `test/r43-keyboard-accessibility`. It separates standard shortcuts (KDE defaults or documented
 deviations), app-specific shortcuts (user-assignable), access keys (localized, unique per scope,
 not user-assignable) and Plasma global shortcuts (not ours). No shortcut or access key has been
-assigned yet. Phase 0 is the inventory and runtime probe of `F10`, `Menu`/`Shift+F10`, focus,
-access keys and Orca. Open decisions: keep `Ctrl+,` for Settings or migrate to the KDE default
+assigned yet. Phase 0 inventory is recorded in [r43-keyboard-audit.md](r43-keyboard-audit.md): the main
+bindings, KDE/Firefox conflicts, access-key sources, and an initial AT-SPI tree. Still open:
+real-key `F10`/`Menu`/`Shift+F10`, focus order and visibility, dialog focus return, and Orca
+speech. Open decisions: keep `Ctrl+,` for Settings or migrate to the KDE default
 `Ctrl+Shift+Comma`; editor scope; explicit localized access keys vs an allocator.
 
 **Known failures.** Two entries remain, both documented in

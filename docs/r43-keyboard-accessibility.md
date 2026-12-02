@@ -95,7 +95,9 @@ No code changes.
 6. **Orca inventory:** names, roles and states for the main surfaces; duplicate names in a window;
    icon-only controls; tooltips; dynamic status.
 
-The inventory is the deliverable. Do not start by adding shortcuts.
+The inventory is the deliverable. The first pass is recorded in
+[r43-keyboard-audit.md](r43-keyboard-audit.md); focus, real-key F10/Menu/Shift+F10 and Orca speech
+are still open.
 
 ## Phase 1 — shortcut registry and standard mapping
 

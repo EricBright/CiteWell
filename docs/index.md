@@ -37,6 +37,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/kde-hig-audit.md` | UI polish decisions | HIG conformance |
 | `docs/r42-menu-unification.md` | completed item-menu policy | Inventory, applicability/availability policy, test matrix |
 | `docs/r43-keyboard-accessibility.md` | starting the keyboard and accessibility pass | Shortcuts, access keys, focus, Orca, test evidence |
+| `docs/r43-keyboard-audit.md` | reviewing the keyboard and accessibility inventory | Current bindings, conflicts, access keys, AT-SPI probe |
 | `docs/ublock-spike.md` | Browse content blocking | R38 spike |
 | `CLAUDE.md` | needing upstream architecture detail | Zotero's own guide, kept verbatim |
 
