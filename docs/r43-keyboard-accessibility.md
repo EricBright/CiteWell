@@ -215,13 +215,15 @@ asserts that the handler is called. No product change was needed.
 Already covered by existing tests:
 
 - tab and Shift+Tab order across the main pane (`#focus`);
+- a computed `box-shadow` focus ring after keyboard focus reaches the Advanced Search button;
 - item-menu rendering and context-menu construction;
 - Settings from `Ctrl+Shift+Comma` (app capture route).
 
 Still open:
 
 - real-key `F10`/`Alt` menubar access;
-- focus visibility in light, dark and high-contrast themes;
+- focus visibility in dark and high-contrast themes (the light theme path is covered by the focus
+  ring assertion);
 - dialog focus return and keyboard traps;
 - Orca speech for names, roles and states.
 

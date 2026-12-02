@@ -2041,6 +2041,8 @@ describe("ZoteroPane", function () {
 			// Tab from the search field to the Advanced Search button at the end of the field
 			doc.activeElement.dispatchEvent(tab);
 			assert.equal(doc.activeElement.id, "zotero-tb-search-advanced-button");
+			let style = win.getComputedStyle(doc.activeElement);
+			assert.notEqual(style.boxShadow, "none", "the focused control has no focus ring");
 		});
 
 		it("should navigate toolbarbuttons with arrows", async function () {
