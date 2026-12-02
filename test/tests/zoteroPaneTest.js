@@ -63,6 +63,33 @@ describe("ZoteroPane", function () {
 		});
 	});
 	
+	it("uses the KDE-first main-window shortcut map", function () {
+		assert.isNull(doc.getElementById("key_openSettings"));
+		assert.isNull(doc.getElementById("key_findAgain"));
+		assert.isNull(doc.getElementById("key_findPrevious"));
+		assert.equal(doc.getElementById("key_findAgain2").getAttribute("keycode"), "VK_F3");
+	});
+
+	it("opens Settings from Ctrl+Shift+Comma", function () {
+		let spy = sinon.stub(win.Zotero.Utilities.Internal, "openPreferences");
+		try {
+			let event = new win.KeyboardEvent("keydown", {
+				key: "<",
+				code: "Comma",
+				ctrlKey: true,
+				shiftKey: true,
+				bubbles: true,
+				cancelable: true
+			});
+			doc.dispatchEvent(event);
+			assert.isTrue(spy.calledOnce, "Settings was not opened by Ctrl+Shift+Comma");
+			assert.isTrue(event.defaultPrevented, "the shortcut was not consumed");
+		}
+		finally {
+			spy.restore();
+		}
+	});
+
 	describe("#newItem", function () {
 		it("should create an item and focus the title field", async function () {
 			await zp.newItem(Zotero.ItemTypes.getID('book'), {}, null, true);

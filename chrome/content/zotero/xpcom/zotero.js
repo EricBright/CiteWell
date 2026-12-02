@@ -2576,18 +2576,87 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 Zotero.Keys = new function () {
 	this.init = init;
 	this.windowInit = windowInit;
-	this.getCommand = getCommand;
-	
+	this.getCommandForEvent = getCommandForEvent;
+	this.getKeyForCommand = getKeyForCommand;
+	this.normalizeShortcut = normalizeShortcut;
+	this.applyShortcutToKeyElement = applyShortcutToKeyElement;
+
 	var _keys = {};
-	
-	
+
+	var MODIFIERS = new Set(['Ctrl', 'Shift', 'Alt', 'Meta']);
+
+	var KEY_ALIASES = {
+		control: 'Ctrl',
+		ctrl: 'Ctrl',
+		accel: 'Ctrl',
+		option: 'Alt',
+		alt: 'Alt',
+		shift: 'Shift',
+		meta: 'Meta',
+		cmd: 'Meta',
+		command: 'Meta',
+		super: 'Meta'
+	};
+
+	var KEY_NAMES = {
+		comma: ',',
+		semicolon: ';',
+		backquote: '`',
+		space: 'Space',
+		pageup: 'PageUp',
+		pagedown: 'PageDown',
+		home: 'Home',
+		end: 'End',
+		insert: 'Insert',
+		delete: 'Delete',
+		backspace: 'Backspace',
+		enter: 'Enter',
+		return: 'Enter',
+		escape: 'Escape',
+		esc: 'Escape',
+		tab: 'Tab',
+		arrowleft: 'Left',
+		arrowright: 'Right',
+		arrowup: 'Up',
+		arrowdown: 'Down',
+		left: 'Left',
+		right: 'Right',
+		up: 'Up',
+		down: 'Down'
+	};
+
+	var XUL_KEYCODES = {
+		Left: 'VK_LEFT',
+		Right: 'VK_RIGHT',
+		Up: 'VK_UP',
+		Down: 'VK_DOWN',
+		PageUp: 'VK_PAGE_UP',
+		PageDown: 'VK_PAGE_DOWN',
+		Home: 'VK_HOME',
+		End: 'VK_END',
+		Insert: 'VK_INSERT',
+		Delete: 'VK_DELETE',
+		Backspace: 'VK_BACK_SPACE',
+		Enter: 'VK_RETURN',
+		Escape: 'VK_ESCAPE',
+		Tab: 'VK_TAB',
+		Space: 'VK_SPACE',
+		',': 'VK_COMMA',
+		';': 'VK_SEMICOLON',
+		'`': 'VK_BACK_QUOTE'
+	};
+	for (let i = 1; i <= 24; i++) {
+		XUL_KEYCODES['F' + i] = 'VK_F' + i;
+	}
+
+
 	/*
 	 * Called by Zotero.init()
 	 */
 	function init() {
 		var cmds = Zotero.Prefs.rootBranch.getChildList(ZOTERO_CONFIG.PREF_BRANCH + 'keys', {}, {});
-		
-		// Get the key=>command mappings from the prefs
+
+		_keys = {};
 		for (let cmd of cmds) {
 			cmd = cmd.replace(/^extensions\.zotero\.keys\./, '');
 			// Remove old pref
@@ -2595,11 +2664,18 @@ Zotero.Keys = new function () {
 				Zotero.Prefs.clear('keys.overrideGlobal');
 				continue;
 			}
-			_keys[this.getKeyForCommand(cmd)] = cmd;
+			let shortcut = this.getKeyForCommand(cmd);
+			if (!shortcut) {
+				continue;
+			}
+			if (_keys[shortcut] && _keys[shortcut] !== cmd) {
+				Zotero.warn(`Duplicate keyboard shortcut ${shortcut}: ${_keys[shortcut]} and ${cmd}`);
+			}
+			_keys[shortcut] = cmd;
 		}
 	}
-	
-	
+
+
 	/*
 	 * Called by ZoteroPane.onLoad()
 	 */
@@ -2610,7 +2686,7 @@ Zotero.Keys = new function () {
 				defaultKey: 'S'
 			}
 		];
-		
+
 		globalKeys.forEach(function (x) {
 			let keyElem = document.getElementById('key_' + x.name);
 			if (keyElem) {
@@ -2625,20 +2701,170 @@ Zotero.Keys = new function () {
 			}
 		}.bind(this));
 	}
-	
-	
-	function getCommand(key) {
-		key = key.toUpperCase();
-		return _keys[key] ? _keys[key] : false;
+
+
+	function normalizeKeyToken(key) {
+		let lower = key.toLowerCase();
+		if (KEY_NAMES[lower]) {
+			return KEY_NAMES[lower];
+		}
+		if (key.length === 1) {
+			return /[a-z]/i.test(key) ? key.toUpperCase() : key;
+		}
+		if (/^f\d+$/i.test(key)) {
+			return key.toUpperCase();
+		}
+		if (['PageUp', 'PageDown', 'Home', 'End', 'Insert', 'Delete', 'Backspace',
+				'Enter', 'Escape', 'Tab', 'Space', 'Left', 'Right', 'Up', 'Down'].includes(key)) {
+			return key;
+		}
+		return key;
+	}
+
+
+	/**
+	 * Normalize a user-facing shortcut such as "Ctrl+Shift+N" or a legacy
+	 * single-letter preference. Returns "" for an empty/invalid shortcut.
+	 */
+	function normalizeShortcut(value) {
+		if (value === undefined || value === null) {
+			return '';
+		}
+		value = String(value).trim();
+		if (!value) {
+			return '';
+		}
+		// Backward compatibility: old preferences stored a single letter and
+		// implied Ctrl+Shift.
+		if (value.length === 1 && !value.includes('+')) {
+			return 'Ctrl+Shift+' + value.toUpperCase();
+		}
+		let parts = value.split('+').map(part => part.trim()).filter(Boolean);
+		if (!parts.length) {
+			return '';
+		}
+		let key = normalizeKeyToken(parts.pop());
+		let modifiers = new Set();
+		for (let part of parts) {
+			let modifier = KEY_ALIASES[part.toLowerCase()];
+			if (!modifier || !MODIFIERS.has(modifier)) {
+				return '';
+			}
+			modifiers.add(modifier);
+		}
+		let ordered = ['Ctrl', 'Shift', 'Alt', 'Meta'].filter(modifier => modifiers.has(modifier));
+		return ordered.concat(key).join('+');
+	}
+
+
+	function normalizeEventKey(key) {
+		if (key === ' ') {
+			return 'Space';
+		}
+		if (key === 'Esc') {
+			return 'Escape';
+		}
+		return normalizeKeyToken(key);
+	}
+
+
+	function getEventModifiers(event) {
+		let parts = [];
+		if (event.ctrlKey) parts.push('Ctrl');
+		if (event.shiftKey) parts.push('Shift');
+		if (event.altKey) parts.push('Alt');
+		if (event.metaKey) parts.push('Meta');
+		return parts;
+	}
+
+
+	function getEventShortcut(event) {
+		return getEventModifiers(event).concat(normalizeEventKey(event.key)).join('+');
+	}
+
+
+	function getCodeKey(event) {
+		let code = event.code || '';
+		if (/^Key[A-Z]$/.test(code)) {
+			return code.slice(3);
+		}
+		if (/^Digit[0-9]$/.test(code)) {
+			return code.slice(5);
+		}
+		let names = {
+			Comma: ',',
+			Period: '.',
+			Semicolon: ';',
+			Backquote: '`',
+			Minus: '-',
+			Equal: '=',
+			BracketLeft: '[',
+			BracketRight: ']',
+			Backslash: '\\',
+			Slash: '/',
+			Quote: "'",
+			Space: 'Space'
+		};
+		return names[code] || normalizeKeyToken(code);
 	}
 	
 	
-	this.getKeyForCommand = function (cmd) {
+	function getCommandForEvent(event) {
+		let shortcut = getEventShortcut(event);
+		if (_keys[shortcut]) {
+			return _keys[shortcut];
+		}
+		// Shifted punctuation has a different event.key (for example "~" for
+		// Shift+Backquote), so fall back to the physical key code.
+		if (event.code) {
+			return _keys[getEventModifiers(event).concat(getCodeKey(event)).join('+')] || false;
+		}
+		return false;
+	}
+
+	function getKeyForCommand(cmd) {
+		var key;
 		try {
-			var key = Zotero.Prefs.get('keys.' + cmd);
+			key = Zotero.Prefs.get('keys.' + cmd);
 		}
 		catch (e) {}
-		return key !== undefined ? key.toUpperCase() : false;
+		if (cmd === 'newItem' && key === 'N') {
+			// The old default collided with the new KDE Create Folder shortcut.
+			key = 'Ctrl+N';
+		}
+		if (cmd === 'showTabsMenu' && key === ';') {
+			// The old tab-menu shortcut used Ctrl+; rather than Ctrl+Shift+;.
+			key = 'Ctrl+;';
+		}
+		return normalizeShortcut(key);
+	}
+
+
+	function applyShortcutToKeyElement(elem, cmd) {
+		let shortcut = getKeyForCommand(cmd);
+		if (!shortcut) {
+			elem.removeAttribute('key');
+			elem.removeAttribute('keycode');
+			elem.removeAttribute('modifiers');
+			return;
+		}
+		let parts = shortcut.split('+');
+		let key = parts.pop();
+		elem.removeAttribute('key');
+		elem.removeAttribute('keycode');
+		if (XUL_KEYCODES[key]) {
+			elem.setAttribute('keycode', XUL_KEYCODES[key]);
+		}
+		else {
+			elem.setAttribute('key', key);
+		}
+		if (parts.length) {
+			let modifiers = parts.map(part => part === 'Ctrl' ? 'accel' : part.toLowerCase());
+			elem.setAttribute('modifiers', modifiers.join(','));
+		}
+		else {
+			elem.removeAttribute('modifiers');
+		}
 	}
 }
 

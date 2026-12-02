@@ -95,7 +95,8 @@ pref("extensions.zotero.browserRequest.timeout", 60000);
 
 // Keyboard shortcuts
 pref("extensions.zotero.keys.saveToZotero", "S");
-pref("extensions.zotero.keys.newItem", "N");
+pref("extensions.zotero.keys.newItem", "Ctrl+N");
+pref("extensions.zotero.keys.newCollection", "Ctrl+Shift+N");
 pref("extensions.zotero.keys.newNote", "O");
 pref("extensions.zotero.keys.library", "L");
 pref("extensions.zotero.keys.quicksearch", "K");
@@ -104,7 +105,7 @@ pref("extensions.zotero.keys.copySelectedItemsToClipboard", "C");
 pref("extensions.zotero.keys.sync", "Y");
 pref("extensions.zotero.keys.toggleAllRead", "R");
 pref("extensions.zotero.keys.toggleRead", "`");
-pref("extensions.zotero.keys.showTabsMenu", ";");
+pref("extensions.zotero.keys.showTabsMenu", "Ctrl+;");
 
 pref("extensions.zotero.search.quicksearch-mode", "fields");
 

@@ -763,6 +763,17 @@ var ZoteroPane = new function () {
 		const cmdOrCtrlOnly = Zotero.isMac
 			? (event.metaKey && !event.shiftKey && !event.ctrlKey && !event.altKey)
 			: (event.ctrlKey && !event.shiftKey && !event.altKey);
+		const accel = Zotero.isMac ? event.metaKey : event.ctrlKey;
+
+		// Settings: KDE uses Ctrl+Shift+Comma. Use the physical key so the
+		// combination does not depend on the shifted character.
+		if (accel && event.shiftKey && !event.altKey
+				&& (event.code === 'Comma' || event.key === '<' || event.key === ',')) {
+			Zotero.Utilities.Internal.openPreferences();
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
 		
 		// Close current tab
 		if (event.key == 'w') {
@@ -1160,16 +1171,11 @@ var ZoteroPane = new function () {
 			}
 		}
 		
-		var command = Zotero.Keys.getCommand(event.key);
+		var command = Zotero.Keys.getCommandForEvent(event);
 		if (!command) {
 			return;
 		}
 
-		// Ignore modifiers other than Ctrl-Shift/Cmd-Shift
-		if (!((Zotero.isMac ? event.metaKey : event.ctrlKey) && event.shiftKey)) {
-			return;
-		}
-		
 		Zotero.debug('Keyboard shortcut: ' + command);
 		
 		// Errors don't seem to make it out otherwise
@@ -1180,6 +1186,9 @@ var ZoteroPane = new function () {
 					break;
 				case 'quicksearch':
 					document.getElementById('zotero-tb-search-textbox').select();
+					break;
+				case 'newCollection':
+					ZoteroPane_Local.newCollection(ZoteroPane_Local.getSelectedCollections()[0]?.key);
 					break;
 				case 'newItem':
 					(async function () {

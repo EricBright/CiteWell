@@ -582,21 +582,25 @@ Zotero_Preferences.Keys = {
 		var textboxes = document.querySelectorAll('#zotero-keys-grid input');
 		for (let i=0; i<textboxes.length; i++) {
 			let textbox = textboxes[i];
-			textbox.value = textbox.value.toUpperCase();
 			// .value takes care of the initial value, and this takes care of direct pref changes
 			// while the window is open
 			textbox.addEventListener('syncfrompreference', () => {
 				textbox.value = Zotero_Preferences.Keys.capitalizePref(textbox.id) || '';
 			});
-			textbox.addEventListener('input', () => {
-				textbox.value = textbox.value.toUpperCase();
+			textbox.addEventListener('blur', () => {
+				let normalized = Zotero.Keys.normalizeShortcut(textbox.value);
+				if (normalized !== textbox.value) {
+					textbox.value = normalized;
+					textbox.dispatchEvent(new Event('input'));
+				}
 			});
 		}
 	},
 
 	capitalizePref: function (id) {
 		var elem = document.getElementById(id);
-		return Zotero.Prefs.get(elem.getAttribute('preference'), true).toUpperCase();
+		var pref = elem.getAttribute('preference');
+		return Zotero.Keys.getKeyForCommand(pref.replace('extensions.zotero.keys.', '')) || '';
 	}
 };
 
