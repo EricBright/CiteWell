@@ -14,17 +14,51 @@ Accessibility is behaviour first. Shortcuts are accelerators, not the only way t
 KDE's HIG says primary workflows must stay visible, and shortcuts or context menus must never be
 the sole access to functionality.
 
+## Platform policy
+
+Linux is the only target today, so **KDE Plasma conventions are the default**, not a compromise
+between several desktops. The embedded Browse tab is the one deliberate exception: when focus is
+inside web content, Firefox/browser conventions win. When focus is in CiteWell's own chrome
+(library, item pane, settings, dialogs), the KDE profile wins.
+
+A future macOS or Windows build gets its own platform profile and its own access-key rules. There
+is no universal cross-platform shortcut map. The existing `accel` modifier already handles the
+main Ctrl/Cmd split; the rest is a profile, not a fork.
+
+Precedence, highest first:
+
+1. Plasma global shortcuts; CiteWell never binds `Meta`.
+2. Browser content while the Browse tab has focus; do not hijack Firefox keys there.
+3. CiteWell app chrome; KDE standard shortcuts and the documented app deviations.
+4. Context-menu and dialog-local access keys, scoped as below.
+
+That ranking is a policy, not an implementation. It must be expressed as a runtime routing table
+with explicit context states:
+
+| Context | Owner | App shortcuts |
+|---|---|---|
+| `browse-content` | Firefox inside the Browse tab | app-chrome shortcuts must not fire |
+| `app-chrome` | CiteWell library, item pane, settings | KDE-profile shortcuts |
+| `menu-popup` | the open menu/dialog | local access keys and navigation |
+| `dialog` | modal dialog | dialog-local keys; only explicitly scoped app commands |
+| no active window | Plasma/window manager | no app key handling |
+
+Every shortcut row carries a `scope` and is enabled only in the matching context. Plasma's global
+shortcuts are outside this table and are never overridden.
+
 ## The three contracts
 
 These are separate and must not be collapsed into one "shortcut" task.
 
 ### 1. Shortcut contract
 
-- Standard actions use the current KDE `KStandardShortcut` defaults, or record a deliberate
-  deviation. CiteWell cannot call `KStandardShortcut` or `KGlobalAccel`; it must mirror the values
-  in its own registry and test the real XUL key elements.
+- Standard actions use a versioned KDE profile derived from `KStandardShortcut`, or record a
+  deliberate deviation. CiteWell cannot call `KStandardShortcut` or `KGlobalAccel`; it must mirror
+  the values in its own registry and test the real XUL key elements. The profile names its KDE
+  source and date; a later KDE change is a deliberate update, not silent drift.
 - App-specific shortcuts are **user-assignable**. The existing Preferences → Advanced → Keyboard
-  Shortcuts section is the seed, not a complete solution.
+  Shortcuts section is the seed, not a complete solution. App chrome keys and browser-content keys
+  are separate scopes.
 - Do not use `Meta` for app-specific shortcuts; it belongs to Plasma's global shortcuts.
 - `Ctrl+Alt` is not an absolute prohibition, but it is commonly global and must be checked against
   Firefox and Plasma. Avoid it unless a conflict check justifies it.
@@ -32,6 +66,24 @@ These are separate and must not be collapsed into one "shortcut" task.
   action.
 - Every command with a default shortcut must be remappable. A command without a default shortcut
   does not need one invented for it.
+- The current editor only supports `Ctrl+Shift` + one character. The target editor must support a
+  full key sequence (`Ctrl`, `Shift`, `Alt`, a key, and function keys) before it can claim to remap
+  the standard set.
+
+### Migration
+
+Changing platform conventions is a behaviour change, not a silent cleanup.
+
+- New Item moves to `Ctrl+N`; New Collection takes the KDE Create Folder convention
+  `Ctrl+Shift+N`. The old New Item binding cannot remain as an alias because it becomes the New
+  Collection binding.
+- Settings moves to `Ctrl+Shift+Comma`; `Ctrl+,` is not kept as a hidden second default unless the
+  release explicitly documents it as a temporary alias.
+- Find Next keeps `F3` and drops `Ctrl+G`, which conflicts with KDE Go to Line.
+- Actions that have no free KDE-safe binding (for example Save to Zotero or Advanced Search) get
+  no default and remain assignable in the editor.
+- A release note and an in-app shortcut summary must name the changed bindings. A one-release
+  compatibility alias is allowed only where it does not collide.
 
 ### 2. Access-key contract
 
@@ -154,13 +206,16 @@ A green test suite does not substitute for this pass.
 
 Static and runtime tests belong in existing suites; no new standalone JavaScript file.
 
-1. **Static:** standard manifest coverage; duplicate bindings; app-specific `Meta`; access-key
-   uniqueness per scope; access-key letter present in the localized label; missing accessible name.
-2. **Runtime:** `F10`, `Shift+F10`, `Esc` focus return, tab order, focus ring presence, dialog
-   focus restore, and a keyboard-only workflow test.
-3. **Manual:** the Orca checklist and the recorded keyboard-only walkthrough.
-4. **Falsifiability:** break one binding and one access key deliberately and confirm the tests go
-   red.
+1. **Static:** KDE profile coverage; duplicate bindings; app-specific `Meta`; access-key
+   uniqueness per scope; access-key letter present in every shipped locale; missing accessible
+   name; migration table has no alias/collision.
+2. **Runtime context matrix:** `browse-content`, `app-chrome`, `menu-popup`, `dialog` and no
+   active window. For each, assert which owner handles the key and that the other owners do not.
+3. **Runtime focus:** `F10`, `Shift+F10`, `Esc` focus return, tab order, focus ring presence,
+   dialog focus restore, and a keyboard-only workflow test.
+4. **Manual:** the Orca checklist and the recorded keyboard-only walkthrough.
+5. **Falsifiability:** break one binding, one context rule and one access key deliberately and
+   confirm the tests go red.
 
 ## Acceptance
 
@@ -175,14 +230,17 @@ Static and runtime tests belong in existing suites; no new standalone JavaScript
 
 ## Open decisions
 
-1. **Settings shortcut:** keep `Ctrl+,` as a documented deviation or migrate to the current
-   KStandardShortcut `Ctrl+Shift+Comma`.
-2. **Shortcut editor scope:** cover every command with a default shortcut first, or all commands
-   immediately. Recommendation: every existing default first; do not invent shortcuts for actions
-   that have none.
-3. **Access-key strategy:** explicit localized attributes for menubar/high-frequency menus first,
-   or a runtime allocator. Recommendation: explicit first; allocator only if it passes the
-   localization tests.
+KDE-first is the approved direction. The key choices below still need confirmation before code:
+
+1. **Settings:** migrate to `Ctrl+Shift+Comma`; do not keep `Ctrl+,` as a hidden default.
+2. **New Item / New Collection:** `Ctrl+N` and `Ctrl+Shift+N`; clean break because the old New Item
+   key becomes the New Collection key.
+3. **Shortcut editor scope:** every command with a default first; do not invent defaults for other
+   commands.
+4. **Access-key strategy:** explicit localized attributes for the initial high-value menus;
+   allocator only after the all-locale tests exist.
+5. **Migration:** clean break for colliding keys; aliases only for non-conflicting conveniences.
+   Release note and in-app shortcut summary are required.
 
 ## Out of scope
 

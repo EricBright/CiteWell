@@ -4,6 +4,8 @@
 
 This is the Phase 0 inventory for [R43](r43-keyboard-accessibility.md). No shortcut or access key
 has been changed. It records what exists, what is already conventional, and what needs a decision.
+The working policy is **KDE-first for Linux app chrome, browser conventions inside the embedded
+Browse tab, and a separate platform profile for any future macOS or Windows build**.
 
 ## Environment
 
