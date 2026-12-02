@@ -1,8 +1,8 @@
 # Status and resumption
 
-Last updated 2026-12-02 · branch `citewell` · companion to
-[roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
-This page holds only what a fresh session needs to start without re-deriving it.
+Last updated 2026-12-02 · working branch `test/r43-keyboard-accessibility` (base `citewell`) ·
+companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
+the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
 ## Direction
 
@@ -13,7 +13,35 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
+## Current handoff 2026-12-02 (R43 in progress)
+
+**Branch:** `test/r43-keyboard-accessibility`, created from `citewell`. It is local, clean and not
+merged. The latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. This
+is a work-in-progress branch, so there is no version bump or release tag.
+
+**Commits:** `41711b90c` KDE shortcut map; `062ece987` Phase 1 record; `2ba1a0c90` Shift+F10
+context-menu test; `618525a2b` focus-ring assertion.
+
+**R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
+preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
+`Ctrl+N`, New Collection is `Ctrl+Shift+N`, Settings is `Ctrl+Shift+Comma`, Find Next is `F3`,
+and `Ctrl+G`/the Advanced Search default are gone. The Preferences editor accepts full sequences
+and exposes 11 fields. Full suite: **2774/2774** (`CI=1 -r 2`); `preferences_advancedTest`
+**29/29**; `zoteroPaneTest` **112/112**.
+
+**R43 Phase 2 is partly verified.** Shift+F10/ContextMenu on the item table reaches the
+context-menu handler; tab/Shift+Tab order and a computed focus ring are tested. Still open:
+
+- real-key `F10`/`Alt` menubar access;
+- dark and high-contrast focus visibility;
+- dialog focus return and keyboard traps;
+- Orca/AT-SPI speech.
+
+After Phase 2, Phase 3 is localized access keys and per-scope uniqueness; Phase 4 is the Orca pass.
+Do not merge until those are done. Start from [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md)
+and [r43-keyboard-audit.md](r43-keyboard-audit.md), not from the historical handoff below.
+
+## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
 
 Compaction anchor. Release **`v2026.12.01.000`** is the latest (published 2026-12-01); tag
 `v2026.12.01.000` points at release commit `366a5a511`; `version` is back to
@@ -112,19 +140,6 @@ files. `dataDirectoryTest` and `uiCopyTest` pass; migration logic is unchanged.
 The same release fixes a real dialog bug found during verification. The HIG title pass had put `data-l10n-id` and `data-l10n-attrs="title"` on the `<window>` root; Fluent localised the root's text and wiped the dialog children. About, Confirm Action, Merge Items, Quick Copy Site Editor and Publications now set their titles through `Zotero.CiteWell.setWindowTitle()`, and the root Fluent attributes are gone.
 
 Verification: full suite **2768/2768** with `CI=1 -r 2`; `zoteroPaneTest` **110/110**; `itemPaneTest` **74/74**; `uiCopyTest` **28/28**; visual check for the book and child-PDF menus; `xtask` 16/16 and all data/doc gates pass. Release `v2026.12.02.000` is published from `ac1653e02`: AppImage **101 files / 114.93 MiB** squashfs, size `121461240`, SHA-256 `2881c0f5b2576d3007840f5e890302b3bfe023f1096d1cd337f5f4e379b83482`; zsync SHA-1 `5d3321dc2939fd55f96c6b0c42542a4fa12fc0e5`, zsync SHA-256 `4a07e6246abe95b1f4731154a7cfffdaedfe8f1e74e1610595d2f95e4683579c`. `latest` and the zsync URL resolve. Version is back to `2026.12.02.SOURCE`; post-release version commit `b464891e7`. Previous release details live in the GitHub release history.
-
-**R43 Phase 1 (2026-12-02).** The final plan is in
-[r43-keyboard-accessibility.md](r43-keyboard-accessibility.md), on branch
-`test/r43-keyboard-accessibility`; Phase 0 inventory is in
-[r43-keyboard-audit.md](r43-keyboard-audit.md). KDE-first is implemented: app chrome uses the KDE
-profile, the Browse tab keeps Firefox keys, menus/dialogs own local keys, and Plasma keeps `Meta`.
-`Zotero.Keys` now handles full sequences; the Preferences editor accepts them; New Item is
-`Ctrl+N`; New Collection is `Ctrl+Shift+N`; Settings is `Ctrl+Shift+Comma`; Find Next is `F3`;
-`Ctrl+G` and the Advanced Search default are removed. The full suite passes **2774/2774**
-(`CI=1 -r 2`); the keyboard context-menu path has a Shift+F10 test, and the tab-order test now
-asserts a visible focus ring. Still open: real-key
-`F10`/`Menu`/`Shift+F10`, focus order/visibility, dialog focus return, the runtime context matrix
-and Orca speech.
 
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it

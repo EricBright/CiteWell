@@ -89,7 +89,7 @@ behaviour change; **C** is a project.
 | 30 standard prompt calls remain (12 `confirm`, 10 `alert`, 6 `confirmEx`, 1 `prompt`, 1 `confirmCheck`), plus two `window.prompt` | Minimize dialogs | `grep Services.prompt` across `chrome/content/zotero` | C |
 | Second-person instructions in about 167 string lines | Mood and tone | `zotero.properties` | C, with eight-locale cost |
 | Icons are bundled rather than taken from the system theme | Icons | `chrome/skin/` ships the icon set | C, structural |
-| Shortcuts are assignable, but the editor sits under Advanced | Powerful when needed, accelerators | Keyboard-shortcut grid in `preferences_advanced.xhtml`; seven keys only | A, once it moves |
+| Shortcuts are assignable and now in General, but the editor is still incomplete | Powerful when needed, accelerators | R43 Phase 1 moved the grid to General and expanded it to 11 full-sequence fields; standard actions still follow fixed KDE defaults | A, partial |
 | Several toolbar buttons set `tabindex="-1"` | Accessibility, keyboard | `zoteroPane.xhtml` toolbar | Unknown until a keyboard pass |
 | Error and help dialogs opened Zotero's support pages: file renaming, the citation dialog, the cloud-storage warning, HTTP and certificate errors, translator issues | Status changes, errors; D63 | Swept 2026-11-27: 32 links in 18 files now open the CiteWell repository, and `uiCopyTest` scans the source for regressions | Done |
 
@@ -186,8 +186,10 @@ Suggested order, smallest first:
    confirmation rewrites are still deferred because they touch eight locales.
 3. **One decision:** move the connector from Advanced to Integrations, or record why not.
 4. **Menu stability (R42): done 2026-12-02.** Shared commands stay visible and unavailable
-   actions disable instead of hiding whole menu classes. **Keyboard/accessibility (R43), row
-   shading (R44) and Config Editor placement (R45)** follow; dialog minimization, broad
-   second-person copy and system icons remain deliberate deferrals.
+   actions disable instead of hiding whole menu classes. **R43 Phase 1 is done** (KDE profile,
+   full-sequence shortcuts, New Item/Collection/Settings/Find map); Phase 2 has context-menu,
+   tab-order and focus-ring tests, with real-key/Orca evidence still open. **Row shading (R44)
+   and Config Editor placement (R45)** follow; dialog minimization, broad second-person copy and
+   system icons remain deliberate deferrals.
 
 *For the full documentation index, see [index.md](index.md).*

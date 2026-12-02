@@ -2,8 +2,9 @@
 
 **Date:** 2026-12-02 · branch `test/r43-keyboard-accessibility` · planning evidence only.
 
-This is the Phase 0 inventory for [R43](r43-keyboard-accessibility.md). No shortcut or access key
-has been changed. It records what exists, what is already conventional, and what needs a decision.
+This is the Phase 0 inventory for [R43](r43-keyboard-accessibility.md), kept as a historical
+snapshot. Several bindings listed here have since changed; the current map is in the plan. It
+records what existed at the audit, what was already conventional, and what needed a decision.
 The working policy is **KDE-first for Linux app chrome, browser conventions inside the embedded
 Browse tab, and a separate platform profile for any future macOS or Windows build**.
 
