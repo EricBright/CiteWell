@@ -2826,6 +2826,7 @@ describe("ZoteroPane", function () {
 			item.setField('PMID', '12345678');
 			item.setField('PMCID', '7654321');
 			await item.saveTx();
+			await importFileAttachment('test.pdf', { parentID: item.id });
 			await zp.selectItem(item.id);
 			await Zotero.Promise.delay(200);
 
@@ -2880,6 +2881,55 @@ describe("ZoteroPane", function () {
 				catch (e) {
 					// The test item may already be detached by the menu fixture.
 				}
+			}
+		});
+		it("should render toolbar locate commands from stable rows", async function () {
+			let item = await createDataObject('item', { itemType: 'journalArticle' });
+			item.setField('DOI', '10.1234/locate');
+			item.setField('url', 'https://example.com/locate');
+			item.setField('PMID', '12345678');
+			item.setField('PMCID', '7654321');
+			await item.saveTx();
+			await zp.selectItem(item.id);
+			await Zotero.Promise.delay(200);
+
+			let menu = doc.createElement('menupopup');
+			doc.documentElement.append(menu);
+			try {
+				await win.Zotero_LocateMenu.buildLocateMenu(menu);
+				let commands = [...menu.querySelectorAll('[data-locate-command]')]
+					.map(entry => entry.getAttribute('data-locate-command'));
+				assert.deepEqual(commands, [
+					"locate.openFile",
+					"locate.viewOnline",
+					"locate.pubmed",
+					"locate.pmc",
+					"locate.libraryLookup",
+				]);
+				assert.lengthOf(
+					menu.querySelectorAll('[data-l10n-id="item-menu-viewAttachment"]'),
+					0,
+					"the retired in-app view command is absent"
+				);
+
+				let online = menu.querySelector('[data-locate-command="locate.viewOnline"]');
+				assert.equal(online.getAttribute('label'), Zotero.getString("locate.online.label"));
+
+				let urls = [];
+				let loadURI = sinon.stub(win.ZoteroPane_Local, 'loadURI').callsFake(uris => {
+					urls.push(...uris);
+				});
+				try {
+					online.dispatchEvent(new win.Event('command'));
+				}
+				finally {
+					loadURI.restore();
+				}
+				assert.sameMembers(urls, ['https://example.com/locate']);
+			}
+			finally {
+				menu.remove();
+				await item.eraseTx();
 			}
 		});
 	});

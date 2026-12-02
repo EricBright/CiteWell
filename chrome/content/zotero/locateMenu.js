@@ -34,181 +34,138 @@ var Zotero_LocateMenu = new function () {
   	/**
   	 * Clear and build the locate menu
   	 */
-	this.buildLocateMenu = async function (locateMenu, { locateMode } = {}) {
+	this.buildLocateMenu = async function (locateMenu) {
 		// clear menu
-		while(locateMenu.childElementCount > 0) {
+		while (locateMenu.childElementCount > 0) {
 			locateMenu.removeChild(locateMenu.firstChild);
 		}
-		
-		var selectedItems = await _getSelectedItems();
-		
-		if(selectedItems.length) {
-			await _addViewOptions(locateMenu, selectedItems, true, true, {
-				locateMode, isToolbarMenu: true
-			});
-			
-			var availableEngines = _getAvailableLocateEngines(selectedItems);
-			// add engines that are available for selected items
-			if(availableEngines.length) {
+
+		let selectedItems = await _getSelectedItems();
+		let commands = await _resolveLocateCommands(selectedItems, "toolbar");
+		let normalCommands = commands.filter(command => !command.extra);
+		let extraCommands = commands.filter(command => command.extra);
+
+		if (selectedItems.length) {
+			for (let command of normalCommands) {
+				locateMenu.appendChild(_addLocateCommand(selectedItems, command, true));
+			}
+			if (normalCommands.length) {
+				locateMenu.appendChild(_createLocateSeparator());
+			}
+			for (let command of extraCommands) {
+				locateMenu.appendChild(_addLocateCommand(selectedItems, command, true));
+			}
+
+			let availableEngines = _getAvailableLocateEngines(selectedItems);
+			if (availableEngines.length) {
 				Zotero_LocateMenu.addLocateEngines(locateMenu, availableEngines, null, true);
 			}
 		}
 		else {
 			// add "no items selected"
-			menuitem = document.createXULElement("menuitem");
+			let menuitem = document.createXULElement("menuitem");
 			document.l10n.setAttributes(menuitem, "item-pane-message-items-selected", { count: 0 });
 			locateMenu.appendChild(menuitem);
 			menuitem.disabled = true;
 		}
-					
+
 		// add separator at end if necessary
-		if(locateMenu.lastChild && locateMenu.lastChild.tagName !== "menuseparator") {
-			locateMenu.appendChild(document.createXULElement("menuseparator"));
+		if (locateMenu.lastChild && locateMenu.lastChild.tagName !== "menuseparator") {
+			locateMenu.appendChild(_createLocateSeparator());
 		}
-		
+
 		// add installable locate menus, if there are any
-		if(window.Zotero_Browser) {
-			var installableLocateEngines = _getInstallableLocateEngines();
-		} else {
-			var installableLocateEngines = [];
+		let installableLocateEngines = window.Zotero_Browser
+			? _getInstallableLocateEngines()
+			: [];
+		for (let locateEngine of installableLocateEngines) {
+			let menuitem = document.createXULElement("menuitem");
+			menuitem.setAttribute("label", locateEngine.label);
+			menuitem.setAttribute("class", "menuitem-iconic");
+			menuitem.setAttribute("image", locateEngine.image);
+			menuitem.zoteroLocateInfo = locateEngine;
+			menuitem.addEventListener("command", _addLocateEngine, false);
+			locateMenu.appendChild(menuitem);
 		}
-		
-		if(installableLocateEngines.length) {
-			for (let locateEngine of installableLocateEngines) {
-				var menuitem = document.createXULElement("menuitem");
-				menuitem.setAttribute("label", locateEngine.label);
-				menuitem.setAttribute("class", "menuitem-iconic");
-				menuitem.setAttribute("image", locateEngine.image);
-				menuitem.zoteroLocateInfo = locateEngine;
-				menuitem.addEventListener("command", _addLocateEngine, false);
-				
-				locateMenu.appendChild(menuitem);
-			}
-		}
-		
-		menuitem = _createMenuItem(Zotero.getString("locate.manageLocateEngines"), "zotero-manage-locate-menu");
-		menuitem.addEventListener("command", _openLocateEngineManager, false);
-		locateMenu.appendChild(menuitem);
-		
+
+		let manage = _createMenuItem(Zotero.getString("locate.manageLocateEngines"),
+			"zotero-manage-locate-menu");
+		manage.addEventListener("command", _openLocateEngineManager, false);
+		locateMenu.appendChild(manage);
+
 		await document.l10n.translateFragment(locateMenu);
-	}
-	
+	};
+
 	/**
-	 * Clear the bottom part of the context menu and add locate options
-	 * @param {menupopup} menu The menu to add context menu items to
-	 * @param {Boolean} showIcons Whether menu items should have associated icons
-	 * @return {Promise}
+	 * Add locate options to the item context menu. The item context menu now
+	 * renders its own locate rows; this remains for compatibility and tests.
 	 */
 	this.buildContextMenu = async function (menu, showIcons) {
-		// get selected items
-		var selectedItems = await _getSelectedItems();
-		
-		// if no items selected or >20 items selected, stop now
-		if(!selectedItems.length || selectedItems.length > 20) return;
-		
-		// add view options
-		await _addViewOptions(menu, selectedItems, showIcons);
-		
-		/*// look for locate engines
-		var availableEngines = _getAvailableLocateEngines(selectedItems);
-		if(availableEngines.length) {
-			// if locate engines are available, make a new submenu
-			var submenu = document.createXULElement("menu");
-			submenu.setAttribute("zotero-locate", "true");
-			submenu.setAttribute("label", Zotero.getString("locate.locateEngines"));
-			
-			// add locate engines to the submenu
-			_addLocateEngines(submenuPopup, availableEngines, true);
-			
-			submenu.appendChild(submenuPopup);
-			menu.appendChild(submenu);
-		}*/
-		
+		let selectedItems = await _getSelectedItems();
+		if (!selectedItems.length || selectedItems.length > 20) {
+			return;
+		}
+
+		let commands = await _resolveLocateCommands(selectedItems, "context");
+		let lastNode = menu.hasChildNodes() ? menu.firstChild : null;
+		for (let command of commands) {
+			menu.insertBefore(_addLocateCommand(selectedItems, command, showIcons), lastNode);
+		}
+		if (commands.length) {
+			menu.insertBefore(_createLocateSeparator(), lastNode);
+		}
 		await document.l10n.translateFragment(menu);
 	};
-	
-	function _addViewOption(selectedItems, optionName, optionObject, showIcons) {
-		var menuitem;
-		if (optionObject.l10nId) {
-			menuitem = _createMenuItem('', null, null); // Set by Fluent
-			menuitem.dataset.l10nId = optionObject.l10nId;
-			let l10nArgs = optionObject.l10nArgs;
-			if (l10nArgs) {
-				menuitem.dataset.l10nArgs = JSON.stringify(l10nArgs);
+
+	function _createLocateSeparator() {
+		let separator = document.createXULElement("menuseparator");
+		separator.setAttribute("zotero-locate", "true");
+		return separator;
+	}
+
+	async function _resolveLocateCommands(items, surface) {
+		let commands = [];
+		for (let command of LocateCommands) {
+			if (!command.surfaces.includes(surface)) {
+				continue;
+			}
+			let applies = false;
+			try {
+				applies = await command.applies(items);
+			}
+			catch (e) {
+				Zotero.logError(e);
+				continue;
+			}
+			if (applies) {
+				commands.push(command);
+			}
+		}
+		return commands;
+	}
+
+	function _addLocateCommand(selectedItems, command, showIcons) {
+		let menuitem = _createMenuItem("", null, null);
+		if (command.l10nId) {
+			menuitem.dataset.l10nId = command.l10nId;
+			if (command.l10nArgs) {
+				menuitem.dataset.l10nArgs = JSON.stringify(command.l10nArgs);
 			}
 		}
 		else {
-			menuitem = _createMenuItem(optionObject.label || Zotero.getString(`locate.${optionName}.label`),
-				null, null);
+			menuitem.setAttribute("label", command.label());
 		}
-		if (optionObject.className && showIcons) {
-			menuitem.setAttribute("class", `menuitem-iconic ${optionObject.className}`);
+		if (command.className && showIcons) {
+			menuitem.setAttribute("class", `menuitem-iconic ${command.className}`);
 		}
-		menuitem.disabled = !!optionObject.disabled;
 		menuitem.setAttribute("zotero-locate", "true");
-		
-		menuitem.addEventListener("command", function (event) {
-			optionObject.handleItems(selectedItems, event);
+		menuitem.setAttribute("data-locate-command", command.id);
+		menuitem.addEventListener("command", (event) => {
+			command.run(selectedItems, event);
 		}, false);
 		return menuitem;
 	}
-	
-	/**
-	 * Add view options to a menu
-	 * @param {menupopup} locateMenu The menu to add menu items to
-	 * @param {Zotero.Item[]} selectedItems The items to create view options based upon
-	 * @param {Boolean} showIcons Whether menu items should have associated icons
-	 * @param {Boolean} addExtraOptions Whether to add options that start with "_" below the separator
-	 * @param {Boolean} isToolbarMenu Whether the menu being populated is displayed in the toolbar
-	 * 		(and not the item tree context menu)
-	 * @param {"tab" | "window"} locateMode Whether the menu being populated is displayed in a tab or window
-	 */
-	var _addViewOptions = async function (locateMenu, selectedItems, showIcons, addExtraOptions, options = {}) {
-		let { isToolbarMenu, locateMode } = options;
-		var optionsToShow = {};
-		
-		// check which view options are available
-		for (let item of selectedItems) {
-			for(var viewOption in ViewOptions) {
-				if (!optionsToShow[viewOption]
-						&& (isToolbarMenu
-							? !ViewOptions[viewOption].hideInToolbar
-							: !ViewOptions[viewOption].hideInContextMenu)) {
-					optionsToShow[viewOption] = await ViewOptions[viewOption].canHandleItem(item, { locateMode });
-				}
-			}
-		}
-		
-		// Let the ViewOptions update their display properties
-		for (let viewOption in optionsToShow) {
-			await ViewOptions[viewOption].updateMenuItem?.(selectedItems);
-		}
-		
-		// add available view options to menu
-		var lastNode = locateMenu.hasChildNodes() ? locateMenu.firstChild : null;
-		var haveOptions = false;
-		for(var viewOption in optionsToShow) {
-			if(viewOption[0] === "_" || !optionsToShow[viewOption]) continue;
-			locateMenu.insertBefore(_addViewOption(selectedItems, viewOption,
-				ViewOptions[viewOption], showIcons), lastNode);
-			haveOptions = true;
-		}
-		
-		if(haveOptions) {
-			var sep = document.createXULElement("menuseparator");
-			sep.setAttribute("zotero-locate", "true");
-			locateMenu.insertBefore(sep, lastNode);
-		}
-		
-		if(addExtraOptions) {
-			for (let viewOption in optionsToShow) {
-				if(viewOption[0] !== "_" || !optionsToShow[viewOption]) continue;
-				locateMenu.insertBefore(_addViewOption(selectedItems, viewOption.substr(1),
-					ViewOptions[viewOption], showIcons), lastNode);
-			}
-		}
-	};
-	
+
 	/**
 	 * Get available locate engines that can handle a set of items 
 	 * @param {Zotero.Item[]} selectedItems The items to look or locate engines for
@@ -370,423 +327,141 @@ var Zotero_LocateMenu = new function () {
 		return selectedItems;
 	}
 	
-	var ViewOptions = {};
-	
-	/**
-	 * "Open * in <tab/window>"
-	 *
-	 * Only for built-in tab item types: PDF, EPUB, Snapshot, Note
-	 */
-	function ViewItem(alternateWindowBehavior) {
-		this._viewItemType = "mixed";
-		this._numItems = 0;
-		Object.defineProperty(this, "className", {
-			get() {
-				switch (this._viewItemType) {
-					case "pdf":
-						return "zotero-menuitem-attachments-pdf";
-					case "epub":
-						return "zotero-menuitem-attachments-epub";
-					case "snapshot":
-						return "zotero-menuitem-attachments-snapshot";
-					case "note":
-						return "zotero-menuitem-attach-note";
-					default: {
-						let openInNewWindow = Zotero.Prefs.get("openReaderInNewWindow");
-						if (alternateWindowBehavior) {
-							openInNewWindow = !openInNewWindow;
-						}
-						return openInNewWindow ? "zotero-menuitem-new-window" : "zotero-menuitem-new-tab";
-					}
-				}
-			},
-		});
-		
-		this.l10nId = "item-menu-viewAttachment";
-		Object.defineProperty(this, "l10nArgs", {
-			get: () => {
-				let openIn;
-				if (this._viewItemType !== "mixed" && Zotero.Prefs.get(`fileHandler.${this._viewItemType}`)) {
-					openIn = "external";
-				}
-				else {
-					let openInNewWindow = Zotero.Prefs.get("openReaderInNewWindow");
-					if (alternateWindowBehavior) {
-						openInNewWindow = !openInNewWindow;
-					}
-					openIn = openInNewWindow ? "window" : "tab";
-				}
-				return {
-					attachmentType: this._viewItemType,
-					numAttachments: this._numItems,
-					openIn,
-				};
-			}
-		});
-		
-		this.canHandleItem = async function (item, { locateMode } = {}) {
-			const usableItem = await _getFirstUsableItem(item);
-			if (!usableItem) {
-				return false;
-			}
-			// CiteWell does not render attachments in an internal reader (D30).
-			// Never offer the internal-reader tab/window commands for a file attachment.
-			if (usableItem.isAttachment()) {
-				return false;
-			}
-			// Don't show alternate-behavior option when using an external PDF viewer
-			if (!item.isNote()
-				&& Zotero.Prefs.get(`fileHandler.${usableItem.attachmentReaderType}`)
-				&& alternateWindowBehavior) {
-				return false;
-			}
-			if ((locateMode === "tab" && !alternateWindowBehavior)
-				|| (locateMode === "window" && alternateWindowBehavior)) {
-				// Don't show option if it would open in the same type of the current context
-				return false;
-			}
-			return usableItem;
-		};
-		
-		this.updateMenuItem = async function (items) {
-			let viewItemType = null;
-			let numItems = 0;
-			for (let item of items) {
-				let usableItem = await _getFirstUsableItem(item);
-				if (!usableItem) {
-					continue;
-				}
-				let thisViewItemType = usableItem.isNote() ? "note" : usableItem?.attachmentReaderType;
-				if (!thisViewItemType) {
-					continue;
-				}
-				
-				if (viewItemType === null) {
-					viewItemType = thisViewItemType;
-				}
-				else if (viewItemType !== thisViewItemType) {
-					viewItemType = "mixed";
-				}
-				
-				numItems++;
-			}
-			this._viewItemType = viewItemType;
-			this._numItems = numItems;
-		};
-		
-		this.handleItems = async function (items, event) {
-			let usableItems = [];
-			for (let item of items) {
-				let usableItem = await _getFirstUsableItem(item);
-				if (usableItem) usableItems.push(usableItem);
-			}
-			
-			ZoteroPane.viewItems(usableItems, event,
-				{
-					noLocateOnMissing: false,
-					forceAlternateWindowBehavior: alternateWindowBehavior
-				});
-		};
-		
-		var _getFirstUsableItem = async function (item) {
-			if (item.isNote()) {
-				return item;
-			}
-			let attachments = item.isAttachment() ? [item] : ((await item.getBestAttachments()));
-			for (let i = 0; i < attachments.length; i++) {
-				let attachment = attachments[i];
-				if (attachment.attachmentReaderType
-						&& attachment.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_LINKED_URL) {
-					return attachment;
-				}
-			}
-			return null;
-		};
+	function _getField(item, field) {
+		try {
+			return item.getField(field) || "";
+		}
+		catch (e) {
+			return "";
+		}
 	}
 
-	ViewOptions.viewItemInTab = new ViewItem(false);
-	ViewOptions.viewItemInWindow = new ViewItem(true);
-
-	/**
-	 * "View Online" option
-	 *
-	 * Should appear only when an item or an attachment has a URL
-	 */
-	ViewOptions.online = new function () {
-		this.className = "zotero-menuitem-view-online";
-		
-		this.canHandleItem = function (item) {
-			// Parent items have no direct online representation here; a DOI or
-			// source URL on a catalogue record must not become View Online.
-			if (item.isRegularItem()) {
-				return Promise.resolve(false);
-			}
-			// A local file attachment must be opened, not treated as a web link.
-			// Keep View Online for linked URLs, where it is the meaningful action.
-			if (item.isAttachment()
-					&& item.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_LINKED_URL) {
-				return Promise.resolve(false);
-			}
-			return _getURL(item).then((val) => val !== false);
+	function _getOnlineURL(item) {
+		if (ZoteroPane._itemMenu && ZoteroPane._itemMenu.getOnlineURL) {
+			return ZoteroPane._itemMenu.getOnlineURL(item);
 		}
-		this.handleItems = async function (items, event) {
-			var urls = await Promise.all(items.map(item => _getURL(item)));
-			ZoteroPane_Local.loadURI(urls.filter(url => !!url), event);
-		};
-		var _getURL = async function (item) {
-			// try url field for item and for attachments
-			var itemURL = item.getField('url');
-			if (itemURL) {
-				var uri;
-				try {
-					uri = Zotero_LocateMenu.ios.newURI(itemURL, null, null);
-					if (uri && uri.host && uri.scheme !== 'file') {
-						return itemURL;
-					}
-				}
-				catch (e) {
-				}
-			}
-			
-			// if no url field, try DOI field
-			var doi = item.getField('DOI');
-			if (doi) {
-				doi = Zotero.Utilities.cleanDOI(doi);
-				if (doi) {
-					return "https://doi.org/" + encodeURIComponent(doi);
-				}
-			}
-			
-			// Do not derive View Online from a child attachment. A local file's
-			// source URL is not the item's online representation; use Open File
-			// for the attachment itself.
-			return false;
-		};
-	};
+		return false;
+	}
 
-	/**
-	 * "View on PubMed" option
-	 *
-	 * Should appear only when an item has a PMID
-	 */
-	ViewOptions.pubmed = new function () {
-		this.className = "zotero-menuitem-view-online";
-		this.l10nId = "locate-view-on-service";
-		this.l10nArgs = { service: "PubMed" };
-		this.hideInContextMenu = true;
-		this.canHandleItem = async function (item) {
-			return !!_getURL(item);
-		};
-		this.handleItems = async function (items, event) {
-			ZoteroPane_Local.loadURI(items.map(item => _getURL(item)).filter(url => !!url), event);
-		};
-		var _getURL = function (item) {
-			let pmid = item.getField('PMID').trim();
-			if (/^\d+$/.test(pmid)) {
-				return `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
-			}
-			return false;
-		};
-	};
+	function _getPubMedURL(item) {
+		let pmid = _getField(item, "PMID").trim();
+		return /^\d+$/.test(pmid)
+			? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`
+			: false;
+	}
 
-	/**
-	 * "View on PubMed Central" option
-	 *
-	 * Should appear only when an item has a PMCID
-	 */
-	ViewOptions.pmc = new function () {
-		this.className = "zotero-menuitem-view-online";
-		this.l10nId = "locate-view-on-service";
-		this.l10nArgs = { service: "PubMed Central" };
-		this.hideInContextMenu = true;
-		this.canHandleItem = async function (item) {
-			return !!_getURL(item);
-		};
-		this.handleItems = async function (items, event) {
-			ZoteroPane_Local.loadURI(items.map(item => _getURL(item)).filter(url => !!url), event);
-		};
-		var _getURL = function (item) {
-			let pmcid = item.getField('PMCID').trim().toUpperCase();
-			if (/^\d+$/.test(pmcid)) {
-				pmcid = `PMC${pmcid}`;
-			}
-			if (/^PMC\d+$/.test(pmcid)) {
-				return `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`;
-			}
-			return false;
-		};
-	};
+	function _getPMCURL(item) {
+		let pmcid = _getField(item, "PMCID").trim().toUpperCase();
+		if (/^\d+$/.test(pmcid)) {
+			pmcid = `PMC${pmcid}`;
+		}
+		return /^PMC\d+$/.test(pmcid)
+			? `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`
+			: false;
+	}
 
-	/**
-	 * "Open in External Viewer" option
-	 *
-	 * Should appear only when an item or a linked or attached file or web attachment can be 
-	 * viewed by an internal non-native handler and "launchNonNativeFiles" pref is disabled
-	 */
-	ViewOptions.externalViewer = new function () {
-		this.className = "zotero-menuitem-view-external";
-		this.useExternalViewer = true;
-		
-		this.canHandleItem = async function (item) {
-			//return (this.useExternalViewer ^ Zotero.Prefs.get('launchNonNativeFiles'))
-			//	&& (yield _getBestNonNativeAttachment(item));
-			return false;
-		};
-		
-		this.handleItems = async function (items, event) {
-			var attachments = [];
-			for (let item of items) {
-				var attachment = await _getBestNonNativeAttachment(item);
-				if(attachment) attachments.push(attachment.id);
-			}
-			
-			ZoteroPane_Local.viewAttachment(attachments, event, false, this.useExternalViewer);
-		};
-		
-		var _getBestNonNativeAttachment = async function (item) {
-			var attachments = item.isAttachment() ? [item] : ((await item.getBestAttachments()));
-			for (let i = 0; i < attachments.length; i++) {
-				let attachment = attachments[i];
-				if(attachment.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_LINKED_URL) {
-					var path = await attachment.getFilePathAsync();
-					if (path) {
-						try {
-							var ext = Zotero.File.getExtension(Zotero.File.pathToFile(path));
-						}
-						catch (e) {
-							Zotero.logError(e);
-							return false;
-						}
-						if(!attachment.attachmentContentType ||
-								Zotero.MIME.hasNativeHandler(attachment.attachmentContentType, ext)) {
-							return false;
-						}
-						return attachment;
-					}
-				}
-			}
-			return false;
-		};
-	};
-	
-	/**
-	 * "Open in Internal Viewer" option
-	 *
-	 * Should appear only when an item or a linked or attached file or web attachment can be 
-	 * viewed by an internal non-native handler and "launchNonNativeFiles" pref is enabled
-	 */
-	ViewOptions.internalViewer = new function () {
-		this.icon = "chrome://zotero/skin/locate-internal-viewer.png";
-		this.useExternalViewer = false;
-		this.canHandleItem = ViewOptions.externalViewer.canHandleItem;
-		this.handleItems = ViewOptions.externalViewer.handleItems;
-	};
-	
-	/**
-	 * "Open File" option
-	 *
-	 * Should appear only when a file-backed attachment is selected. The host application
-	 * opens the file; CiteWell does not render it.
-	 */
-	ViewOptions.openFile = new function () {
-		this.className = "zotero-menuitem-open-file";
-		this.l10nId = "locate-open-file";
-		this.hideInToolbar = true;
-
-		this.canHandleItem = async function (item) {
-			if (!item.isAttachment()
-					|| item.attachmentLinkMode === Zotero.Attachments.LINK_MODE_LINKED_URL) {
-				return false;
-			}
-			return !!await item.getFilePathAsync();
-		};
-
-		this.handleItems = async function (items, event) {
-			let ids = items.filter(item => item.isAttachment()).map(item => item.id);
-			if (ids.length) {
-				ZoteroPane_Local.viewAttachment(ids, event);
-			}
-		};
-	};
-
-	/**
-	 * "Show File" option
-	 *
-	 * Should appear only when an item is a file or web attachment, or has a linked or attached
-	 * file or web attachment
-	 */
-	ViewOptions.showFile = new function () {
-		this.className = "zotero-menuitem-show-file";
-		this.hideInToolbar = true;
-		
-		this.canHandleItem = function (item) {
-			// Keep Show File in the context menu even when the selection has no
-			// file; updateMenuItem below disables it.
-			return true;
-		};
-		
-		this.updateMenuItem = function (items) {
-			this.disabled = !items.every(item => ZoteroPane.canShowItemInFilesystem(item));
-			if (Zotero.isMac) {
-				this.l10nId = 'menu-file-show-in-finder';
-			}
-			else {
-				// We only care about showing 1 or many
-				let count = Zotero.Items.numDistinctFileAttachmentsForLabel(items) > 1 ? 2 : 1;
-				this.l10nId = count > 1 ? 'menu-file-show-files' : 'menu-file-show-file';
-			}
-		};
-		
-		this.handleItems = async function (items) {
-			await ZoteroPane.showItemsInFilesystem(items);
-		};
-	};
-	
-	/**
-	 * "Library Lookup" Option
-	 *
-	 * Should appear only for regular items
-	 */
-	ViewOptions._libraryLookup = new function () {
-		this.className = "zotero-menuitem-library-lookup";
-		this.canHandleItem = function (item) { return Promise.resolve(item.isRegularItem()); };
-		this.handleItems = async function (items, event) {
-			// If no resolver configured, show error
-			if (!Zotero.Prefs.get('openURL.resolver')) {
-				let libraryPane = Zotero.PreferencePanes.builtInPanes
-					.find(pane => pane.id === 'zotero-prefpane-library');
-				let paneName = libraryPane?.rawLabel || "Library & Files";
-				let [noResolverStr, openSettingsStr] = await document.l10n.formatValues(
-					[
-						{ id: 'locate-library-lookup-no-resolver', args: { pane: paneName } },
-						{ id: 'general-open-settings' }
-					]
-				);
-				let ps = Services.prompt;
-				let buttonFlags = (ps.BUTTON_POS_0) * (ps.BUTTON_TITLE_IS_STRING)
-					+ (ps.BUTTON_POS_1) * (ps.BUTTON_TITLE_CANCEL);
-				let index = ps.confirmEx(
-					null,
-					Zotero.getString('locate.libraryLookup.noResolver.title'),
-					noResolverStr,
-					buttonFlags,
-					openSettingsStr,
-					null, null, null, {}
-				);
-				if (index == 0) {
-					Zotero.Utilities.Internal.openPreferences('zotero-prefpane-library', {
-						scrollTo: '#zotero-prefpane-locate-groupbox'
-					});
-				}
-				return;
-			}
-			var urls = [];
-			for (let item of items) {
-				if(!item.isRegularItem()) continue;
-				var url = Zotero.Utilities.Internal.OpenURL.resolve(item);
-				if(url) urls.push(url);
-			}
+	function _runViewOnline(items, event) {
+		let urls = items.map(_getOnlineURL).filter(url => !!url);
+		if (urls.length) {
 			ZoteroPane_Local.loadURI(urls, event);
-		};
-	};
+		}
+	}
+
+	function _runPubMed(items, event) {
+		let urls = items.map(_getPubMedURL).filter(url => !!url);
+		if (urls.length) {
+			ZoteroPane_Local.loadURI(urls, event);
+		}
+	}
+
+	function _runPMC(items, event) {
+		let urls = items.map(_getPMCURL).filter(url => !!url);
+		if (urls.length) {
+			ZoteroPane_Local.loadURI(urls, event);
+		}
+	}
+
+	async function _runLibraryLookup(items, event) {
+		if (!Zotero.Prefs.get("openURL.resolver")) {
+			let libraryPane = Zotero.PreferencePanes.builtInPanes
+				.find(pane => pane.id === "zotero-prefpane-library");
+			let paneName = libraryPane?.rawLabel || "Library & Files";
+			let [noResolverStr, openSettingsStr] = await document.l10n.formatValues([
+				{ id: "locate-library-lookup-no-resolver", args: { pane: paneName } },
+				{ id: "general-open-settings" },
+			]);
+			let ps = Services.prompt;
+			let buttonFlags = (ps.BUTTON_POS_0) * (ps.BUTTON_TITLE_IS_STRING)
+				+ (ps.BUTTON_POS_1) * (ps.BUTTON_TITLE_CANCEL);
+			let index = ps.confirmEx(
+				null,
+				Zotero.getString("locate.libraryLookup.noResolver.title"),
+				noResolverStr,
+				buttonFlags,
+				openSettingsStr,
+				null, null, null, {}
+			);
+			if (index == 0) {
+				Zotero.Utilities.Internal.openPreferences("zotero-prefpane-library", {
+					scrollTo: "#zotero-prefpane-locate-groupbox",
+				});
+			}
+			return;
+		}
+		let urls = [];
+		for (let item of items) {
+			if (!item.isRegularItem()) continue;
+			let url = Zotero.Utilities.Internal.OpenURL.resolve(item);
+			if (url) urls.push(url);
+		}
+		ZoteroPane_Local.loadURI(urls, event);
+	}
+
+	var LocateCommands = [
+		{
+			id: "locate.openFile",
+			surfaces: ["toolbar"],
+			className: "zotero-menuitem-open-file",
+			l10nId: "locate-open-file",
+			applies: (items) => items.some(item => item.isFileAttachment
+				|| (item.isRegularItem() && item.numFileAttachments())),
+			run: (items, event) => ZoteroPane.openSelectedFiles(event),
+		},
+		{
+			id: "locate.viewOnline",
+			surfaces: ["toolbar"],
+			className: "zotero-menuitem-view-online",
+			label: () => Zotero.getString("locate.online.label"),
+			applies: (items) => items.some(item => !!_getOnlineURL(item)),
+			run: _runViewOnline,
+		},
+		{
+			id: "locate.pubmed",
+			surfaces: ["toolbar"],
+			className: "zotero-menuitem-view-online",
+			l10nId: "locate-view-on-service",
+			l10nArgs: { service: "PubMed" },
+			applies: (items) => items.some(item => !!_getPubMedURL(item)),
+			run: _runPubMed,
+		},
+		{
+			id: "locate.pmc",
+			surfaces: ["toolbar"],
+			className: "zotero-menuitem-view-online",
+			l10nId: "locate-view-on-service",
+			l10nArgs: { service: "PubMed Central" },
+			applies: (items) => items.some(item => !!_getPMCURL(item)),
+			run: _runPMC,
+		},
+		{
+			id: "locate.libraryLookup",
+			surfaces: ["toolbar"],
+			extra: true,
+			className: "zotero-menuitem-library-lookup",
+			label: () => Zotero.getString("locate.libraryLookup.label"),
+			applies: (items) => items.some(item => item.isRegularItem()),
+			run: _runLibraryLookup,
+		},
+	];
+
 }
