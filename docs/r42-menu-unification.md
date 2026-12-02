@@ -242,11 +242,11 @@ compatibility with the old test; it renders no toolbar-only commands.
 
 ### Phase 4 — contract, matrix, visual check (in progress)
 
-The model, DOM contract, separator and locate-row tests pass. The full suite did not complete:
-`collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
-defined` and cascaded timeouts. `Zotero.automatedTest` is `undefined` in this harness, so the two
-Publications tests that should skip under automated test mode run instead; that is the first thing
-to check. The real staging-app visual check is also still open. Merge to `citewell` only after those agree.
+The model, DOM contract, separator and locate-row tests pass. The full suite is not clean:
+`collectionTreeTest`'s Publications wizard tests fail with `Zotero_Publications_Dialog is not
+defined` and cascade into timeouts. With `CI=1` the first, explicitly skipped test does skip; the
+other three are unguarded and fail. The dialog failure is outside this menu change and needs its
+own triage. The real staging-app visual check is also still open. Merge to `citewell` only after those agree.
 
 ## Tests
 
