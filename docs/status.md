@@ -113,19 +113,27 @@ inventory in [r42-menu-unification.md](r42-menu-unification.md): one capability 
 context commands, a visible/disabled/removed test matrix, then a visual check. Do not add another
 one-off menu patch before that inventory.
 
-**R42 plan revision (2026-12-02).** The one-off menu patches are frozen. The revised plan in
-[r42-menu-unification.md](r42-menu-unification.md) replaces the single `visibleFor`/`canRun` sketch
-with a two-question model: **applicability** (structural; false means omit) and **availability**
-(transient; false means visible and disabled). It adds a selection snapshot, memoized capability
-checks, one declarative row per command, a pure resolver, a static-DOM renderer with stable
-`data-item-command` ids, an async build token, and a truth-table plus contract test. The inventory
-also records the regressions the old builder left behind: Add Note and Add Attachment are never
-shown even though both features exist; View in Tab/Window promises an in-app view that
-`Zotero.FileHandlers.open()` sends to the host; Add to Collection, Retrieve Metadata, Unrecognize,
-Reindex and Open File disappear when they should be visible disabled. No menu behavior changed in
-this revision. Four decisions need confirmation before Phase 1: the applicability/availability
-split, retiring View in Tab/Window while widening Open File to a parent's best child, restoring
-Add Note/Add Attachment, and omitting Export/Create Bibliography for attachment-only selections.
+**R42 implementation (2026-12-02).** The one-off menu patches are gone from the item context
+menu. `ZoteroPane._itemMenu` now snapshots the selection, derives facts, memoizes named
+capabilities, and resolves one declarative command table with the two-question policy:
+**applicability** (structural; false means omit) and **availability** (transient; false means
+visible and disabled). `ZoteroPane._itemMenuRenderer` projects that model onto static
+`data-item-command` rows, orders them by the registry, generates separators, and leaves
+`.zotero-custom-menu-item` plugin entries alone. An async build token prevents a stale selection
+from opening.
+
+The first behavior slice is in: Add Note and Add Attachment return; Add to Collection, Retrieve
+Metadata, Unrecognize, Reindex, Open File and Show File stay visible disabled when their
+precondition fails; Open File now covers a parent's best child; View in Tab/Window is gone from
+the item context menu; Remove from Collection is visible disabled for an unremovable child; empty
+selections resolve to no commands. `zoteroPaneTest` is 109/109, `itemPaneTest` + `uiCopyTest` are
+102/102, and the truth-table includes regular items, child PDFs, parents with file children,
+linked URLs, empty selections, feeds, multi-select, read-only views and trash. The full suite did
+not complete: `collectionTreeTest`'s My Publications wizard failed with
+`Zotero_Publications_Dialog is not defined` and then cascaded timeouts. That is outside the menu
+change and needs its own triage before it is treated as a product regression. The toolbar locate
+menu still uses the older mutable `ViewOptions` objects; that is the remaining Phase 3 adapter
+along with the real staging-app visual check.
 
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
@@ -154,8 +162,8 @@ Do not treat either as a product failure without new evidence.
 
 **Next, in order.**
 
-1. R42: confirm the four decisions, then Phase 1 (selection snapshot, facts, capabilities and
-   truth-table tests). No one-off menu patch before that switch.
+1. R42: finish the toolbar locate adapter (Phase 3), then run the full suite, inspect the staging
+   app and merge to `citewell`. No one-off menu patch before that merge.
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.

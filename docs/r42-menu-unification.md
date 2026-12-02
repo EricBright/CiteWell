@@ -1,7 +1,8 @@
 # R42: one item-menu policy
 
-**Status:** revised 2026-12-02. Planning only; this revision does not change menu behavior.
-The first bounded fixes are still on the R42 test branch and in `citewell`.
+**Status:** Phase 1 and Phase 2 implemented on `test/r42-unified-menu` on 2026-12-02.
+The item context menu now renders from the model. The toolbar locate adapter, the remaining visual
+check and the merge to `citewell` are still open.
 
 ## What the first draft said
 
@@ -132,7 +133,9 @@ The renderer applies the model to the existing XUL menu:
 This keeps the static XHTML as the view layer. It is lower risk than generating every menu item
 from JavaScript, and it preserves existing l10n, icons, submenus, accesskeys and plugin counts.
 The registry still remains the single source of policy, order and state. A contract test prevents
-the view and registry from drifting.
+the view and registry from drifting. The three locate commands (Open File, View Online, Show File)
+are static rows too; the old dynamic context builder is no longer called. The toolbar locate menu
+still uses the older `ViewOptions` objects and is the remaining Phase 3 adapter.
 
 ### 6. Actions
 
@@ -185,7 +188,7 @@ filesEditable.
 | Open File | selection resolves to a file-backed attachment (child, or a parent's best child) | no path | Current only offers this for a child attachment and hides it when the path is missing. Replaces the parent's mislabelled View in Tab/Window action |
 | Show File | any item | no file-backed child/attachment | Current |
 | View Online | UA | no valid URL | Current hides invalid URL; show disabled |
-| View in Tab/Window | **retired** | — | Remove; the label promises an in-app view but `Zotero.FileHandlers.open()` hands the file to the host (D30). The parent case moves to Open File |
+| View in Tab/Window | **retired from the item menu** | — | The label promises an in-app view but `Zotero.FileHandlers.open()` hands the file to the host (D30). The parent case moves to Open File; the toolbar copy is removed with the Phase 3 adapter |
 | External/Internal Viewer | **retired** | — | `canHandleItem()` already returns false; remove dead rows |
 | PubMed / PMC | toolbar only | no PMID/PMCID | Keep as toolbar-only locate commands |
 | Library Lookup | toolbar only | no resolver | Keep toolbar-only |
@@ -211,31 +214,38 @@ not a command policy; the core menu is unaffected.
 
 Each phase is a layer, not a command. There is no "fix Show File, then fix Find Full Text" branch.
 
-### Phase 0 — decisions
+### Phase 0 — decisions (done 2026-12-02)
 
-Finish the inventory and confirm the four product decisions below. No code.
+The four decisions below are approved.
 
-### Phase 1 — snapshot, facts, capabilities
+### Phase 1 — snapshot, facts, capabilities (done 2026-12-02)
 
-Add the context builder and capability helpers in the existing menu code. Build the truth-table
-tests against plain context objects. No behavior change; this is the test oracle.
+`ZoteroPane._itemMenu.buildContext()` now snapshots the selection and view, derives facts, and
+memoizes the named capabilities. The truth-table tests cover regular items, child PDFs, parents
+with file children, linked URLs, empty selections, feeds, multi-select, read-only views and trash.
 
-### Phase 2 — resolver and static renderer
+### Phase 2 — resolver and static renderer (done 2026-12-02)
 
-Replace the `options` array, `m` index map, and the three `show`/`disable`/`multiple` Sets with the
-resolver and renderer. Add `data-item-command` to every core XHTML item. Switch the item menu in
-one commit. Expected behavior changes are exactly the inventory above.
+The old `options` array, `m` index map and `show`/`disable`/`multiple` Sets are gone from
+`buildItemContextMenu()`. Every static item carries `data-item-command`; the renderer orders
+them, applies labels and disabled state, and generates separators. Add Note and Add Attachment
+return; Add to Collection, Retrieve Metadata, Unrecognize, Reindex and Open File stay visible
+disabled when their precondition fails; Open File now covers a parent's best child.
 
-### Phase 3 — locate adapter and retired features
+### Phase 3 — toolbar locate adapter (remaining)
 
-Replace the mutable `ViewOptions` objects with registry rows and a shared resolver. Remove
-View in Tab/Window, External Viewer and Internal Viewer from both registry and markup. Keep
-PubMed/PMC and Library Lookup toolbar-only.
+The item context menu no longer calls `Zotero_LocateMenu.buildContextMenu()`. The toolbar locate
+menu still uses the mutable `ViewOptions` objects. Replace those with registry rows and a shared
+resolver, remove View in Tab/Window from that surface, and keep PubMed/PMC and Library Lookup
+toolbar-only. This is not a blocker for the item context menu, but it is the remaining half of
+the one-model goal.
 
-### Phase 4 — contract, matrix, visual check
+### Phase 4 — contract, matrix, visual check (in progress)
 
-Run the full truth table and DOM tests, then rebuild the staging app and inspect the menus listed
-below. Merge to `citewell` only after the matrix and the visual check agree.
+The model, DOM contract and separator tests pass. The full suite did not complete:
+`collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
+defined` and cascaded timeouts; that is outside this menu change and needs separate triage. The
+real staging-app visual check is also still open. Merge to `citewell` only after those agree.
 
 ## Tests
 
@@ -273,7 +283,7 @@ Tests stay in the existing suites; no new standalone JS file.
   trash, feed, multi.
 - Targeted menu/item-pane tests pass; `xtask` tests pass; docs checks pass.
 
-## Decisions to confirm
+## Decisions (approved 2026-12-02)
 
 1. **Applicability vs availability.** Accept that context menus omit structurally irrelevant
    commands, while transient failures stay visible and disabled. This is what keeps a context menu
@@ -288,6 +298,17 @@ Tests stay in the existing suites; no new standalone JS file.
 4. **Pure-attachment output commands.** Keep Export and Create Bibliography omitted for an
    attachment-only selection, because neither command can consume an attachment. This is a
    structural omission, not a temporary disable.
+
+## Implementation notes
+
+- `ZoteroPane._itemMenu` is the model and resolver. `ZoteroPane._itemMenuRenderer` is the DOM
+  projection. `ZoteroPane.openSelectedFiles()` and `openSelectedURLs()` are the two new actions;
+  Show File reuses `showItemsInFilesystem()`.
+- The add-attachment submenu listener is now declared once in `zoteroPane.xhtml`; the old
+  per-build listener is gone.
+- `ZoteroPane.buildItemContextMenu()` returns `false` when the selection changes during the async
+  build, and `onItemsContextMenuOpen()` does not open a stale popup.
+- `_itemMenu` and `_itemMenuRenderer` are internal test seams, not a public plugin API.
 
 ## Out of scope
 
