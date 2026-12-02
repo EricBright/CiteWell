@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-01 · branch `citewell` · companion to
+Last updated 2026-12-02 · branch `citewell` · companion to
 [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
 This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -113,6 +113,20 @@ inventory in [r42-menu-unification.md](r42-menu-unification.md): one capability 
 context commands, a visible/disabled/removed test matrix, then a visual check. Do not add another
 one-off menu patch before that inventory.
 
+**R42 plan revision (2026-12-02).** The one-off menu patches are frozen. The revised plan in
+[r42-menu-unification.md](r42-menu-unification.md) replaces the single `visibleFor`/`canRun` sketch
+with a two-question model: **applicability** (structural; false means omit) and **availability**
+(transient; false means visible and disabled). It adds a selection snapshot, memoized capability
+checks, one declarative row per command, a pure resolver, a static-DOM renderer with stable
+`data-item-command` ids, an async build token, and a truth-table plus contract test. The inventory
+also records the regressions the old builder left behind: Add Note and Add Attachment are never
+shown even though both features exist; View in Tab/Window promises an in-app view that
+`Zotero.FileHandlers.open()` sends to the host; Add to Collection, Retrieve Metadata, Unrecognize,
+Reindex and Open File disappear when they should be visible disabled. No menu behavior changed in
+this revision. Four decisions need confirmation before Phase 1: the applicability/availability
+split, retiring View in Tab/Window while widening Open File to a parent's best child, restoring
+Add Note/Add Attachment, and omitting Export/Create Bibliography for attachment-only selections.
+
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
 `d42808872ad7bd354cc45dd83afabb29c2a06d7ab9d14589ae10df33a1f42244`, zsync SHA-1
@@ -140,11 +154,13 @@ Do not treat either as a product failure without new evidence.
 
 **Next, in order.**
 
-1. Screenshots and README polish.
-2. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
+1. R42: confirm the four decisions, then Phase 1 (selection snapshot, facts, capabilities and
+   truth-table tests). No one-off menu patch before that switch.
+2. Screenshots and README polish.
+3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
-3. Re-audit the batch-edit entry only if it fails outside a full-suite run.
-4. R12 and R42 are the next roadmap outcomes; screenshots/AppStream are deferred until the screenshot slot. R43–R45 are the remaining HIG follow-ups.
+4. Re-audit the batch-edit entry only if it fails outside a full-suite run.
+5. R12 is the other next roadmap outcome; R43–R45 are the remaining HIG follow-ups.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.

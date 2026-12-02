@@ -42,7 +42,7 @@ Completed outcomes, kept for context.
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
 | R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |
-| R42 | Menu stability: shared commands stay visible, unavailable actions are disabled ([plan](docs/r42-menu-unification.md)) | **In progress 2026-12-01.** The bounded global-command slice is on the test branch; item-context commands still need one capability model | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; the R42 command matrix and runtime menu tests pass |
+| R42 | Menu stability: shared commands stay visible, unavailable actions are disabled ([plan](docs/r42-menu-unification.md)) | **In progress 2026-12-02.** The bounded global-command slice is merged. The item-menu inventory and two-predicate model are drafted; implementation starts with the selection snapshot and resolver | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; the R42 command matrix and runtime menu tests pass |
 
 ## Later
 
