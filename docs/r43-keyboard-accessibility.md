@@ -1,7 +1,7 @@
 # R43: keyboard and accessibility pass
 
-**Status:** final plan, 2026-12-02. Planning only; no shortcut or accessibility behaviour has
-changed. Development branch: `test/r43-keyboard-accessibility`.
+**Status:** Phase 1 implemented, 2026-12-02. Phase 2 focus work and the Orca pass remain.
+Development branch: `test/r43-keyboard-accessibility`.
 
 ## Why this exists
 
@@ -276,6 +276,35 @@ KDE-first is the approved direction. These are the plan's defaults:
 6. **Browser content:** Firefox conventions inside the Browse tab; CiteWell app shortcuts never
    fire there.
 7. **Access keys:** not user-assignable; localized and unique per scope; no coverage target.
+
+## Phase 1 implementation (2026-12-02)
+
+Implemented on `test/r43-keyboard-accessibility`:
+
+- `Zotero.Keys` now parses and matches full sequences (`Ctrl+N`, `Ctrl+Shift+N`,
+  `Ctrl+Shift+Comma`, `F3`, punctuation and function keys) instead of assuming `Ctrl+Shift` plus
+  one letter. Legacy single-letter preferences are still read.
+- `resource/keyboard/kde-shortcuts.json` records the KDE Frameworks 6 profile, source and retrieval
+  date. A test loads it; it is the reviewable version pin, not a second runtime key table.
+- New Item is `Ctrl+N`; New Collection is `Ctrl+Shift+N` and is handled in app chrome only. Existing
+  `newItem` preference values of `N` map to `Ctrl+N`, avoiding the old collision.
+- Settings uses `Ctrl+Shift+Comma` through the app-level keyboard capture, keyed by physical
+  `Comma`, because the shifted character is layout-dependent. A synthetic-key test verifies the
+  route without opening the Settings window.
+- Find Next is `F3` only; `Ctrl+G` is removed. Advanced Search no longer has a default shortcut
+  because `Ctrl+Shift+F` is KDE Full Screen.
+- The Preferences editor now accepts full sequences, exposes New Collection, Toggle Read, Save to
+  Zotero and Show Tabs Menu, and normalizes input on blur. Changes still take effect after restart.
+- Tests cover sequence normalization, the KDE profile, the key map, every editor field, the
+  Settings capture route and the XUL `accel` modifier. Full suite: **2773/2773** (`CI=1 -r 2`).
+
+Still open for Phase 2/4:
+
+- the real-key `F10`/`Menu`/`Shift+F10` and focus-order pass;
+- visible focus in light, dark and high-contrast themes;
+- dialog focus return and keyboard traps;
+- Orca speech for names, roles and states;
+- the runtime context matrix for browser content and app chrome.
 
 ## Out of scope
 
