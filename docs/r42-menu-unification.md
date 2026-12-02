@@ -1,8 +1,8 @@
 # R42: one item-menu policy
 
 **Status:** Phases 1–3 implemented on `test/r42-unified-menu` on 2026-12-02. The item context
-menu and the toolbar locate menu now use declarative command rows. The remaining evidence is the
-real staging-app visual check and a clean full-suite run.
+menu and the toolbar locate menu now use declarative command rows. The staging-app visual check
+passed for a book and a child PDF attachment; a clean full-suite run is still open.
 
 ## What the first draft said
 

@@ -1284,6 +1284,8 @@ describe("ZoteroPane", function () {
 				let recognize = menu.querySelector('[data-item-command="item.recognizePDF"]');
 				assert.isFalse(recognize.hidden, "Retrieve Metadata stays visible for a child PDF");
 				assert.isTrue(recognize.disabled, "Retrieve Metadata is disabled for a child PDF");
+				let createParent = menu.querySelector('[data-item-command="item.createParent"]');
+				assert.isTrue(createParent.hidden, "Create Parent Item is omitted for a child attachment");
 			}
 			finally {
 				await item.eraseTx();

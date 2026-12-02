@@ -136,8 +136,9 @@ runner only adds `-ZoteroAutomatedTest` when `CI=1`; without it the first Public
 runs, and with `CI=1` that first test skips but the other three still fail. They open
 `publicationsDialog.xhtml`, which reports `Zotero_Publications_Dialog is not defined` and leaves
 the wizard uninitialized; the failure then cascades into timeouts. This is outside the menu
-change and needs its own triage before it is treated as a product regression. The remaining R42
-evidence is a real staging-app visual check and a clean full-suite run.
+change and needs its own triage before it is treated as a product regression. The staging-app
+visual check passed for a book and a child PDF attachment; the remaining R42 evidence is a clean
+full-suite run.
 
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
@@ -166,8 +167,8 @@ Do not treat either as a product failure without new evidence.
 
 **Next, in order.**
 
-1. R42: run the full suite, inspect the staging app and merge to `citewell`. No one-off menu
-   patch before that merge.
+1. R42: get a clean full-suite run and merge to `citewell`. The staging-app visual check is done;
+   no one-off menu patch before that merge.
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
