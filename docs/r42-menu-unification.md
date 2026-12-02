@@ -1,8 +1,8 @@
 # R42: one item-menu policy
 
-**Status:** Complete on `test/r42-unified-menu` on 2026-12-02. The item context menu and the
-toolbar locate menu use declarative command rows. The staging-app visual check passed and the full
-suite is **2768/2768** with `CI=1` and `-r 2`.
+**Status:** Complete and released as **2026.12.02.000** on 2026-12-02. The item context menu and
+the toolbar locate menu use declarative command rows. The staging-app visual check passed and the
+full suite is **2768/2768** with `CI=1` and `-r 2`.
 
 ## What the first draft said
 

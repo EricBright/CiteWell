@@ -150,6 +150,16 @@ existing `Zotero.CiteWell` helper; the root `data-l10n-id` is gone. Publications
 with `CI=1` and `-r 2`: two UI-focus flakes (browse picker and tag selector) passed on retry, and
 the earlier agent-pane flake also passed on the clean rerun.
 
+**Release 2026.12.02.000 (2026-12-02).** Published from `ac1653e02`; tag and repository source
+match. This is the R42 menu-unification release plus the app-owned dialog-title fix. The AppImage
+is **101 files / 114.93 MiB** squashfs, size `121461240` bytes, SHA-256
+`2881c0f5b2576d3007840f5e890302b3bfe023f1096d1cd337f5f4e379b83482`; zsync SHA-1
+`5d3321dc2939fd55f96c6b0c42542a4fa12fc0e5`, zsync SHA-256
+`4a07e6246abe95b1f4731154a7cfffdaedfe8f1e74e1610595d2f95e4683579c`. `latest` is
+`v2026.12.02.000` and `latest/download/CiteWell-x86_64.AppImage.zsync` resolves. Full suite:
+**2768/2768** with `CI=1 -r 2`; visual check passed for the book and child-PDF menus. Version is
+back to `2026.12.02.SOURCE`; the post-release version commit is `b464891e7`.
+
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
 `d42808872ad7bd354cc45dd83afabb29c2a06d7ab9d14589ae10df33a1f42244`, zsync SHA-1
