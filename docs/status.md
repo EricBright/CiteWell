@@ -113,6 +113,15 @@ The same release fixes a real dialog bug found during verification. The HIG titl
 
 Verification: full suite **2768/2768** with `CI=1 -r 2`; `zoteroPaneTest` **110/110**; `itemPaneTest` **74/74**; `uiCopyTest` **28/28**; visual check for the book and child-PDF menus; `xtask` 16/16 and all data/doc gates pass. Release `v2026.12.02.000` is published from `ac1653e02`: AppImage **101 files / 114.93 MiB** squashfs, size `121461240`, SHA-256 `2881c0f5b2576d3007840f5e890302b3bfe023f1096d1cd337f5f4e379b83482`; zsync SHA-1 `5d3321dc2939fd55f96c6b0c42542a4fa12fc0e5`, zsync SHA-256 `4a07e6246abe95b1f4731154a7cfffdaedfe8f1e74e1610595d2f95e4683579c`. `latest` and the zsync URL resolve. Version is back to `2026.12.02.SOURCE`; post-release version commit `b464891e7`. Previous release details live in the GitHub release history.
 
+**R43 planning (2026-12-02).** The audit-first plan is in
+[r43-keyboard-accessibility.md](r43-keyboard-accessibility.md), on branch
+`test/r43-keyboard-accessibility`. It separates standard shortcuts (KDE defaults or documented
+deviations), app-specific shortcuts (user-assignable), access keys (localized, unique per scope,
+not user-assignable) and Plasma global shortcuts (not ours). No shortcut or access key has been
+assigned yet. Phase 0 is the inventory and runtime probe of `F10`, `Menu`/`Shift+F10`, focus,
+access keys and Orca. Open decisions: keep `Ctrl+,` for Settings or migrate to the KDE default
+`Ctrl+Shift+Comma`; editor scope; explicit localized access keys vs an allocator.
+
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
