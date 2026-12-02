@@ -93,85 +93,30 @@ present as a draft in all eight locales. Upstream locale files are untouched. `v
 requires the fallback, `preferences_advancedTest` resolves the rendered label, and `uiCopyTest`
 checks the key in every maintained locale.
 
-**HIG copy and R10 (2026-12-01).** The file locator now uses its own title; About, Confirm Action,
-Merge Items, Quick Copy Site Editor and Publications carry app-owned Fluent titles; the Mendeley
-importer label uses U+2026; and the two data-directory messages say CiteWell. These resolve through
-`Zotero.CiteWell.getString()` and `citewell.ftl`, not a global override. The desktop entry now has
-`GenericName`, `Keywords` and `StartupNotify`, a CiteWell `Comment`, and a valid MIME list. D73
-records the documentation boundary: upstream Zotero references stay, app-self references do not.
-`uiCopyTest` passes 27/27.
+**HIG copy and R10 (2026-12-01; dialog titles corrected 2026-12-02).** The file locator now uses
+its own title; About, Confirm Action, Merge Items, Quick Copy Site Editor and Publications carry
+app-owned titles; the Mendeley importer label uses U+2026; and the two data-directory messages say
+CiteWell. These resolve through `Zotero.CiteWell.getString()` and `citewell.ftl`, not a global
+override. The desktop entry now has `GenericName`, `Keywords` and `StartupNotify`, a CiteWell
+`Comment`, and a valid MIME list. D73 records the documentation boundary: upstream Zotero
+references stay, app-self references do not. `uiCopyTest` passes 28/28.
 
 **Data-directory safety (2026-12-01).** Ported upstream `d434694a0`: a data directory inside
 the installation directory is refused in the picker and at startup, independently of the
 cloud-storage warning preference. `choose(true)` force-quits after a safe replacement, and
 `-datadir` unsafe paths alert and quit. New messages live in all eight app-owned `citewell.ftl`
-files. `dataDirectoryTest` + `uiCopyTest` pass 44/44; migration logic is unchanged.
+files. `dataDirectoryTest` and `uiCopyTest` pass; migration logic is unchanged.
 
-**R42 menu planning (2026-12-01).** The bounded global-command slice and the item-menu corrections
-are on `test/r42-menu-stability`; they are not a unified policy yet. Tomorrow starts with the
-inventory in [r42-menu-unification.md](r42-menu-unification.md): one capability model for item
-context commands, a visible/disabled/removed test matrix, then a visual check. Do not add another
-one-off menu patch before that inventory.
+**R42 complete; release 2026.12.02.000 (2026-12-02).** The item context menu and the sidebar locate menu now share one model: a selection snapshot, memoized capabilities, one declarative command table, and a renderer over stable `data-item-command` rows. Applicability decides omission; availability decides visible-disabled state. Add Note and Add Attachment are back, Open File covers a parent's best child, View in Tab/Window is gone, and the sidebar offers Open File, View Online, PubMed, PubMed Central and Library Lookup before the dynamic engines. The plan and inventory are in [r42-menu-unification.md](r42-menu-unification.md).
 
-**R42 implementation (2026-12-02).** The one-off menu patches are gone from the item context
-menu. `ZoteroPane._itemMenu` now snapshots the selection, derives facts, memoizes named
-capabilities, and resolves one declarative command table with the two-question policy:
-**applicability** (structural; false means omit) and **availability** (transient; false means
-visible and disabled). `ZoteroPane._itemMenuRenderer` projects that model onto static
-`data-item-command` rows, orders them by the registry, generates separators, and leaves
-`.zotero-custom-menu-item` plugin entries alone. An async build token prevents a stale selection
-from opening.
+The same release fixes a real dialog bug found during verification. The HIG title pass had put `data-l10n-id` and `data-l10n-attrs="title"` on the `<window>` root; Fluent localised the root's text and wiped the dialog children. About, Confirm Action, Merge Items, Quick Copy Site Editor and Publications now set their titles through `Zotero.CiteWell.setWindowTitle()`, and the root Fluent attributes are gone.
 
-The first behavior slice is in: Add Note and Add Attachment return; Add to Collection, Retrieve
-Metadata, Unrecognize, Reindex, Open File and Show File stay visible disabled when their
-precondition fails; Open File now covers a parent's best child; View in Tab/Window is gone from
-the item context menu; Remove from Collection is visible disabled for an unremovable child; empty
-selections resolve to no commands. The sidebar locate menu is now a small `LocateCommands` table
-too: View Online, PubMed, PubMed Central and Library Lookup, followed by the dynamic locate
-engines and Manage Lookup Engines. The old mutable `ViewOptions` objects and in-app View in
-Tab/Window commands are gone. `zoteroPaneTest` is 110/110, `itemPaneTest` is 74/74 and
-`uiCopyTest` is 28/28; the truth-table includes regular items, child PDFs, parents with file
-children, linked URLs, empty selections, feeds, multi-select, read-only views and trash. The full suite is not clean. The
-runner only adds `-ZoteroAutomatedTest` when `CI=1`; without it the first Publications test also
-runs, and with `CI=1` that first test skips but the other three still fail. They open
-`publicationsDialog.xhtml`, which reports `Zotero_Publications_Dialog is not defined` and leaves
-the wizard uninitialized; the failure then cascades into timeouts. This is outside the menu
-change and needs its own triage before it is treated as a product regression. The staging-app
-visual check passed for a book and a child PDF attachment; the remaining R42 evidence is a clean
-full-suite run.
-
-**Publications dialog fix (2026-12-02).** The My Publications tests were right: the dialog really
-was blank. The HIG title work had put `data-l10n-id="dialog-publications-title"` and
-`data-l10n-attrs="title"` on the `<window>` root. Fluent then localised the root's text and wiped
-its children. The same pattern was present on About, Confirm Action, Merge Items and Quick Copy
-Site Editor. App-owned titles now use `Zotero.CiteWell.setWindowTitle(window, key)` from the
-existing `Zotero.CiteWell` helper; the root `data-l10n-id` is gone. Publications tests 3/3 pass
-(plus the intentionally skipped first one), `uiCopyTest` 28/28. The full suite is **2768/2768**
-with `CI=1` and `-r 2`: two UI-focus flakes (browse picker and tag selector) passed on retry, and
-the earlier agent-pane flake also passed on the clean rerun.
-
-**Release 2026.12.02.000 (2026-12-02).** Published from `ac1653e02`; tag and repository source
-match. This is the R42 menu-unification release plus the app-owned dialog-title fix. The AppImage
-is **101 files / 114.93 MiB** squashfs, size `121461240` bytes, SHA-256
-`2881c0f5b2576d3007840f5e890302b3bfe023f1096d1cd337f5f4e379b83482`; zsync SHA-1
-`5d3321dc2939fd55f96c6b0c42542a4fa12fc0e5`, zsync SHA-256
-`4a07e6246abe95b1f4731154a7cfffdaedfe8f1e74e1610595d2f95e4683579c`. `latest` is
-`v2026.12.02.000` and `latest/download/CiteWell-x86_64.AppImage.zsync` resolves. Full suite:
-**2768/2768** with `CI=1 -r 2`; visual check passed for the book and child-PDF menus. Version is
-back to `2026.12.02.SOURCE`; the post-release version commit is `b464891e7`.
-
-**Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
-match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256
-`d42808872ad7bd354cc45dd83afabb29c2a06d7ab9d14589ae10df33a1f42244`, zsync SHA-1
-`af96cb2efe4ce885d9ff1dbc47a3d9f1f672594b`; `latest` and the zsync URL resolve. The release carries
-the R42 first slice, attachment preview removal, host-only Open File, disabled inapplicable menu
-actions, and parent View Online removal. Targeted gate 208/208; `xtask` 16/16; full 2725 suite not
-rerun. Version is back to `2026.12.01.SOURCE`.
+Verification: full suite **2768/2768** with `CI=1 -r 2`; `zoteroPaneTest` **110/110**; `itemPaneTest` **74/74**; `uiCopyTest` **28/28**; visual check for the book and child-PDF menus; `xtask` 16/16 and all data/doc gates pass. Release `v2026.12.02.000` is published from `ac1653e02`: AppImage **101 files / 114.93 MiB** squashfs, size `121461240`, SHA-256 `2881c0f5b2576d3007840f5e890302b3bfe023f1096d1cd337f5f4e379b83482`; zsync SHA-1 `5d3321dc2939fd55f96c6b0c42542a4fa12fc0e5`, zsync SHA-256 `4a07e6246abe95b1f4731154a7cfffdaedfe8f1e74e1610595d2f95e4683579c`. `latest` and the zsync URL resolve. Version is back to `2026.12.02.SOURCE`; post-release version commit `b464891e7`. Previous release details live in the GitHub release history.
 
 **Known failures.** Two entries remain, both documented in
 [failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
 writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
-batch-edit focus flake (passes isolated and `itemPaneTest` 73/73; timed out once in a full run).
+batch-edit focus flake (passes isolated and `itemPaneTest` 74/74; timed out once in a full run).
 Do not treat either as a product failure without new evidence.
 
 **Fresh-session gotchas.**

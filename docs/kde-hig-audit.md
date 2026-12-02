@@ -80,11 +80,11 @@ behaviour change; **C** is a project.
 |---|---|---|---|
 | One button label uses three periods instead of `…` | Ellipses, symbols | `integration.mendeleyImport.openImporter` (`zotero.properties:922`); resolved by the app-owned override 2026-12-01 | A |
 | One window has the wrong title: the file locator says "CiteWell Preferences" | Window titles | `locateManager.xhtml:35` used `&zotero.preferences.title;`; fixed 2026-12-01 | A |
-| Five live dialogs had no title: About, hard confirmation, Merge, Quick Copy site editor, Publications | Window titles | App-owned Fluent titles added 2026-12-01; "Libraries to Sync" was stale because sync was removed | A |
+| Five live dialogs had no title: About, hard confirmation, Merge, Quick Copy site editor, Publications | Window titles | App-owned titles now use `Zotero.CiteWell.setWindowTitle()`; the first root-Fluent attempt blanked the dialogs and was corrected 2026-12-02. "Libraries to Sync" was stale because sync was removed | A |
 | Confirmation text addresses the person: "Are you sure you want to…" (about 20 strings) | Mood and tone | Live en-US/en-GB keys rewritten as direct action prompts 2026-12-01; other locales remain upstream translation data | A |
 | Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | The cited account pane has been removed; no live occurrence was found in this batch | Stale |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
-| Irrelevant menu items are hidden rather than disabled | Menus are static | First R42 slice keeps 15 global library commands visible and disables them outside the library; reader View/Go, note-shared and dynamic copy items remain the recorded divergence | B |
+| Irrelevant menu items are hidden rather than disabled | Menus are static | R42 completed 2026-12-02: shared library commands remain visible outside the library, and item/sidebar commands use applicability plus visible-disabled availability. Reader View/Go, note-shared and dynamic copy items remain outside R42 | B |
 | The item list has no alternating row shading | Lists and grids | No `nth-child` striping outside the citation dialog | B |
 | 30 standard prompt calls remain (12 `confirm`, 10 `alert`, 6 `confirmEx`, 1 `prompt`, 1 `confirmCheck`), plus two `window.prompt` | Minimize dialogs | `grep Services.prompt` across `chrome/content/zotero` | C |
 | Second-person instructions in about 167 string lines | Mood and tone | `zotero.properties` | C, with eight-locale cost |
@@ -185,9 +185,9 @@ Suggested order, smallest first:
 2. **Copy batch:** the ASCII ellipsis and dialog titles are fixed (2026-12-01); the remaining
    confirmation rewrites are still deferred because they touch eight locales.
 3. **One decision:** move the connector from Advanced to Integrations, or record why not.
-4. **Menu stability (R42):** keep shared commands visible and disable unavailable actions
-   instead of hiding whole menu classes. **Keyboard/accessibility (R43), row shading (R44) and
-   Config Editor placement (R45)** follow; dialog minimization, broad second-person copy and
-   system icons remain deliberate deferrals.
+4. **Menu stability (R42): done 2026-12-02.** Shared commands stay visible and unavailable
+   actions disable instead of hiding whole menu classes. **Keyboard/accessibility (R43), row
+   shading (R44) and Config Editor placement (R45)** follow; dialog minimization, broad
+   second-person copy and system icons remain deliberate deferrals.
 
 *For the full documentation index, see [index.md](index.md).*

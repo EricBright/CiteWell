@@ -240,13 +240,12 @@ PubMed Central, Library Lookup, then the dynamic locate engines and Manage Looku
 context menu's locate rows remain in the item registry. `buildContextMenu()` is retained only for
 compatibility with the old test; it renders no toolbar-only commands.
 
-### Phase 4 — contract, matrix, visual check (in progress)
+### Phase 4 — contract, matrix, visual check (done 2026-12-02)
 
-The model, DOM contract, separator and locate-row tests pass. The full suite is not clean:
-`collectionTreeTest`'s Publications wizard tests fail with `Zotero_Publications_Dialog is not
-defined` and cascade into timeouts. With `CI=1` the first, explicitly skipped test does skip; the
-other three are unguarded and fail. The dialog failure is outside this menu change and needs its
-own triage. The real staging-app visual check is also still open. Merge to `citewell` after those agree.
+The model, DOM contract, separator and locate-row tests pass. The staging-app visual check passed
+for a book and a child PDF attachment. The Publications dialog failure was traced to app-owned
+`data-l10n-id` on the `<window>` root; the title helper fix restores its children. Full suite:
+**2768/2768** with `CI=1` and `-r 2`. Merged to `citewell` and released as **2026.12.02.000**.
 
 ## Tests
 
