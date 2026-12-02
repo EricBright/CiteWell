@@ -206,6 +206,25 @@ are still open.
 - Ensure the default button, cancel path, checkboxes, radios and toggles work from the keyboard.
 - Preserve the existing focus-ring mixins and test them in light, dark and high-contrast schemes.
 
+## Phase 2 audit (2026-12-02)
+
+The keyboard-context path is already implemented in the virtualized table: `ContextMenu` or
+`Shift+F10` calls the item context-menu handler. A new test selects a row, sends the key, and
+asserts that the handler is called. No product change was needed.
+
+Already covered by existing tests:
+
+- tab and Shift+Tab order across the main pane (`#focus`);
+- item-menu rendering and context-menu construction;
+- Settings from `Ctrl+Shift+Comma` (app capture route).
+
+Still open:
+
+- real-key `F10`/`Alt` menubar access;
+- focus visibility in light, dark and high-contrast themes;
+- dialog focus return and keyboard traps;
+- Orca speech for names, roles and states.
+
 ## Phase 3 — access keys and localization
 
 - Start with the top-level menubar and the highest-frequency menus.
@@ -296,7 +315,8 @@ Implemented on `test/r43-keyboard-accessibility`:
 - The Preferences editor now accepts full sequences, exposes New Collection, Toggle Read, Save to
   Zotero and Show Tabs Menu, and normalizes input on blur. Changes still take effect after restart.
 - Tests cover sequence normalization, the KDE profile, the key map, every editor field, the
-  Settings capture route and the XUL `accel` modifier. Full suite: **2773/2773** (`CI=1 -r 2`).
+  Settings capture route, the XUL `accel` modifier and Shift+F10 context-menu routing. Full suite:
+  **2774/2774** (`CI=1 -r 2`).
 
 Still open for Phase 2/4:
 

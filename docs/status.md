@@ -120,8 +120,8 @@ Verification: full suite **2768/2768** with `CI=1 -r 2`; `zoteroPaneTest` **110/
 profile, the Browse tab keeps Firefox keys, menus/dialogs own local keys, and Plasma keeps `Meta`.
 `Zotero.Keys` now handles full sequences; the Preferences editor accepts them; New Item is
 `Ctrl+N`; New Collection is `Ctrl+Shift+N`; Settings is `Ctrl+Shift+Comma`; Find Next is `F3`;
-`Ctrl+G` and the Advanced Search default are removed. The full suite passes **2773/2773**
-(`CI=1 -r 2`). Still open: real-key
+`Ctrl+G` and the Advanced Search default are removed. The full suite passes **2774/2774**
+(`CI=1 -r 2`); the keyboard context-menu path now has a dedicated Shift+F10 test. Still open: real-key
 `F10`/`Menu`/`Shift+F10`, focus order/visibility, dialog focus return, the runtime context matrix
 and Orca speech.
 
