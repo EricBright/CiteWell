@@ -235,8 +235,8 @@ disabled when their precondition fails; Open File now covers a parent's best chi
 ### Phase 3 — toolbar locate adapter (done 2026-12-02)
 
 `locateMenu.js` no longer has the mutable `ViewOptions` objects or the in-app View in Tab/Window
-commands. The sidebar locate menu renders `LocateCommands` rows: View Online, PubMed, PubMed
-Central, Library Lookup, then the dynamic locate engines and Manage Lookup Engines. The item
+commands. The sidebar locate menu renders `LocateCommands` rows: Open File, View Online, PubMed,
+PubMed Central, Library Lookup, then the dynamic locate engines and Manage Lookup Engines. The item
 context menu's locate rows remain in the item registry. `buildContextMenu()` is retained only for
 compatibility with the old test; it renders no toolbar-only commands.
 
