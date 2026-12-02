@@ -798,7 +798,424 @@ describe("ZoteroPane", function () {
 		});
 	});
 	
+	describe("#_itemMenu", function () {
+		function commandStates(model) {
+			let states = {};
+			for (let group of model) {
+				for (let item of group.items) {
+					states[item.id] = item.disabled ? "disabled" : "enabled";
+				}
+			}
+			return states;
+		}
+
+		function makeViewRow(overrides = {}) {
+			let flags = Object.assign({
+				editable: true,
+				filesEditable: true,
+				isTrash: false,
+				isFeeds: false,
+				isFeed: false,
+				isDuplicates: false,
+				isPublications: false,
+				isRecentlyRead: false,
+				isCollection: false,
+				isSearch: false,
+				isLibrary: false,
+				isGroup: false,
+				isShare: false,
+				isBucket: false,
+				isUnfiled: false,
+				isRetracted: false,
+			}, overrides);
+			return {
+				id: flags.id || "r42-view",
+				editable: flags.editable,
+				filesEditable: flags.filesEditable,
+				isTrash: () => flags.isTrash,
+				isFeeds: () => flags.isFeeds,
+				isFeed: () => flags.isFeed,
+				isFeedsOrFeed: () => flags.isFeeds || flags.isFeed,
+				isDuplicates: () => flags.isDuplicates,
+				isPublications: () => flags.isPublications,
+				isRecentlyRead: () => flags.isRecentlyRead,
+				isCollection: () => flags.isCollection,
+				isSearch: () => flags.isSearch,
+				isLibrary: () => flags.isLibrary,
+				isGroup: () => flags.isGroup,
+				isShare: () => flags.isShare,
+				isBucket: () => flags.isBucket,
+				isUnfiled: () => flags.isUnfiled,
+				isRetracted: () => flags.isRetracted,
+			};
+		}
+
+		async function resolveSelection(items) {
+			await selectLibrary(win);
+			await zp.selectItems(items.map(item => item.id));
+			let ctx = await zp._itemMenu.buildContext();
+			let model = await zp._itemMenu.resolve(ctx);
+			return { ctx, model, states: commandStates(model) };
+		}
+
+		async function resolveContext(items, rows) {
+			let ctx = await zp._itemMenu.buildContext({ items, rows });
+			let model = await zp._itemMenu.resolve(ctx);
+			return { ctx, model, states: commandStates(model) };
+		}
+
+		it("should derive regular-item facts and resolve one policy model", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			item.setField("DOI", "10.1234/r42");
+			await item.saveTx();
+			try {
+				let { ctx, model, states } = await resolveSelection([item]);
+				assert.equal(ctx.facts.count, 1);
+				assert.isTrue(ctx.facts.allRegular);
+				assert.isTrue(ctx.facts.itemFacts[0].isBook);
+				assert.isTrue(ctx.facts.sameLibrary);
+				assert.deepEqual(
+					model.map(group => group.group),
+					["open", "create", "locate", "organize", "output"]
+				);
+				assert.equal(states["item.addNote"], "enabled");
+				assert.equal(states["item.addAttachments"], "enabled");
+				assert.equal(states["item.findFile"], "enabled");
+				assert.equal(states["item.showFile"], "disabled");
+				assert.equal(states["item.duplicateAndConvert"], "enabled");
+				assert.equal(states["item.duplicateItem"], "enabled");
+				assert.equal(states["item.exportItems"], "enabled");
+				assert.equal(states["item.createBib"], "enabled");
+				assert.equal(states["item.loadReport"], "enabled");
+				assert.isUndefined(states["item.openFile"]);
+				assert.isUndefined(states["item.viewOnline"]);
+				assert.isUndefined(states["item.viewInTab"]);
+				assert.isUndefined(states["item.mergeItems"]);
+				assert.isUndefined(states["item.recognizePDF"]);
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should resolve a child PDF and its parent as file targets", async function () {
+			let parent = await createDataObject("item", { itemType: "book" });
+			let attachment = await importFileAttachment("test.pdf", { parentID: parent.id });
+			try {
+				let parentResult = await resolveSelection([parent]);
+				assert.equal(parentResult.states["item.openFile"], "enabled");
+				assert.equal(parentResult.states["item.showFile"], "enabled");
+				assert.equal(parentResult.states["item.findFile"], "disabled");
+				assert.isUndefined(parentResult.states["item.viewOnline"]);
+				assert.isUndefined(parentResult.states["item.viewInTab"]);
+
+				let childResult = await resolveSelection([attachment]);
+				assert.equal(childResult.states["item.openFile"], "enabled");
+				assert.equal(childResult.states["item.showFile"], "enabled");
+				assert.equal(childResult.states["item.recognizePDF"], "disabled");
+				assert.equal(childResult.states["item.moveToTrash"], "enabled");
+				assert.isUndefined(childResult.states["item.viewOnline"]);
+				assert.isUndefined(childResult.states["item.findFile"]);
+				assert.isUndefined(childResult.states["item.createParent"]);
+				assert.isUndefined(childResult.states["item.exportItems"]);
+				assert.isUndefined(childResult.states["item.createBib"]);
+			}
+			finally {
+				await parent.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should resolve a linked URL as View Online but not Open File", async function () {
+			let parent = await createDataObject("item", { itemType: "book" });
+			let link = await Zotero.Attachments.linkFromURL({
+				url: "https://example.com/r42",
+				parentItemID: parent.id,
+				title: "R42 link",
+			});
+			try {
+				let { states } = await resolveSelection([link]);
+				assert.equal(states["item.viewOnline"], "enabled");
+				assert.equal(states["item.showFile"], "disabled");
+				assert.isUndefined(states["item.openFile"]);
+				assert.isUndefined(states["item.findFile"]);
+				assert.isUndefined(states["item.exportItems"]);
+				assert.isUndefined(states["item.createBib"]);
+			}
+			finally {
+				await parent.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should reduce a non-item selection to no commands outside trash", async function () {
+			let collection = new Zotero.Collection();
+			let row = makeViewRow({ id: "r42-collection", isCollection: true });
+			let { ctx, model } = await resolveContext([collection], [row]);
+			assert.isTrue(ctx.facts.containsCollectionOrSearch);
+			assert.lengthOf(model, 0);
+		});
+
+		it("should resolve an empty selection to no commands", async function () {
+			let row = makeViewRow({ id: "r42-empty", isLibrary: true });
+			let { ctx, model } = await resolveContext([], [row]);
+			assert.equal(ctx.facts.count, 0);
+			assert.lengthOf(model, 0);
+		});
+
+		it("should keep only feed commands in a feed view", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			try {
+				let row = makeViewRow({
+					id: "r42-feed",
+					isFeed: true,
+					editable: true,
+					filesEditable: false,
+				});
+				let { states } = await resolveContext([item], [row]);
+				assert.equal(states["item.toggleRead"], "enabled");
+				assert.equal(states["item.showFile"], "disabled");
+				assert.isUndefined(states["item.addNote"]);
+				assert.isUndefined(states["item.addAttachments"]);
+				assert.isUndefined(states["item.findFile"]);
+				assert.isUndefined(states["item.addToCollection"]);
+				assert.isUndefined(states["item.moveToTrash"]);
+				assert.isUndefined(states["item.exportItems"]);
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should resolve multi-item commands without per-item duplication", async function () {
+			let item1 = await createDataObject("item", { itemType: "book" });
+			let item2 = await createDataObject("item", { itemType: "book" });
+			try {
+				let row = makeViewRow({ id: "r42-multi", isLibrary: true });
+				let { ctx, states } = await resolveContext([item1, item2], [row]);
+				assert.equal(ctx.facts.count, 2);
+				assert.isTrue(ctx.facts.allRegular);
+				assert.equal(states["item.mergeItems"], "enabled");
+				assert.equal(states["item.relateItems"], "enabled");
+				assert.equal(states["item.exportItems"], "enabled");
+				assert.equal(states["item.createBib"], "enabled");
+				assert.equal(states["item.loadReport"], "enabled");
+				assert.equal(states["item.showFile"], "disabled");
+				assert.isUndefined(states["item.addNote"]);
+				assert.isUndefined(states["item.duplicateItem"]);
+				assert.isUndefined(states["item.openFile"]);
+			}
+			finally {
+				await item1.eraseTx();
+				await item2.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should keep command ids and capability names consistent", function () {
+			let menu = zp._itemMenu;
+			let ids = menu.COMMANDS.map(command => command.id);
+			assert.equal(new Set(ids).size, ids.length);
+			for (let command of menu.COMMANDS) {
+				assert.ok(command.group, command.id);
+				assert.isFunction(command.applies, command.id);
+				if (command.capability) {
+					assert.include(menu.CAPABILITY_NAMES, command.capability, command.id);
+				}
+			}
+		});
+
+		it("should keep edit commands visible disabled in a read-only view", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			try {
+				let row = makeViewRow({
+					id: "r42-read-only",
+					isCollection: true,
+					editable: false,
+					filesEditable: false,
+				});
+				let { ctx, states } = await resolveContext([item], [row]);
+				assert.isFalse(ctx.view.editable);
+				assert.equal(states["item.showInLibrary"], "enabled");
+				assert.equal(states["item.addNote"], "disabled");
+				assert.equal(states["item.addAttachments"], "disabled");
+				assert.equal(states["item.findFile"], "disabled");
+				assert.equal(states["item.addToCollection"], "disabled");
+				assert.equal(states["item.removeItems"], "disabled");
+				assert.equal(states["item.duplicateItem"], "disabled");
+				assert.equal(states["item.duplicateAndConvert"], "disabled");
+				assert.equal(states["item.moveToTrash"], "disabled");
+				assert.equal(states["item.showFile"], "disabled");
+				assert.equal(states["item.exportItems"], "enabled");
+				assert.equal(states["item.createBib"], "enabled");
+				assert.equal(states["item.loadReport"], "enabled");
+				assert.isUndefined(states["item.openFile"]);
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should omit edit commands and resolve restore/delete in trash", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			item.deleted = true;
+			await item.saveTx();
+			try {
+				let row = makeViewRow({
+					id: "r42-trash",
+					isTrash: true,
+					editable: false,
+					filesEditable: false,
+				});
+				let { states } = await resolveContext([item], [row]);
+				assert.equal(states["item.restoreToLibrary"], "enabled");
+				assert.equal(states["item.deleteFromLibrary"], "enabled");
+				assert.isUndefined(states["item.moveToTrash"]);
+				assert.isUndefined(states["item.addNote"]);
+				assert.isUndefined(states["item.addAttachments"]);
+				assert.isUndefined(states["item.findFile"]);
+				assert.isUndefined(states["item.addToCollection"]);
+				assert.isUndefined(states["item.duplicateItem"]);
+				assert.isUndefined(states["item.showInLibrary"]);
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+	});
+
 	describe("#buildItemContextMenu()", function () {
+		it("should preserve plugin items when rendering core commands", function () {
+			let menu = doc.getElementById("zotero-itemmenu");
+			let sentinel = doc.createXULElement("menuitem");
+			sentinel.className = "zotero-custom-menu-item";
+			sentinel.id = "r42-plugin-sentinel";
+			menu.appendChild(sentinel);
+			try {
+				zp._itemMenuRenderer.renderCore(menu, []);
+				assert.ok(menu.querySelector("#r42-plugin-sentinel"), "plugin item survives");
+			}
+			finally {
+				sentinel.remove();
+			}
+		});
+
+		it("should bind every registered command to one menu element", function () {
+			let menu = doc.getElementById("zotero-itemmenu");
+			let elements = [...menu.querySelectorAll("[data-item-command]")];
+			let ids = elements.map(element => element.getAttribute("data-item-command"));
+			assert.equal(new Set(ids).size, ids.length, "no duplicate command elements");
+			for (let command of zp._itemMenu.COMMANDS) {
+				assert.equal(
+					ids.filter(id => id == command.id).length,
+					1,
+					`${command.id} has one element`
+				);
+			}
+		});
+
+		it("should keep Add Note and Add Attachment visible for a regular item", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			try {
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				let menu = doc.getElementById("zotero-itemmenu");
+				let addNote = menu.querySelector('[data-item-command="item.addNote"]');
+				let addAttachments = menu.querySelector('[data-item-command="item.addAttachments"]');
+				assert.isFalse(addNote.hidden, "Add Note must be visible");
+				assert.isFalse(addNote.disabled, "Add Note must be enabled");
+				assert.isFalse(addAttachments.hidden, "Add Attachment must be visible");
+				assert.isFalse(addAttachments.disabled, "Add Attachment must be enabled");
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should place separators only between non-empty groups", async function () {
+			let item = await createDataObject("item", { itemType: "book" });
+			item.setField("DOI", "10.1234/r42-separators");
+			await item.saveTx();
+			try {
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				let menu = doc.getElementById("zotero-itemmenu");
+				let visible = [...menu.children].filter(element => !element.hidden
+					&& ["menuitem", "menu", "menuseparator"].includes(element.tagName));
+				assert.isAbove(visible.length, 0);
+				assert.notEqual(visible[0].tagName, "menuseparator", "no leading separator");
+				assert.notEqual(visible[visible.length - 1].tagName, "menuseparator", "no trailing separator");
+				for (let i = 1; i < visible.length; i++) {
+					assert.isFalse(
+						visible[i - 1].tagName == "menuseparator"
+							&& visible[i].tagName == "menuseparator",
+						"no adjacent separators"
+					);
+				}
+				assert.lengthOf(
+					visible.filter(element => element.tagName == "menuseparator"),
+					4,
+					"one separator between each of the five non-empty groups"
+				);
+				assert.deepEqual(
+					visible
+						.filter(element => element.hasAttribute("data-item-command"))
+						.map(element => element.getAttribute("data-item-command")),
+					[
+						"item.showFile",
+						"item.addNote",
+						"item.addAttachments",
+						"item.findFile",
+						"item.addToCollection",
+						"item.duplicateAndConvert",
+						"item.duplicateItem",
+						"item.moveToTrash",
+						"item.exportItems",
+						"item.createBib",
+						"item.loadReport",
+					]
+				);
+				for (let element of visible) {
+					if (element.tagName == "menuseparator") {
+						continue;
+					}
+					assert.ok(
+						element.getAttribute("label") || element.getAttribute("data-l10n-id"),
+						`${element.getAttribute("data-item-command")} has a label`
+					);
+				}
+			}
+			finally {
+				await item.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
+		it("should detect a selection change before rendering", async function () {
+			let item1 = await createDataObject("item", { itemType: "book" });
+			let item2 = await createDataObject("item", { itemType: "book" });
+			try {
+				await selectLibrary(win);
+				await zp.selectItems([item1.id]);
+				let ctx = await zp._itemMenu.buildContext();
+				assert.isTrue(zp._itemMenu.isCurrent(ctx));
+				await zp.selectItems([item2.id]);
+				assert.isFalse(zp._itemMenu.isCurrent(ctx));
+				await zp.selectItems([item1.id]);
+				assert.isTrue(zp._itemMenu.isCurrent(ctx));
+			}
+			finally {
+				await item1.eraseTx();
+				await item2.eraseTx();
+				await selectLibrary(win);
+			}
+		});
+
 		it("should offer Open File for local attachments without View Online", async function () {
 			for (let filename of ["test.pdf", "test.html", "test.png"]) {
 				let attachment = await importFileAttachment(filename);
@@ -817,8 +1234,8 @@ describe("ZoteroPane", function () {
 						0,
 						`${filename} must not offer Open in New Tab/Window`
 					);
-					assert.isNull(
-						menu.querySelector(".zotero-menuitem-view-online"),
+					assert.isTrue(
+						menu.querySelector(".zotero-menuitem-view-online").hidden,
 						`${filename} must not substitute View Online`
 					);
 					let show = menu.querySelector(".zotero-menuitem-show-file");
@@ -831,7 +1248,7 @@ describe("ZoteroPane", function () {
 			}
 		});
 
-		it("should not offer Open File or View Online on a regular parent item", async function () {
+		it("should offer Open File but not View Online on a regular parent item", async function () {
 			let item = await createDataObject("item", { itemType: "book" });
 			item.setField("DOI", "10.1234/example");
 			item.setField("url", "https://example.com/source");
@@ -848,14 +1265,25 @@ describe("ZoteroPane", function () {
 				await zp.selectItems([item.id]);
 				await zp.buildItemContextMenu();
 				let menu = doc.getElementById("zotero-itemmenu");
-				assert.isNull(
+				assert.ok(
 					menu.querySelector('menuitem[data-l10n-id="locate-open-file"]'),
-					"parent items have no file to open"
+					"a parent with a file child must offer Open File"
 				);
-				assert.isNull(
-					menu.querySelector(".zotero-menuitem-view-online"),
+				assert.isTrue(
+					menu.querySelector(".zotero-menuitem-view-online").hidden,
 					"a child attachment URL must not become the parent's View Online"
 				);
+				assert.lengthOf(
+					menu.querySelectorAll('[data-l10n-id="item-menu-viewAttachment"]'),
+					0,
+					"there is no in-app reader command for a parent"
+				);
+
+				await zp.selectItems([attachment.id]);
+				await zp.buildItemContextMenu();
+				let recognize = menu.querySelector('[data-item-command="item.recognizePDF"]');
+				assert.isFalse(recognize.hidden, "Retrieve Metadata stays visible for a child PDF");
+				assert.isTrue(recognize.disabled, "Retrieve Metadata is disabled for a child PDF");
 			}
 			finally {
 				await item.eraseTx();
@@ -972,12 +1400,14 @@ describe("ZoteroPane", function () {
 
 			await zp.itemsView.selectItems([note.id]);
 			await zp.buildItemContextMenu();
-			assert.isTrue(removeItems.hidden, "Not offered for a child item on its own");
+			assert.isFalse(removeItems.hidden, "Kept visible for a child item on its own");
+			assert.isTrue(removeItems.disabled, "Disabled for a child item on its own");
 
 			await zp.itemsView.selectItems([item.id, note.id]);
 			assert.equal(zp.itemsView.selection.count, 2);
 			await zp.buildItemContextMenu();
 			assert.isFalse(removeItems.hidden, "Offered for a parent item and its child");
+			assert.isFalse(removeItems.disabled, "Enabled for a parent item and its child");
 
 			await zp.itemsView.deleteSelection();
 			assert.isFalse(item.inCollection(collection.id));

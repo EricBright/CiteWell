@@ -3317,7 +3317,10 @@ var ZoteroPane = new function () {
 		if (event.target?.closest?.('.library-header-row')) {
 			return;
 		}
-		await ZoteroPane.buildItemContextMenu();
+		let built = await ZoteroPane.buildItemContextMenu();
+		if (built === false) {
+			return;
+		}
 		x = x || event.screenX;
 		y = y || event.screenY;
 		// TEMP: Quick fix for https://forums.zotero.org/discussion/105103/
@@ -3792,468 +3795,1038 @@ var ZoteroPane = new function () {
 	};
 	
 	
-	this.buildItemContextMenu = async function () {
-		var options = [
-			'showInLibrary',
-			'sep1',
-			'addNote',
-			'addAttachments',
-			'sep2',
-			'findFile',
-			'sep3',
-			'toggleRead',
-			'changeParentItem',
-			'addToCollection',
-			'removeItems',
-			'duplicateAndConvert',
-			'duplicateItem',
-			'restoreToLibrary',
-			'moveToTrash',
-			'deleteFromLibrary',
-			'mergeItems',
-			'relateItems',
-			'sep4',
-			'exportItems',
-			'createBib',
-			'loadReport',
-			'sep5',
-			'recognizePDF',
-			'unrecognize',
-			'createParent',
-			'reindexItem',
+	/*
+	 * R42 item-menu model.
+	 *
+	 * The old builder decides visibility and disabled state with three Sets and
+	 * positional lookups. This object is the bounded replacement: it snapshots
+	 * the selection, derives facts and capabilities, and resolves one declarative
+	 * command table. It does not render or execute anything yet; the renderer
+	 * switch is a separate slice.
+	 *
+	 * Applicability is structural: false means the command is omitted. Availability
+	 * is transient: false means the command stays visible and disabled.
+	 */
+	var ItemMenu = (function () {
+		var GROUP_ORDER = {
+			open: 10,
+			navigate: 20,
+			create: 30,
+			locate: 40,
+			organize: 50,
+			relate: 60,
+			output: 70,
+			tools: 80,
+		};
+
+		var CAPABILITY_NAMES = [
+			"canShowInLibrary",
+			"canAddNote",
+			"canAddAttachments",
+			"canFindFile",
+			"canChangeParent",
+			"canAddToCollection",
+			"canRemoveFromCollection",
+			"canDuplicate",
+			"canRestore",
+			"canTrash",
+			"canDelete",
+			"canMerge",
+			"canRelate",
+			"canExport",
+			"canCreateBib",
+			"canReport",
+			"canRecognize",
+			"canUnrecognize",
+			"canCreateParent",
+			"canReindex",
+			"canOpenFile",
+			"canShowFile",
+			"canViewOnline",
 		];
-		
-		var m = {};
-		for (let i = 0; i < options.length; i++) {
-			m[options[i]] = i;
-		}
-		
-		var menu = document.getElementById('zotero-itemmenu');
-		
-		// remove old locate menu items
-		while(menu.firstChild && menu.firstChild.getAttribute("zotero-locate")) {
-			menu.removeChild(menu.firstChild);
-		}
-		
-		var disable = new Set(), show = new Set(), multiple = '';
-		
-		if (!this.itemsView) {
-			return;
-		}
-		
-		var collectionTreeRows = this.getCollectionTreeRows();
-		var isTrash = collectionTreeRows[0].isTrash();
-		
-		if (isTrash) {
-			show.add(m.deleteFromLibrary);
-			show.add(m.restoreToLibrary);
-			if (!ZoteroPane_Local.canDeleteSelectedItems()) {
-				disable.add(m.deleteFromLibrary);
+
+		function _field(item, field) {
+			try {
+				return item.getField(field) || "";
 			}
-			if (!ZoteroPane_Local.canRestoreSelectedItems()) {
-				disable.add(m.restoreToLibrary);
+			catch (e) {
+				return "";
 			}
 		}
-		else if (!collectionTreeRows[0].isFeedsOrFeed()) {
-			show.add(m.moveToTrash);
-		}
 
-		if (!collectionTreeRows[0].isFeedsOrFeed()) {
-			show.add(m.sep4);
-			show.add(m.exportItems);
-			show.add(m.createBib);
-			show.add(m.loadReport);
-		}
-		
-		var items = this.getSelectedItems();
-
-		// A report URL is scoped to a single library, so disable it when the selected
-		// items span libraries (possible in a cross-library items list)
-		if (new Set(items.map(item => item.libraryID)).size > 1) {
-			disable.add(m.loadReport);
-		}
-
-		if (items.length > 0) {
-			// Multiple items selected
-			if (items.length > 1) {
-				multiple = '.multiple';
-				
-				var canMerge = true,
-					showRelate = true, canRelate = true,
-					canIndex = true,
-					canRecognize = true,
-					canUnrecognize = true;
-				var canMarkRead = collectionTreeRows[0].isFeedsOrFeed();
-				var markUnread = true;
-				
-				for (let item of items) {
-					if (canMerge && (!item.isRegularItem() || item.isFeedItem || collectionTreeRows[0].isDuplicates())) {
-						canMerge = false;
-					}
-					
-					if (showRelate) {
-						if (item.isFeedItem) {
-							showRelate = false;
-						}
-						else if (canRelate && items.every(otherItem => otherItem === item || otherItem.relatedItems.includes(item.key))) {
-							canRelate = false;
-						}
-					}
-					
-					if (canIndex && !((await Zotero.Fulltext.canReindex(item)))) {
-						canIndex = false;
-					}
-					
-					if (canRecognize && !Zotero.RecognizeDocument.canRecognize(item)) {
-						canRecognize = false;
-					}
-					
-					if (canUnrecognize && !Zotero.RecognizeDocument.canUnrecognize(item)) {
-						canUnrecognize = false;
-					}
-					
-					if (canMarkRead && markUnread && !item.isRead) {
-						markUnread = false;
-					}
-				}
-				
-				if (canMerge) {
-					show.add(m.mergeItems);
-				}
-
-				if (showRelate) {
-					show.add(m.relateItems);
-					if (!canRelate) {
-						disable.add(m.relateItems);
-					}
-				}
-				
-				if (canIndex) {
-					show.add(m.reindexItem);
-				}
-				
-				if (canRecognize) {
-					show.add(m.recognizePDF);
-				}
-				
-				if (canUnrecognize) {
-					show.add(m.unrecognize);
-				}
-				
-				if (canMarkRead) {
-					show.add(m.toggleRead);
-					if (markUnread) {
-						menu.children[m.toggleRead].setAttribute('label', Zotero.getString('pane.item.markAsUnread'));
-					} else {
-						menu.children[m.toggleRead].setAttribute('label', Zotero.getString('pane.item.markAsRead'));
-					}
-				}
-				
-				// Find Full Text: keep the command visible and disable it when
-				// no selected record is eligible.
-				if (!collectionTreeRows[0].isDuplicates()
-						&& !collectionTreeRows[0].isFeedsOrFeed()
-						&& items.some(item => item.isRegularItem())) {
-					show.add(m.findFile);
-					show.add(m.sep3);
-					if (!collectionTreeRows[0].filesEditable
-							|| !items.some(item => Zotero.Attachments.canFindFileForItem(item))) {
-						disable.add(m.findFile);
-					}
-				}
-
-				let canCreateParent = true;
-				for (let i = 0; i < items.length; i++) {
-					let item = items[i];
-					if (!item.isTopLevelItem() || !item.isAttachment() || item.isFeedItem) {
-						canCreateParent = false;
-						break;
-					}
-				}
-				if (canCreateParent) {
-					show.add(m.createParent);
-				}
-
-				
-				// Add in attachment separator
-				if (canCreateParent || canRecognize || canUnrecognize || canIndex) {
-					show.add(m.sep5);
-				}
-				
-				// Block certain actions on files if no access and at least one item is a file
-				// attachment
-				if (!collectionTreeRows[0].filesEditable) {
-					for (let item of items) {
-						if (item.isFileAttachment()) {
-							disable.add(m.moveToTrash);
-							disable.add(m.createParent);
-							break;
-						}
-					}
-				}
-				
+		function _extraField(item, field) {
+			try {
+				return item.getExtraField(field) || "";
 			}
-			
-			// Single item selected
-			else
-			{
-				let item = items[0];
-				menu.setAttribute('itemID', item.id);
-				menu.setAttribute('itemKey', item.key);
-				
-				if (!isTrash) {
-					// Show in Library
-					if (!collectionTreeRows.every(o => o.isLibrary(true))) {
-						show.add(m.showInLibrary);
-						show.add(m.sep1);
-					}
-					
-					if (item.isRegularItem()) {
-						show.add(m.findFile);
-						show.add(m.sep3);
-						if (!Zotero.Attachments.canFindFileForItem(item)
-								|| !collectionTreeRows[0].filesEditable) {
-							disable.add(m.findFile);
-						}
-					}
-					
-					if (Zotero.RecognizeDocument.canUnrecognize(item)) {
-						show.add(m.sep5);
-						show.add(m.unrecognize);
-					}
-					
-					if (item.isAttachment()) {
-						var showSep5 = false;
-						
-						if (Zotero.RecognizeDocument.canRecognize(item)) {
-							show.add(m.recognizePDF);
-							showSep5 = true;
-						}
-						
-						// Allow parent item creation for standalone attachments
-						if (item.isTopLevelItem()) {
-							show.add(m.createParent);
-							showSep5 = true;
-						}
-						
-						// If not linked URL, show reindex line
-						if (await Zotero.Fulltext.canReindex(item)) {
-							show.add(m.reindexItem);
-							showSep5 = true;
-						}
-						
-						if (showSep5) {
-							show.add(m.sep5);
-						}
-					}
-					else if (item.isAnnotation()) {
-						// Some annotation specific menus?
-					}
-					else if (item.isFeedItem) {
-						show.add(m.toggleRead);
-						if (item.isRead) {
-							menu.children[m.toggleRead].setAttribute('label', Zotero.getString('pane.item.markAsUnread'));
-						} else {
-							menu.children[m.toggleRead].setAttribute('label', Zotero.getString('pane.item.markAsRead'));
-						}
-					}
-					else if (!collectionTreeRows[0].isPublications()) {
-						if (item.itemType == 'book' || item.itemType == 'bookSection') {
-							let toBookMenuItem = menu.children[m.duplicateAndConvert];
-							toBookMenuItem.setAttribute('label', Zotero.getString('pane.items.menu.duplicateAndConvert.'
-								+ (item.itemType == 'book' ? 'toBookSection' : 'toBook')));
-							if (item.itemType === 'book') {
-								toBookMenuItem.classList.add('zotero-menuitem-convert-to-book-section');
-								toBookMenuItem.classList.remove('zotero-menuitem-convert-to-book');
-							}
-							else {
-								toBookMenuItem.classList.add('zotero-menuitem-convert-to-book');
-								toBookMenuItem.classList.remove('zotero-menuitem-convert-to-book-section');
-							}
-							show.add(m.duplicateAndConvert);
-						}
+			catch (e) {
+				return "";
+			}
+		}
 
-						show.add(m.duplicateItem);
+		function _itemFacts(item) {
+			let isRegular = !!(item && item.isRegularItem && item.isRegularItem());
+			let isNote = !!(item && item.isNote && item.isNote());
+			let isAttachment = !!(item && item.isAttachment && item.isAttachment());
+			let isAnnotation = !!(item && item.isAnnotation && item.isAnnotation());
+			let isFeedItem = !!(item && item.isFeedItem);
+			let isLinkedURL = isAttachment
+				&& item.attachmentLinkMode === Zotero.Attachments.LINK_MODE_LINKED_URL;
+			let isFileAttachment = isAttachment
+				&& !isLinkedURL
+				&& !!(item.isFileAttachment && item.isFileAttachment());
+			let isTopLevel = !!(item && item.isTopLevelItem && item.isTopLevelItem());
+			let isBook = !!(item && item.itemType == "book");
+			let isBookSection = !!(item && item.itemType == "bookSection");
+			let isPDF = !!(isAttachment && item.isPDFAttachment && item.isPDFAttachment());
+			let isEPUB = !!(isAttachment && item.isEPUBAttachment && item.isEPUBAttachment());
+			let kind;
+			if (isFeedItem) {
+				kind = "feed";
+			}
+			else if (isAnnotation) {
+				kind = "annotation";
+			}
+			else if (isNote) {
+				kind = "note";
+			}
+			else if (isAttachment) {
+				kind = isLinkedURL ? "linked-url" : (isFileAttachment ? "file" : "attachment");
+			}
+			else if (isRegular) {
+				kind = "regular";
+			}
+			else if (item instanceof Zotero.Collection) {
+				kind = "collection";
+			}
+			else if (item instanceof Zotero.Search) {
+				kind = "search";
+			}
+			else {
+				kind = "other";
+			}
+
+			return {
+				item,
+				id: item && item.id,
+				key: item && item.key,
+				libraryID: item && item.libraryID,
+				itemType: item && item.itemType,
+				kind,
+				isRegular,
+				isNote,
+				isAttachment,
+				isFileAttachment,
+				isLinkedURL,
+				isAnnotation,
+				isFeedItem,
+				isTopLevel,
+				deleted: !!(item && item.deleted),
+				isBook,
+				isBookSection,
+				isBookOrBookSection: isBook || isBookSection,
+				isPDF,
+				isEPUB,
+				isPDFOrEPUB: isPDF || isEPUB,
+				isCollection: !!(item && item instanceof Zotero.Collection),
+				isSearch: !!(item && item instanceof Zotero.Search),
+				hasDOI: !!(_field(item, "DOI") || (isRegular && _extraField(item, "DOI"))),
+				hasURL: !!_field(item, "url"),
+				hasPMID: !!_field(item, "PMID"),
+				hasPMCID: !!_field(item, "PMCID"),
+				numFileAttachments: isRegular && item.numFileAttachments
+					? item.numFileAttachments()
+					: 0,
+			};
+		}
+
+		function _buildFacts(items) {
+			let itemFacts = items.map(_itemFacts);
+			let count = itemFacts.length;
+			let anyRegular = itemFacts.some(item => item.isRegular);
+			let anyNote = itemFacts.some(item => item.isNote);
+			let anyBookOrBookSection = itemFacts.some(item => item.isBookOrBookSection);
+			let anyPDFOrEPUB = itemFacts.some(item => item.isPDFOrEPUB);
+			let allRegular = count > 0 && itemFacts.every(item => item.isRegular);
+			let allNoteOrAttachment = count > 0
+				&& itemFacts.every(item => item.isNote || item.isAttachment);
+			let allTopLevel = count > 0 && itemFacts.every(item => item.isTopLevel);
+			let allTopLevelAttachments = count > 0
+				&& itemFacts.every(item => item.isAttachment && item.isTopLevel);
+			let allPDFOrEPUBAttachments = count > 0
+				&& itemFacts.every(item => item.isAttachment && item.isPDFOrEPUB);
+			let allIndexableAttachments = count > 0
+				&& itemFacts.every(item => item.isAttachment && !item.isLinkedURL);
+			let fileAttachments = itemFacts
+				.filter(item => item.isFileAttachment)
+				.map(item => item.item);
+			let linkedURLAttachments = itemFacts
+				.filter(item => item.isLinkedURL)
+				.map(item => item.item);
+			let sameLibrary = new Set(itemFacts.map(item => item.libraryID)).size <= 1;
+
+			return {
+				itemFacts,
+				count,
+				anyRegular,
+				anyNote,
+				allRegular,
+				allNoteOrAttachment,
+				allTopLevel,
+				allTopLevelAttachments,
+				allPDFOrEPUBAttachments,
+				allIndexableAttachments,
+				anyBookOrBookSection,
+				anyPDFOrEPUB,
+				containsFeed: itemFacts.some(item => item.isFeedItem),
+				containsAnnotation: itemFacts.some(item => item.isAnnotation),
+				containsCollectionOrSearch: itemFacts.some(item => item.isCollection || item.isSearch),
+				fileAttachments,
+				linkedURLAttachments,
+				hasFileAttachment: fileAttachments.length > 0,
+				hasLinkedURLAttachment: linkedURLAttachments.length > 0,
+				sameLibrary,
+			};
+		}
+
+		function _buildView(rows) {
+			rows = rows || [];
+			let row = rows[0];
+			let isLibraryRoot = rows.length > 0 && rows.every(r => r.isLibrary && r.isLibrary(true));
+			let kind = "other";
+			if (row) {
+				if (row.isTrash()) kind = "trash";
+				else if (row.isFeeds()) kind = "feeds";
+				else if (row.isFeed()) kind = "feed";
+				else if (row.isDuplicates()) kind = "duplicates";
+				else if (row.isPublications()) kind = "publications";
+				else if (row.isRecentlyRead()) kind = "recently-read";
+				else if (row.isUnfiled()) kind = "unfiled";
+				else if (row.isRetracted()) kind = "retracted";
+				else if (row.isCollection()) kind = "collection";
+				else if (row.isSearch()) kind = "search";
+				else if (isLibraryRoot) kind = "library";
+				else if (row.isGroup()) kind = "group";
+			}
+
+			return {
+				rows,
+				row,
+				kind,
+				isTrash: !!(row && row.isTrash()),
+				isFeeds: !!(row && row.isFeeds()),
+				isFeed: !!(row && row.isFeed()),
+				isFeedsOrFeed: !!(row && row.isFeedsOrFeed()),
+				isDuplicates: !!(row && row.isDuplicates()),
+				isPublications: !!(row && row.isPublications()),
+				isRecentlyRead: !!(row && row.isRecentlyRead()),
+				isCollection: !!(row && row.isCollection()),
+				isSearch: !!(row && row.isSearch()),
+				isLibrary: !!(row && row.isLibrary()),
+				isGroup: !!(row && row.isGroup()),
+				isShare: !!(row && row.isShare()),
+				isBucket: !!(row && row.isBucket()),
+				isLibraryRoot,
+				allCollections: rows.length > 0 && rows.every(r => r.isCollection && r.isCollection()),
+				editable: !!(row && row.editable),
+				filesEditable: !!(row && row.filesEditable),
+			};
+		}
+
+		function _signature(items, rows) {
+			let itemIDs = items.map(item => item.id != null ? `i${item.id}` : `k${item.key}`).sort();
+			let rowIDs = (rows || []).map(row => row.id || row.treeViewID || "?").sort();
+			return itemIDs.join(",") + "|" + rowIDs.join(",");
+		}
+
+		async function _findOpenFileTargets(items) {
+			let targets = new Map();
+			for (let item of items) {
+				let attachment = null;
+				if (item.isAttachment && item.isAttachment()) {
+					if (item.isFileAttachment && item.isFileAttachment()) {
+						attachment = item;
 					}
 				}
-				
-				// Update attachment submenu
-				var popup = document.getElementById('zotero-add-attachment-popup');
-				popup.addEventListener('popupshowing', (event) => {
-					this.updateAddAttachmentMenu(event, popup);
+				else if (item.isRegularItem && item.isRegularItem()) {
+					attachment = await item.getBestAttachment();
+				}
+				if (attachment
+						&& attachment.isFileAttachment
+						&& attachment.isFileAttachment()) {
+					targets.set(attachment.id, attachment);
+				}
+			}
+			return [...targets.values()];
+		}
+
+		function _getOpenFileTargets(ctx) {
+			if (!ctx._openFileTargets) {
+				Object.defineProperty(ctx, "_openFileTargets", {
+					value: _findOpenFileTargets(ctx.items),
+					enumerable: false,
 				});
-				
-				// Block certain actions on files if no access
-				if (item.isFileAttachment() && !collectionTreeRows[0].filesEditable) {
-					[m.moveToTrash, m.createParent]
-						.forEach(function (x) {
-							disable.add(x);
-						});
+			}
+			return ctx._openFileTargets;
+		}
+
+		function _getOnlineURL(item) {
+			let itemURL = _field(item, "url");
+			if (itemURL) {
+				try {
+					let ios = Zotero_LocateMenu.ios || Services.io;
+					let uri = ios.newURI(itemURL, null, null);
+					if (uri && uri.host && uri.scheme !== "file") {
+						return itemURL;
+					}
+				}
+				catch (e) {
+					// Fall through to DOI
 				}
 			}
-		}
-		// No items selected
-		else
-		{
-			// Show in Library
-			if (!collectionTreeRows.every(o => o.isLibrary(true))) {
-				show.add(m.showInLibrary);
-				show.add(m.sep1);
+
+			let doi = _field(item, "DOI");
+			if (doi) {
+				doi = Zotero.Utilities.cleanDOI(doi);
+				if (doi) {
+					return "https://doi.org/" + encodeURIComponent(doi);
+				}
 			}
-			
-			[
-				m.showInLibrary,
-				m.duplicateItem,
-				m.removeItems,
-				m.moveToTrash,
-				m.deleteFromLibrary,
-				m.exportItems,
-				m.createBib,
-				m.loadReport
-			].forEach(x => disable.add(x));
-			
+			return false;
 		}
-		
-		// Show "Export Note…" if all notes or attachments
-		var noteExport = items.every(item => item.isNote() || item.isAttachment());
-		// Disable export if all notes are empty
-		if (noteExport) {
-			// If no non-empty notes, hide if all attachments and disable if all notes or a mixture
-			// of notes and attachments
-			if (!items.some(item => item.note)) {
-				if (items.every(item => item.isAttachment())) {
-					show.delete(m.exportItems);
+
+		function _topLevelSelection(ctx) {
+			if (!ctx.facts.count) {
+				return false;
+			}
+			return Zotero.Items.keepTopLevel(ctx.items).every(item => item.isTopLevelItem());
+		}
+
+		function _allRelated(items) {
+			if (items.length < 2) {
+				return false;
+			}
+			return items.every(item => items.every(otherItem => otherItem === item
+				|| (item.relatedItems || []).includes(otherItem.key)));
+		}
+
+		function _canExport(ctx) {
+			return ctx.facts.anyRegular
+				|| ctx.items.some(item => item.note);
+		}
+
+		function _canRemoveFromCollection(ctx) {
+			if (!ctx.view.editable) {
+				return false;
+			}
+			if (ctx.view.allCollections) {
+				return _topLevelSelection(ctx);
+			}
+			if (ctx.view.isPublications) {
+				return true;
+			}
+			if (ctx.view.isRecentlyRead) {
+				return ctx.items.every(item => item.isTopLevelItem()
+					|| (item.isAttachment() && item.attachmentLastRead));
+			}
+			return false;
+		}
+
+		function _canDelete(ctx) {
+			if (ctx.view.isShare) {
+				return false;
+			}
+			if (ctx.view.isTrash) {
+				return ctx.items.every(item => item.deleted
+					|| (item.parentItem && item.parentItem.deleted));
+			}
+			let annotationCount = ctx.facts.itemFacts
+				.filter(item => item.isAnnotation)
+				.length;
+			return annotationCount == 0 || annotationCount == ctx.facts.count;
+		}
+
+		var CAPABILITIES = {
+			canShowInLibrary: function (ctx) {
+				return ctx.facts.count > 0
+					&& !ctx.view.isTrash
+					&& !ctx.view.isLibraryRoot
+					&& ctx.facts.sameLibrary;
+			},
+			canAddNote: function (ctx) {
+				return ctx.view.editable;
+			},
+			canAddAttachments: function (ctx) {
+				return ctx.view.editable;
+			},
+			canFindFile: function (ctx) {
+				return ctx.view.filesEditable
+					&& ctx.items.some(item => item.isRegularItem()
+						&& Zotero.Attachments.canFindFileForItem(item));
+			},
+			canChangeParent: function (ctx) {
+				return ctx.view.editable;
+			},
+			canAddToCollection: function (ctx) {
+				return ctx.view.editable;
+			},
+			canRemoveFromCollection: function (ctx) {
+				return _canRemoveFromCollection(ctx);
+			},
+			canDuplicate: function (ctx) {
+				return ctx.view.editable;
+			},
+			canRestore: function (ctx) {
+				return ctx.view.isTrash && ctx.items.some(item => item.deleted);
+			},
+			canTrash: function (ctx) {
+				if (!ctx.view.editable || ctx.view.isTrash || ctx.view.isFeedsOrFeed) {
+					return false;
+				}
+				return ctx.view.filesEditable || !ctx.facts.hasFileAttachment;
+			},
+			canDelete: function (ctx) {
+				return _canDelete(ctx);
+			},
+			canMerge: function (ctx) {
+				return ctx.facts.count > 1
+					&& ctx.facts.allRegular
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isDuplicates;
+			},
+			canRelate: function (ctx) {
+				return !_allRelated(ctx.items);
+			},
+			canExport: function (ctx) {
+				return _canExport(ctx);
+			},
+			canCreateBib: function (ctx) {
+				return ctx.facts.anyRegular;
+			},
+			canReport: function (ctx) {
+				return ctx.facts.sameLibrary;
+			},
+			canRecognize: function (ctx) {
+				return ctx.facts.count > 0
+					&& ctx.items.every(item => Zotero.RecognizeDocument.canRecognize(item));
+			},
+			canUnrecognize: function (ctx) {
+				return ctx.facts.count > 0
+					&& ctx.items.every(item => Zotero.RecognizeDocument.canUnrecognize(item));
+			},
+			canCreateParent: function (ctx) {
+				return ctx.view.filesEditable;
+			},
+			canReindex: async function (ctx) {
+				if (!ctx.facts.count) {
+					return false;
+				}
+				for (let item of ctx.items) {
+					if (!(await Zotero.Fulltext.canReindex(item))) {
+						return false;
+					}
+				}
+				return true;
+			},
+			canOpenFile: async function (ctx) {
+				let targets = await _getOpenFileTargets(ctx);
+				for (let attachment of targets) {
+					if (await attachment.getFilePathAsync()) {
+						return true;
+					}
+				}
+				return false;
+			},
+			canShowFile: function (ctx) {
+				return ctx.facts.count > 0
+					&& ctx.items.every(item => ZoteroPane.canShowItemInFilesystem(item));
+			},
+			canViewOnline: function (ctx) {
+				return ctx.facts.linkedURLAttachments.some(item => !!_getOnlineURL(item));
+			},
+		};
+
+		function _capability(ctx, name) {
+			if (!CAPABILITIES[name]) {
+				return Promise.resolve(false);
+			}
+			if (!(name in ctx._caps)) {
+				ctx._caps[name] = Promise.resolve()
+					.then(() => CAPABILITIES[name](ctx))
+					.catch((e) => {
+						Zotero.logError(e);
+						return false;
+					});
+			}
+			return ctx._caps[name];
+		}
+
+		async function getCapabilities(ctx, names = CAPABILITY_NAMES) {
+			let result = {};
+			for (let name of [...new Set(names)]) {
+				result[name] = await _capability(ctx, name);
+			}
+			return result;
+		}
+
+		var COMMANDS = [
+			{
+				id: "item.openFile",
+				group: "open",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canOpenFile",
+				applies: async (ctx) => (await _getOpenFileTargets(ctx)).length > 0,
+			},
+			{
+				id: "item.viewOnline",
+				group: "open",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canViewOnline",
+				label: () => Zotero.getString("locate.online.label"),
+				applies: (ctx) => ctx.facts.hasLinkedURLAttachment,
+			},
+			{
+				id: "item.showFile",
+				group: "open",
+				order: 30,
+				surfaces: ["context"],
+				capability: "canShowFile",
+				label: (ctx) => {
+					if (Zotero.isMac) {
+						return { l10nId: "menu-file-show-in-finder" };
+					}
+					let count = 1;
+					try {
+						count = Zotero.Items.numDistinctFileAttachmentsForLabel(ctx.items) > 1
+							? 2
+							: 1;
+					}
+					catch (e) {
+						Zotero.logError(e);
+					}
+					return {
+						l10nId: count > 1 ? "menu-file-show-files" : "menu-file-show-file",
+					};
+				},
+				applies: (ctx) => ctx.facts.count > 0,
+			},
+			{
+				id: "item.showInLibrary",
+				group: "navigate",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canShowInLibrary",
+				label: (ctx) => ctx.view.isFeeds
+					? Zotero.getString("pane.items.menu.showInFeed")
+					: Zotero.getString("general.showInLibrary"),
+				applies: (ctx) => ctx.facts.count > 0
+					&& !ctx.view.isTrash
+					&& !ctx.view.isLibraryRoot,
+			},
+			{
+				id: "item.addNote",
+				group: "create",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canAddNote",
+				applies: (ctx) => ctx.facts.count === 1
+					&& ctx.facts.itemFacts[0].isRegular
+					&& !ctx.facts.containsFeed
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.addAttachments",
+				group: "create",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canAddAttachments",
+				applies: (ctx) => ctx.facts.count === 1
+					&& ctx.facts.itemFacts[0].isRegular
+					&& !ctx.facts.containsFeed
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.findFile",
+				group: "locate",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canFindFile",
+				label: () => Zotero.getString("pane.items.menu.findAvailableFile"),
+				applies: (ctx) => ctx.facts.anyRegular
+					&& !ctx.view.isDuplicates
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.toggleRead",
+				group: "organize",
+				order: 10,
+				surfaces: ["context"],
+				capability: null,
+				label: (ctx) => Zotero.getString(
+					ctx.items.some(item => !item.isRead)
+						? "pane.item.markAsRead"
+						: "pane.item.markAsUnread"
+				),
+				applies: (ctx) => ctx.facts.count > 0 && ctx.view.isFeedsOrFeed,
+			},
+			{
+				id: "item.changeParentItem",
+				group: "organize",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canChangeParent",
+				applies: (ctx) => ctx.facts.allNoteOrAttachment
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.addToCollection",
+				group: "organize",
+				order: 30,
+				surfaces: ["context"],
+				capability: "canAddToCollection",
+				label: () => Zotero.getString("pane.items.menu.addToCollection"),
+				applies: (ctx) => !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash
+					&& _topLevelSelection(ctx),
+			},
+			{
+				id: "item.removeItems",
+				group: "organize",
+				order: 40,
+				surfaces: ["context"],
+				capability: "canRemoveFromCollection",
+				label: (ctx) => {
+					let suffix = ctx.facts.count > 1 ? ".multiple" : "";
+					if (ctx.view.allCollections) {
+						return Zotero.getString("pane.items.menu.remove" + suffix);
+					}
+					if (ctx.view.isPublications) {
+						return Zotero.getString("pane.items.menu.removeFromPublications" + suffix);
+					}
+					return { l10nId: "item-menu-remove-from-recently-read" };
+				},
+				applies: (ctx) => ctx.facts.count > 0
+					&& (ctx.view.allCollections
+						|| ctx.view.isPublications
+						|| ctx.view.isRecentlyRead),
+			},
+			{
+				id: "item.duplicateAndConvert",
+				group: "organize",
+				order: 50,
+				surfaces: ["context"],
+				capability: "canDuplicate",
+				label: (ctx) => {
+					let isBook = ctx.facts.itemFacts[0].isBook;
+					return {
+						label: Zotero.getString(
+							"pane.items.menu.duplicateAndConvert."
+							+ (isBook ? "toBookSection" : "toBook")
+						),
+						addClass: isBook
+							? "zotero-menuitem-convert-to-book-section"
+							: "zotero-menuitem-convert-to-book",
+						removeClasses: [
+							"zotero-menuitem-convert-to-book",
+							"zotero-menuitem-convert-to-book-section",
+						],
+					};
+				},
+				applies: (ctx) => ctx.facts.count === 1
+					&& ctx.facts.anyBookOrBookSection
+					&& !ctx.view.isPublications
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.duplicateItem",
+				group: "organize",
+				order: 60,
+				surfaces: ["context"],
+				capability: "canDuplicate",
+				applies: (ctx) => ctx.facts.count === 1
+					&& ctx.facts.anyRegular
+					&& !ctx.view.isPublications
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.restoreToLibrary",
+				group: "organize",
+				order: 70,
+				surfaces: ["context"],
+				capability: "canRestore",
+				applies: (ctx) => ctx.facts.count > 0 && ctx.view.isTrash,
+			},
+			{
+				id: "item.moveToTrash",
+				group: "organize",
+				order: 80,
+				surfaces: ["context"],
+				capability: "canTrash",
+				label: (ctx) => Zotero.getString(
+					"pane.items.menu.moveToTrash" + (ctx.facts.count > 1 ? ".multiple" : "")
+				),
+				applies: (ctx) => ctx.facts.count > 0
+					&& !ctx.view.isTrash
+					&& !ctx.view.isFeedsOrFeed,
+			},
+			{
+				id: "item.deleteFromLibrary",
+				group: "organize",
+				order: 90,
+				surfaces: ["context"],
+				capability: "canDelete",
+				applies: (ctx) => ctx.facts.count > 0 && ctx.view.isTrash,
+			},
+			{
+				id: "item.mergeItems",
+				group: "relate",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canMerge",
+				applies: (ctx) => ctx.facts.count > 1
+					&& ctx.facts.allRegular
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isDuplicates
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.relateItems",
+				group: "relate",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canRelate",
+				applies: (ctx) => ctx.facts.count > 1
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.exportItems",
+				group: "output",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canExport",
+				label: (ctx) => {
+					let noteExport = ctx.items.every(item => item.isNote() || item.isAttachment());
+					return Zotero.getString(
+						`pane.items.menu.export${noteExport ? "Note" : ""}`
+						+ (ctx.facts.count > 1 ? ".multiple" : "")
+					);
+				},
+				applies: (ctx) => !ctx.view.isFeedsOrFeed
+					&& (ctx.facts.anyRegular || ctx.items.some(item => item.note)),
+			},
+			{
+				id: "item.createBib",
+				group: "output",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canCreateBib",
+				label: (ctx) => Zotero.getString(
+					"pane.items.menu.createBib" + (ctx.facts.count > 1 ? ".multiple" : "")
+				),
+				applies: (ctx) => !ctx.view.isFeedsOrFeed && ctx.facts.anyRegular,
+			},
+			{
+				id: "item.loadReport",
+				group: "output",
+				order: 30,
+				surfaces: ["context"],
+				capability: "canReport",
+				label: (ctx) => Zotero.getString(
+					"pane.items.menu.generateReport" + (ctx.facts.count > 1 ? ".multiple" : "")
+				),
+				applies: (ctx) => ctx.facts.count > 0 && !ctx.view.isFeedsOrFeed,
+			},
+			{
+				id: "item.recognizePDF",
+				group: "tools",
+				order: 10,
+				surfaces: ["context"],
+				capability: "canRecognize",
+				label: () => Zotero.getString("pane.items.menu.recognizeDocument"),
+				applies: (ctx) => ctx.facts.allPDFOrEPUBAttachments
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.unrecognize",
+				group: "tools",
+				order: 20,
+				surfaces: ["context"],
+				capability: "canUnrecognize",
+				applies: (ctx) => ctx.facts.allPDFOrEPUBAttachments
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.createParent",
+				group: "tools",
+				order: 30,
+				surfaces: ["context"],
+				capability: "canCreateParent",
+				label: (ctx) => Zotero.getString(
+					"pane.items.menu.createParent" + (ctx.facts.count > 1 ? ".multiple" : "")
+				),
+				applies: (ctx) => ctx.facts.allTopLevelAttachments
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+			{
+				id: "item.reindexItem",
+				group: "tools",
+				order: 40,
+				surfaces: ["context"],
+				capability: "canReindex",
+				label: (ctx) => Zotero.getString(
+					"pane.items.menu.reindexItem" + (ctx.facts.count > 1 ? ".multiple" : "")
+				),
+				applies: (ctx) => ctx.facts.allIndexableAttachments
+					&& !ctx.view.isFeedsOrFeed
+					&& !ctx.view.isTrash,
+			},
+		];
+
+		async function buildContext({ surface = "context", items, rows } = {}) {
+			if (surface != "context" && surface != "toolbar") {
+				throw new Error(`Invalid item-menu surface: ${surface}`);
+			}
+			if (items === undefined) {
+				items = ZoteroPane.getSelectedItems();
+			}
+			if (rows === undefined) {
+				rows = ZoteroPane.getCollectionTreeRows();
+			}
+			items = items || [];
+			rows = rows || [];
+
+			let ctx = {
+				surface,
+				items,
+				rows,
+				view: _buildView(rows),
+				facts: _buildFacts(items),
+				signature: _signature(items, rows),
+			};
+			Object.defineProperty(ctx, "_caps", {
+				value: Object.create(null),
+				enumerable: false,
+			});
+			Object.defineProperty(ctx, "_openFileTargets", {
+				value: null,
+				writable: true,
+				enumerable: false,
+			});
+			return ctx;
+		}
+
+		async function resolve(ctx) {
+			let commands = COMMANDS.filter(command => command.surfaces.includes(ctx.surface));
+			// A collection or saved search selected in the item pane is not an item.
+			// The old builder reduced that selection to restore/delete only.
+			if (ctx.facts.containsCollectionOrSearch) {
+				commands = commands.filter(command =>
+					command.id == "item.restoreToLibrary"
+					|| command.id == "item.deleteFromLibrary");
+			}
+
+			let applicable = [];
+			for (let command of commands) {
+				let applies = false;
+				try {
+					applies = await command.applies(ctx);
+				}
+				catch (e) {
+					Zotero.logError(e);
+					continue;
+				}
+				if (applies) {
+					applicable.push(command);
+				}
+			}
+
+			let caps = await getCapabilities(
+				ctx,
+				applicable.map(command => command.capability).filter(Boolean)
+			);
+			let groups = new Map();
+			for (let command of applicable) {
+				if (!groups.has(command.group)) {
+					groups.set(command.group, []);
+				}
+				let entry = {
+					id: command.id,
+					disabled: !!(command.capability && !caps[command.capability]),
+					renderer: command.renderer || "static",
+					order: command.order,
+				};
+				if (command.label) {
+					let label = command.label(ctx);
+					if (typeof label == "string") {
+						entry.label = label;
+					}
+					else if (label) {
+						Object.assign(entry, label);
+					}
+				}
+				groups.get(command.group).push(entry);
+			}
+			return [...groups.entries()]
+				.sort((a, b) => (GROUP_ORDER[a[0]] || 0) - (GROUP_ORDER[b[0]] || 0))
+				.map(([group, items]) => ({
+					group,
+					items: items
+						.sort((a, b) => a.order - b.order)
+						.map(({ order, ...item }) => item),
+				}));
+		}
+
+		function isCurrent(ctx) {
+			return _signature(ZoteroPane.getSelectedItems(), ZoteroPane.getCollectionTreeRows())
+				== ctx.signature;
+		}
+
+		return {
+			buildContext,
+			getCapabilities,
+			resolve,
+			isCurrent,
+			getOpenFileTargets: _findOpenFileTargets,
+			getOnlineURL: _getOnlineURL,
+			COMMANDS,
+			CAPABILITY_NAMES,
+		};
+	})();
+	var ItemMenuRenderer = (function () {
+		function _applyEntry(element, entry) {
+			element.hidden = false;
+			element.disabled = !!entry.disabled;
+
+			if (entry.removeClasses) {
+				for (let className of entry.removeClasses) {
+					element.classList.remove(className);
+				}
+			}
+			if (entry.addClass) {
+				element.classList.add(entry.addClass);
+			}
+
+			if (entry.label !== undefined) {
+				element.removeAttribute("data-l10n-id");
+				element.removeAttribute("data-l10n-args");
+				element.setAttribute("label", entry.label);
+			}
+			else if (entry.l10nId) {
+				element.removeAttribute("label");
+				element.setAttribute("data-l10n-id", entry.l10nId);
+				if (entry.l10nArgs) {
+					element.setAttribute("data-l10n-args", JSON.stringify(entry.l10nArgs));
 				}
 				else {
-					disable.add(m.exportItems);
+					element.removeAttribute("data-l10n-args");
 				}
-			}
-		}
-		
-		// Disable Create Bibliography if no regular items
-		if (show.has(m.createBib) && !items.some(item => item.isRegularItem())) {
-			show.delete(m.createBib);
-		}
-		
-		if ((!collectionTreeRows[0].editable || collectionTreeRows[0].isPublications()) && !collectionTreeRows[0].isFeedsOrFeed()) {
-			for (let i in m) {
-				// Still allow some options for non-editable views
-				switch (i) {
-					case 'showInLibrary':
-					case 'exportItems':
-					case 'createBib':
-					case 'loadReport':
-					case 'toggleRead':
-						continue;
-				}
-				if (isTrash) {
-					switch (i) {
-					case 'restoreToLibrary':
-					case 'deleteFromLibrary':
-						continue;
-					}
-				}
-				else if (collectionTreeRows[0].isPublications()) {
-					switch (i) {
-					case 'addNote':
-					case 'removeItems':
-					case 'moveToTrash':
-						continue;
-					}
-				}
-				disable.add(m[i]);
 			}
 		}
 
-		// Add to collection
-		if (!collectionTreeRows[0].isFeedsOrFeed()
-			&& collectionTreeRows[0].editable
-			&& Zotero.Items.keepTopLevel(items).every(item => item.isTopLevelItem())
-		) {
-			menu.children[m.addToCollection].setAttribute('label', Zotero.getString('pane.items.menu.addToCollection'));
-			show.add(m.addToCollection);
-		}
-		
-		// Remove from collection / Recently Read
-		menu.children[m.removeItems].removeAttribute('data-l10n-id');
-		// Removing from a collection isn't meaningful when a saved search is also
-		// selected, since its items needn't be in any of the collections
-		if (collectionTreeRows.every(row => row.isCollection())
-				&& Zotero.Items.keepTopLevel(items).every(item => item.isTopLevelItem())) {
-			menu.children[m.removeItems].setAttribute('label', Zotero.getString('pane.items.menu.remove' + multiple));
-			show.add(m.removeItems);
-		}
-		else if (collectionTreeRows[0].isPublications()) {
-			menu.children[m.removeItems].setAttribute('label', Zotero.getString('pane.items.menu.removeFromPublications' + multiple));
-			show.add(m.removeItems);
-		}
-		else if (collectionTreeRows[0].isRecentlyRead()) {
-			// Disable for child items that aren't attachments with lastRead
-			let canRemove = items.every((item) => {
-				if (item.isTopLevelItem()) return true;
-				return item.isAttachment() && item.attachmentLastRead;
-			});
-			menu.children[m.removeItems].removeAttribute('label');
-			menu.children[m.removeItems].setAttribute('data-l10n-id', 'item-menu-remove-from-recently-read');
-			show.add(m.removeItems);
-			if (!canRemove) {
-				disable.add(m.removeItems);
+		function renderCore(menu, model) {
+			let core = new Map();
+			for (let element of [...menu.children]) {
+				let id = element.getAttribute("data-item-command");
+				if (id) {
+					core.set(id, element);
+				}
+			}
+
+			for (let element of core.values()) {
+				element.hidden = true;
+				element.disabled = false;
+			}
+
+			for (let element of [...menu.children]) {
+				if (element.tagName == "menuseparator"
+						&& !element.classList.contains("zotero-custom-menu-item")) {
+					element.remove();
+				}
+			}
+
+			let firstPlugin = [...menu.children]
+				.find(element => element.classList.contains("zotero-custom-menu-item"));
+			let groups = [];
+			for (let group of model) {
+				let elements = [];
+				for (let entry of group.items) {
+					if (entry.renderer != "static") {
+						continue;
+					}
+					let element = core.get(entry.id);
+					if (!element) {
+						Zotero.warn(`Item menu has no element for ${entry.id}`);
+						continue;
+					}
+					_applyEntry(element, entry);
+					elements.push(element);
+				}
+				if (elements.length) {
+					groups.push(elements);
+				}
+			}
+
+			for (let elements of groups) {
+				for (let element of elements) {
+					if (firstPlugin) {
+						menu.insertBefore(element, firstPlugin);
+					}
+					else {
+						menu.appendChild(element);
+					}
+				}
+			}
+
+			for (let i = 0; i < groups.length - 1; i++) {
+				let separator = menu.ownerDocument.createXULElement("menuseparator");
+				separator.setAttribute("data-item-menu-separator", "true");
+				menu.insertBefore(separator, groups[i + 1][0]);
 			}
 		}
-		
-		// Show in library
-		if (collectionTreeRows[0].isFeeds()) {
-			menu.children[m.showInLibrary].setAttribute('label', Zotero.getString('pane.items.menu.showInFeed'));
+
+		return { renderCore };
+	})();
+	this._itemMenu = ItemMenu;
+	this._itemMenuRenderer = ItemMenuRenderer;
+
+	this.buildItemContextMenu = async function () {
+		if (!this.itemsView) {
+			return false;
+		}
+
+		let ctx = await ItemMenu.buildContext();
+		if (!ItemMenu.isCurrent(ctx)) {
+			return false;
+		}
+		let model = await ItemMenu.resolve(ctx);
+		if (!ItemMenu.isCurrent(ctx)) {
+			return false;
+		}
+		let menu = document.getElementById("zotero-itemmenu");
+
+		if (ctx.items.length === 1) {
+			menu.setAttribute("itemID", ctx.items[0].id);
+			menu.setAttribute("itemKey", ctx.items[0].key);
 		}
 		else {
-			menu.children[m.showInLibrary].setAttribute('label', Zotero.getString('general.showInLibrary'));
-		}
-		// For collections and search, only keep restore/delete options
-		if (items.some(item => item instanceof Zotero.Collection || item instanceof Zotero.Search)) {
-			for (let option of options) {
-				if (!['restoreToLibrary', 'deleteFromLibrary'].includes(option)) {
-					show.delete(m[option]);
-				}
-			}
-		}
-		
-		// Update parent item of notes/attachments
-		if (items.every(item => item.isNote() || item.isAttachment())) {
-			show.add(m.changeParentItem);
+			menu.removeAttribute("itemID");
+			menu.removeAttribute("itemKey");
 		}
 
-		// Set labels, plural if necessary
-		menu.children[m.findFile].setAttribute('label', Zotero.getString('pane.items.menu.findAvailableFile'));
-		menu.children[m.moveToTrash].setAttribute('label', Zotero.getString('pane.items.menu.moveToTrash' + multiple));
-		menu.children[m.deleteFromLibrary].setAttribute('label', Zotero.getString('pane.items.menu.delete'));
-		menu.children[m.exportItems].setAttribute('label', Zotero.getString(`pane.items.menu.export${noteExport ? 'Note' : ''}` + multiple));
-		menu.children[m.createBib].setAttribute('label', Zotero.getString('pane.items.menu.createBib' + multiple));
-		menu.children[m.loadReport].setAttribute('label', Zotero.getString('pane.items.menu.generateReport' + multiple));
-		menu.children[m.createParent].setAttribute('label', Zotero.getString('pane.items.menu.createParent' + multiple));
-		menu.children[m.recognizePDF].setAttribute('label', Zotero.getString('pane.items.menu.recognizeDocument'));
-		menu.children[m.reindexItem].setAttribute('label', Zotero.getString('pane.items.menu.reindexItem' + multiple));
-		
-		// Hide and enable all actions by default (so if they're shown they're enabled)
-		for (let i in m) {
-			let pos = m[i];
-			menu.children[pos].setAttribute('hidden', true);
-			menu.children[pos].removeAttribute('disabled');
-		}
-		
-		for (let x of disable) {
-			menu.children[x].setAttribute('disabled', true);
-		}
-		
-		for (let x of show) {
-			menu.children[x].removeAttribute('hidden');
-		}
+		ItemMenuRenderer.renderCore(menu, model);
 
-		// No locate menu options if annotations are selected
-		let annotationsSelected = items.some(item => item.isAnnotation());
-		if (annotationsSelected) return;
-
-		// add locate menu options
-		await Zotero_LocateMenu.buildContextMenu(menu, true);
+		await document.l10n.translateFragment(menu);
 
 		Zotero.MenuManager.updateMenuPopup(
 			menu,
@@ -4261,23 +4834,23 @@ var ZoteroPane = new function () {
 			{
 				getContext: () => ({
 					get collectionTreeRow() {
-						if (collectionTreeRows.length > 1) {
+						if (ctx.rows.length > 1) {
 							throw new Error("collectionTreeRow was removed -- use collectionTreeRows");
 						}
 						Zotero.Plugins.warnRemovedAPICall("Menu context collectionTreeRow",
 							"collectionTreeRows");
-						return collectionTreeRows[0];
+						return ctx.rows[0];
 					},
-					collectionTreeRows,
-					items,
+					collectionTreeRows: ctx.rows,
+					items: ctx.items,
 					tabType: "library",
 					tabSubType: undefined,
 					tabID: "zotero-pane",
 				})
 			}
 		);
+		return true;
 	};
-
 
 	// Build a menu to move or copy a collection into another collection and library.
 	// Alternative to dropping collection into another collection or group
@@ -5454,6 +6027,23 @@ var ZoteroPane = new function () {
 	};
 	
 	
+	this.openSelectedFiles = async function (event) {
+		let targets = await this._itemMenu.getOpenFileTargets(this.getSelectedItems());
+		let ids = targets.map(attachment => attachment.id);
+		if (ids.length) {
+			await this.viewAttachment(ids, event);
+		}
+	};
+
+	this.openSelectedURLs = function (event) {
+		let urls = this.getSelectedItems()
+			.map(item => this._itemMenu.getOnlineURL(item))
+			.filter(url => !!url);
+		if (urls.length) {
+			this.loadURI(urls, event);
+		}
+	};
+
 	this.showItemsInFilesystem = async function (items = this.getSelectedItems()) {
 		let attachments = (await Promise.all(
 			items.map((item) => {

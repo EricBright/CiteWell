@@ -965,14 +965,17 @@
 			<menuitem class="zotero-menuitem-removeLibrary"/>
 		</menupopup>
 		<menupopup id="zotero-itemmenu">
-			<!-- Keep order in sync with buildItemContextMenu -->
-			<menuitem class="menuitem-iconic zotero-menuitem-show-in-library" oncommand="ZoteroPane.selectItem(parseInt(this.parentNode.getAttribute('itemID')), true)"/>
+			<!-- Renderer orders these by data-item-command; separators are generated -->
+			<menuitem class="menuitem-iconic zotero-menuitem-open-file" data-item-command="item.openFile" data-l10n-id="locate-open-file" oncommand="ZoteroPane_Local.openSelectedFiles(event)"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-view-online" data-item-command="item.viewOnline" oncommand="ZoteroPane_Local.openSelectedURLs(event)"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-show-file" data-item-command="item.showFile" oncommand="ZoteroPane_Local.showItemsInFilesystem()"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-show-in-library" data-item-command="item.showInLibrary" oncommand="ZoteroPane.selectItem(parseInt(this.parentNode.getAttribute('itemID')), true)"/>
 			<menuseparator/>
 			<!-- with icon: <menuitem class="menuitem-iconic" id="zotero-menuitem-note" label="&zotero.items.menu.attach.note;" oncommand="ZoteroPane_Local.newNote(false, this.parentNode.getAttribute('itemID'))"/>-->
-			<menuitem class="menuitem-iconic zotero-menuitem-attach-note" label="&zotero.items.menu.attach.note;" oncommand="ZoteroPane_Local.newNote(false, this.parentNode.getAttribute('itemKey'))"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-attach-note" data-item-command="item.addNote" label="&zotero.items.menu.attach.note;" oncommand="ZoteroPane_Local.newNote(false, this.parentNode.getAttribute('itemKey'))"/>
 			
-			<menu class="menu-iconic zotero-menuitem-attach" label="&zotero.items.menu.attach;">
-				<menupopup id="zotero-add-attachment-popup">
+			<menu class="menu-iconic zotero-menuitem-attach" data-item-command="item.addAttachments" label="&zotero.items.menu.attach;">
+				<menupopup id="zotero-add-attachment-popup" onpopupshowing="ZoteroPane.updateAddAttachmentMenu(event, this)">
 					<menuitem
 						class="menuitem-iconic zotero-menuitem-attachments-file"
 						data-l10n-id="item-menu-add-file"
@@ -991,30 +994,30 @@
 				</menupopup>
 			</menu>
 			<menuseparator/>
-			<menuitem class="menuitem-iconic zotero-menuitem-find-file" oncommand="ZoteroPane.findFilesForSelectedItems()"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-find-file" data-item-command="item.findFile" oncommand="ZoteroPane.findFilesForSelectedItems()"/>
 			<menuseparator/>
-			<menuitem class="menuitem-iconic zotero-menuitem-toggle-read-item" oncommand="ZoteroPane_Local.toggleSelectedItemsRead();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-change-top-level-item" data-l10n-id="item-menu-change-parent-item" oncommand="ZoteroPane_Local.changeParentItem();"/>
-			<menu class="menu-iconic zotero-menuitem-add-to-collection">
+			<menuitem class="menuitem-iconic zotero-menuitem-toggle-read-item" data-item-command="item.toggleRead" oncommand="ZoteroPane_Local.toggleSelectedItemsRead();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-change-top-level-item" data-item-command="item.changeParentItem" data-l10n-id="item-menu-change-parent-item" oncommand="ZoteroPane_Local.changeParentItem();"/>
+			<menu class="menu-iconic zotero-menuitem-add-to-collection" data-item-command="item.addToCollection">
 				<menupopup id="zotero-add-to-collection-popup" onpopupshowing="ZoteroPane_Local.buildAddItemToCollectionMenu(event)"/>
 			</menu>
-			<menuitem class="menuitem-iconic zotero-menuitem-remove-items" oncommand="ZoteroPane_Local.deleteSelectedItems();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-duplicate-and-convert" oncommand="ZoteroPane_Local.duplicateAndConvertSelectedItem();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-duplicate-item" label="&zotero.items.menu.duplicateItem;" oncommand="ZoteroPane_Local.duplicateSelectedItem().done();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-restore-to-library" label="&zotero.items.menu.restoreToLibrary;" oncommand="ZoteroPane_Local.restoreSelectedItems();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-move-to-trash" oncommand="ZoteroPane_Local.deleteSelectedItems(true, true);"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-delete-from-lib" oncommand="ZoteroPane_Local.deleteSelectedItems(false, true)"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-merge-items" label="&zotero.items.menu.mergeItems;" oncommand="ZoteroPane_Local.mergeSelectedItems();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-relate-items" data-l10n-id="item-menu-relate-items" oncommand="ZoteroPane_Local.relateSelectedItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-remove-items" data-item-command="item.removeItems" oncommand="ZoteroPane_Local.deleteSelectedItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-duplicate-and-convert" data-item-command="item.duplicateAndConvert" oncommand="ZoteroPane_Local.duplicateAndConvertSelectedItem();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-duplicate-item" data-item-command="item.duplicateItem" label="&zotero.items.menu.duplicateItem;" oncommand="ZoteroPane_Local.duplicateSelectedItem().done();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-restore-to-library" data-item-command="item.restoreToLibrary" label="&zotero.items.menu.restoreToLibrary;" oncommand="ZoteroPane_Local.restoreSelectedItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-move-to-trash" data-item-command="item.moveToTrash" oncommand="ZoteroPane_Local.deleteSelectedItems(true, true);"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-delete-from-lib" data-item-command="item.deleteFromLibrary" oncommand="ZoteroPane_Local.deleteSelectedItems(false, true)"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-merge-items" data-item-command="item.mergeItems" label="&zotero.items.menu.mergeItems;" oncommand="ZoteroPane_Local.mergeSelectedItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-relate-items" data-item-command="item.relateItems" data-l10n-id="item-menu-relate-items" oncommand="ZoteroPane_Local.relateSelectedItems();"/>
 			<menuseparator/>
-			<menuitem class="menuitem-iconic zotero-menuitem-export" oncommand="Zotero_File_Interface.exportItems();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-create-bibliography" oncommand="Zotero_File_Interface.bibliographyFromItems();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-create-report" oncommand="Zotero_Report_Interface.loadItemReport()"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-export" data-item-command="item.exportItems" oncommand="Zotero_File_Interface.exportItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-create-bibliography" data-item-command="item.createBib" oncommand="Zotero_File_Interface.bibliographyFromItems();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-create-report" data-item-command="item.loadReport" oncommand="Zotero_Report_Interface.loadItemReport()"/>
 			<menuseparator/>
-			<menuitem class="menuitem-iconic zotero-menuitem-retrieve-metadata" oncommand="ZoteroPane.recognizeSelected();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-unrecognize" label="&zotero.items.menu.unrecognize;" oncommand="ZoteroPane.unrecognizeSelected()"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-create-parent" oncommand="ZoteroPane_Local.createParentItemsFromSelected();"/>
-			<menuitem class="menuitem-iconic zotero-menuitem-reindex" oncommand="ZoteroPane_Local.reindexItem();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-retrieve-metadata" data-item-command="item.recognizePDF" oncommand="ZoteroPane.recognizeSelected();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-unrecognize" data-item-command="item.unrecognize" label="&zotero.items.menu.unrecognize;" oncommand="ZoteroPane.unrecognizeSelected()"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-create-parent" data-item-command="item.createParent" oncommand="ZoteroPane_Local.createParentItemsFromSelected();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-reindex" data-item-command="item.reindexItem" oncommand="ZoteroPane_Local.reindexItem();"/>
 		</menupopup>
 
 		<!-- Tag Selector -->
