@@ -133,9 +133,11 @@ Tab/Window commands are gone. `zoteroPaneTest` is 110/110, `itemPaneTest` is 74/
 `uiCopyTest` is 28/28; the truth-table includes regular items, child PDFs, parents with file
 children, linked URLs, empty selections, feeds, multi-select, read-only views and trash. The full suite did not complete:
 `collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
-defined` and then cascaded timeouts. That is outside the menu change and needs its own triage
-before it is treated as a product regression. The remaining R42 evidence is a real staging-app
-visual check and a clean full-suite run.
+defined` and then cascaded timeouts. The first harness fact is that `Zotero.automatedTest` is
+`undefined`, so the two Publications tests that carry `if (Zotero.automatedTest) this.skip()` run
+instead. Check why `-ZoteroAutomatedTest` is not reaching `Zotero.init` before treating the dialog
+error as a product regression. The remaining R42 evidence is a real staging-app visual check and
+a clean full-suite run.
 
 **Release 2026.12.01.001 (2026-12-01).** Published from `5c8d4106e`; tag and repository source
 match. The AppImage is 101 files / 111.67 MiB squashfs, SHA-256

@@ -244,8 +244,9 @@ compatibility with the old test; it renders no toolbar-only commands.
 
 The model, DOM contract, separator and locate-row tests pass. The full suite did not complete:
 `collectionTreeTest`'s My Publications wizard failed with `Zotero_Publications_Dialog is not
-defined` and cascaded timeouts; that is outside this menu change and needs separate triage. The
-real staging-app visual check is also still open. Merge to `citewell` only after those agree.
+defined` and cascaded timeouts. `Zotero.automatedTest` is `undefined` in this harness, so the two
+Publications tests that should skip under automated test mode run instead; that is the first thing
+to check. The real staging-app visual check is also still open. Merge to `citewell` only after those agree.
 
 ## Tests
 
