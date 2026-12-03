@@ -1968,6 +1968,37 @@ describe("ZoteroPane", function () {
 
 	});
 
+	describe("keyboard context", function () {
+		it("should keep app-chrome shortcuts out of browser content and open menus", async function () {
+			assert.equal(zp.getKeyboardContext(), "app-chrome");
+
+			let id = win.Zotero_BrowseTab.open();
+			let browser = win.Zotero_BrowseTab.getBrowser(id);
+			browser.focus();
+			await Zotero.Promise.delay(50);
+			assert.equal(zp.getKeyboardContext(), "browse-content");
+
+			let stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			doc.dispatchEvent(new KeyboardEvent("keydown", {
+				key: ",", ctrlKey: true, shiftKey: true, bubbles: true
+			}));
+			assert.isFalse(stub.called, "app shortcut fired in browser content");
+			stub.restore();
+
+			let help = doc.getElementById("helpMenu");
+			help.open = true;
+			await waitForCallback(() => zp.getKeyboardContext() == "menu-popup", 50, 20);
+			stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			doc.dispatchEvent(new KeyboardEvent("keydown", {
+				key: ",", ctrlKey: true, shiftKey: true, bubbles: true
+			}));
+			assert.isFalse(stub.called, "app shortcut fired while a menu was open");
+			stub.restore();
+			help.open = false;
+			win.Zotero_Tabs.closeAll();
+		});
+	});
+
 	describe("#focus()", function () {
 		var extraTabID;
 		before(async function () {

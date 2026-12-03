@@ -286,6 +286,19 @@ suite **2780/2780** with `CI=1 ./test/runtests.sh -r 2` (exit 0). The new guards
 menubar structure and visible Settings command, the selected-row focus marker, the empty-items-pane
 tab trap, dialog focus return, and tab role/name/selected state.
 
+## Phase 5 context matrix (2026-12-03)
+
+`ZoteroPane.getKeyboardContext()` classifies the current key owner as `browse-content`,
+`menu-popup` or `app-chrome`. App-chrome shortcut capture now returns immediately outside
+`app-chrome`, so a scoped shortcut cannot consume a key that belongs to browser content or an open
+menu. The runtime test opens a Browse tab, focuses its `<browser>`, dispatches the Settings
+shortcut, and asserts it does not fire; it then opens the Help popup and repeats the assertion.
+Dialogs are separate windows and keep their own local keys; Plasma's `Meta` shortcuts remain
+external because CiteWell defines no `Meta` binding.
+
+This covers the browser-content/menu-popup/app-chrome matrix. The no-active-window and external
+Plasma-global cases are properties of the window manager, not app code.
+
 ## Phase 3 audit (2026-12-03)
 
 The top-level menubar is the first access-key scope. Its six items have unique keys in every

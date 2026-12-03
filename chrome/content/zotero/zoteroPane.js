@@ -48,6 +48,7 @@ var ZoteroPane = new function () {
 	this.captureKeyDown = captureKeyDown;
 	this.handleKeyUp = handleKeyUp;
 	this.handleKeyPress = handleKeyPress;
+	this.getKeyboardContext = getKeyboardContext;
 	this.getSelectedSavedSearch = getSelectedSavedSearch;
 	this.getSortField = getSortField;
 	this.getSortDirection = getSortDirection;
@@ -771,12 +772,32 @@ var ZoteroPane = new function () {
 	}
 	
 	/**
+	 * The runtime owner of a key press. Browser content and open menus keep their
+	 * own keys; app-chrome shortcuts are only handled in the remaining context.
+	 */
+	function getKeyboardContext() {
+		for (let popup of document.querySelectorAll('menupopup')) {
+			if (popup.state == 'open' || popup.state == 'showing') {
+				return 'menu-popup';
+			}
+		}
+		let active = document.activeElement;
+		if (active && (active.localName == 'browser' || active.closest?.('browser'))) {
+			return 'browse-content';
+		}
+		return 'app-chrome';
+	}
+
+	/**
 	 * Capturing listener to handle shortcut-related keypresses when we need
 	 * to be sure that the events are not handled by any other lower-level component.
 	 * E.g. tab navigation hotkeys should work regardless of which component is focused.
 	 */
 	function captureKeyDown(event) {
 		ZoteroPane.lastKeyPress = (event.shiftKey ? "Shift" : "") + event.key;
+		if (getKeyboardContext() != 'app-chrome') {
+			return;
+		}
 		const cmdOrCtrlOnly = Zotero.isMac
 			? (event.metaKey && !event.shiftKey && !event.ctrlKey && !event.altKey)
 			: (event.ctrlKey && !event.shiftKey && !event.altKey);

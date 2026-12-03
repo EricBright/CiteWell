@@ -36,7 +36,8 @@ carry a dotted `SelectedItemText` focus marker while their table has focus, chec
 dark. The empty-library Tab trap from Advanced Search is fixed by focusing the items-pane message,
 and “Browse the web” is keyboard activatable.
 
-**Tests:** `zoteroPaneTest` 121/121; `tabsTest` 1/1; `settingsTabTest` 8/8. A full nested run reached
+**Tests:** `zoteroPaneTest` 122/122; `browseTabTest` 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
+A full nested run before the context guard reached
 **2782/2783**; the one failure was the `libraryTreeTest` click case, which passes 9/9 when run
 alone and is an existing virtualized-row timing flake, not a Settings change. The added guards cover the native menubar
 structure, the Settings command layout and access key, the selected-row focus marker, the
@@ -52,7 +53,7 @@ it, failed/interrupted runs keep it and print the path plus `test.log`, and `KEE
 successful run for inspection. Stale dead runs older than two days are pruned; live compositors
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
-Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 121/121 and
+Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 122/122 and
 `preferences_advancedTest` 29/29. A full nested run reached 2782/2783 (the failing library-tree
 click test passes alone); a short scripted Orca pass also ran inside it, but the full Orca
 checklist remains. The host path remains the default until the full suite and Orca pass are clean.
@@ -62,11 +63,16 @@ locales; inherited Firefox keys that do not literally appear in translated label
 deliberate deviations, while new app-owned keys follow the strict label rule. Settings now has its
 localized access key. High-frequency menu item keys remain optional and are not a coverage target.
 
-**Remaining for R43:** screenshot verification in a forced high-contrast scheme; the runtime
-browser-content/app-chrome shortcut matrix; and optional high-frequency menu access keys. The full
-Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus session
-is not currently workable without a VM or dedicated user session. The focus ring now has a
-code-level assertion that it uses the selected row's text color. Start from
+**Runtime context matrix is implemented.** `getKeyboardContext()` distinguishes
+`browse-content`, `menu-popup` and `app-chrome`; app shortcuts return early outside app chrome.
+Tests focus a Browse tab’s browser and an open Help menu and assert the Settings shortcut does not
+fire. Dialogs remain separate windows; Plasma `Meta` shortcuts stay external.
+
+**Remaining for R43:** screenshot verification in a forced high-contrast scheme and optional
+high-frequency menu access keys. The full Orca checklist is **deferred**: the owner does not use
+Orca, and a clean private AT-SPI/D-Bus session is not currently workable without a VM or dedicated
+user session. The focus ring has a code-level assertion that it uses the selected row’s text
+color. Start from
 [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
