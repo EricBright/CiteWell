@@ -52,8 +52,8 @@ Environment:
   TEST_PRUNE_DAYS Remove stale run directories older than this many days
                   (default 2). Live compositors are never removed.
 
-A successful run removes its run directory. A failed or interrupted run keeps it
-and prints the path.
+A successful run removes its run directory. A failed or interrupted run keeps it,
+prints the path, and keeps the test output as test.log.
 EOF
 }
 
@@ -88,7 +88,7 @@ prune_stale_runs() {
 			fi
 		fi
 		if find "$dir" -maxdepth 0 -mtime +"$TEST_PRUNE_DAYS" -print -quit 2>/dev/null | grep -q .; then
-			rm -rf -- "$dir"
+			rm -rf -- "$dir" 2>/dev/null || true
 		fi
 	done
 }
@@ -98,8 +98,9 @@ prune_stale_runs
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/citewell-test-${STAMP}-$$-XXXXXX")"
 RUNTIME_DIR="$RUN_ROOT/runtime"
-SOCKET="citewell-test-${STAMP}-$$"
+SOCKET="wl-$$"
 KWIN_LOG="$RUN_ROOT/kwin.log"
+TEST_LOG="$RUN_ROOT/test.log"
 KWIN_PID=""
 STATUS=0
 
@@ -108,19 +109,36 @@ mkdir -m 700 "$RUNTIME_DIR"
 cleanup() {
 	local rc=$?
 	trap - EXIT INT TERM
+
 	if [[ -n "$KWIN_PID" ]] && kill -0 "$KWIN_PID" 2>/dev/null; then
 		kill -TERM "$KWIN_PID" 2>/dev/null || true
+		# Do not let a wedged compositor hold the wrapper open forever.
+		for _ in $(seq 1 50); do
+			kill -0 "$KWIN_PID" 2>/dev/null || break
+			sleep 0.1
+		done
+		if kill -0 "$KWIN_PID" 2>/dev/null; then
+			kill -KILL "$KWIN_PID" 2>/dev/null || true
+		fi
 		wait "$KWIN_PID" 2>/dev/null || true
 	fi
+
 	if [[ "$rc" -eq 0 && "$KEEP" != "1" ]]; then
 		rm -rf -- "$RUN_ROOT"
 	else
 		echo "test-nested: kept run directory: $RUN_ROOT" >&2
 		echo "test-nested: compositor log: $KWIN_LOG" >&2
+		if [[ -f "$TEST_LOG" ]]; then
+			echo "test-nested: test log: $TEST_LOG" >&2
+		fi
 	fi
 	exit "$rc"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+# Signal traps must exit non-zero; otherwise an interrupted run looks successful
+# to the EXIT trap and its diagnostics are deleted.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 echo "test-nested: run $RUN_ROOT" >&2
 echo "test-nested: display $SOCKET (${TEST_WIDTH}x${TEST_HEIGHT})" >&2
@@ -164,8 +182,8 @@ export MOZ_ENABLE_WAYLAND=1
 export TMPDIR="$RUN_ROOT"
 
 set +e
-"$TEST_RUNNER" "$@"
-STATUS=$?
+"$TEST_RUNNER" "$@" 2>&1 | tee "$TEST_LOG"
+STATUS=${PIPESTATUS[0]}
 set -e
 
 exit "$STATUS"
