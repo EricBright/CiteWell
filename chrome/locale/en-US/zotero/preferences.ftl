@@ -8,14 +8,14 @@ preferences-auto-recognize-files =
 
 preferences-file-renaming-title = File Renaming
 preferences-file-renaming-intro =
-    { -app-name } can automatically rename files based on the details of the parent item (title, author, etc.) and keep the filenames in sync as you make changes. Downloaded files are always initially named based on the parent item.
+    { -app-name } can automatically rename files based on the details of the parent record (title, author, etc.) and keep the filenames in sync as you make changes. Downloaded files are always initially named based on the parent record.
 preferences-file-renaming-configure-button =
     .label = Configure File Renaming…
 
 preferences-attachment-titles-title = Attachment Titles
-preferences-attachment-titles-intro = Attachment titles are <label data-l10n-name="wiki-link">different from filenames</label>. To support some workflows, { -app-name } can show filenames instead of attachment titles in the items list.
+preferences-attachment-titles-intro = Attachment titles are <label data-l10n-name="wiki-link">different from filenames</label>. To support some workflows, { -app-name } can show filenames instead of attachment titles in the records list.
 preferences-attachment-titles-show-filenames =
-    .label = Show attachment filenames in the items list
+    .label = Show attachment filenames in the records list
 
 preferences-reader-title = Reader
 preferences-reader-open-epubs-using = Open EPUBs using
@@ -49,7 +49,7 @@ preferences-color-scheme-light =
 preferences-color-scheme-dark =
     .label = Dark
 
-preferences-item-pane-header = Item Pane Header:
+preferences-item-pane-header = Record Pane Header:
 preferences-item-pane-header-style = Header Citation Style:
 preferences-item-pane-header-locale = Header Language:
 preferences-item-pane-header-missing-style = Missing style: <{ $shortName }>
@@ -129,7 +129,7 @@ preferences-translator-updates =
     Translator updates
 
 browser-connector-title = Browser Connector
-browser-connector-body1 = CiteWell does not include a browser connector. Saving items from a web page, and citations in Google Docs, use Zotero's official connector. It is a separate extension from another project.
+browser-connector-body1 = CiteWell does not include a browser connector. Saving records from a web page, and citations in Google Docs, use Zotero's official connector. It is a separate extension from another project.
 browser-connector-body2 = CiteWell listens for it only on this computer, at 127.0.0.1:23119, and has no Zotero account, sync, or cloud storage. The extension follows Zotero's own privacy policy. There is no CiteWell connector yet, which is why this one link remains.
 browser-connector-download =
     .label = Open the connector download page
@@ -161,7 +161,7 @@ keyboard-shortcuts-title =
     Shortcuts
 
 keyboard-shortcuts-new-item =
-    Create a New Item
+    Create a New Record
 
 keyboard-shortcuts-new-collection =
     Create a New Collection
@@ -176,19 +176,19 @@ keyboard-shortcuts-quick-search =
     Quick Search
 
 keyboard-shortcuts-copy-item-citations =
-    Copy Selected Item Citations to Clipboard
+    Copy Selected Record Citations to Clipboard
 
 keyboard-shortcuts-copy-items =
-    Copy Selected Items to Clipboard
+    Copy Selected Records to Clipboard
 
 keyboard-shortcuts-toggle-all-read =
-    Mark All Feed Items As Read/Unread
+    Mark All Feed Entries As Read/Unread
 
 keyboard-shortcuts-toggle-read =
-    Toggle Selected Feed Item Read/Unread
+    Toggle Selected Feed Entry Read/Unread
 
 keyboard-shortcuts-save-to-zotero =
-    Save Feed Item to Zotero
+    Save Feed Entry to Zotero
 
 keyboard-shortcuts-show-tabs-menu =
     Show Tabs Menu
@@ -203,10 +203,10 @@ feeds-sort-label =
     Sorting:
 
 feeds-sort-newest =
-    Newest items first
+    Newest entries first
 
 feeds-sort-oldest =
-    Oldest items first
+    Oldest entries first
 
 feeds-defaults-title =
     Feed Defaults
@@ -233,13 +233,13 @@ feeds-refresh-after =
     hour(s)
 
 feeds-read-before =
-    Remove read feed items after
+    Remove read feed entries after
 
 feeds-read-after =
     day(s)
 
 feeds-unread-before =
-    Remove unread feed items after
+    Remove unread feed entries after
 
 feeds-unread-after =
     day(s)
@@ -284,7 +284,7 @@ agent-access-description =
 agent-enabled-label =
     .label = Allow local agents to use this library
 agent-bridge-note =
-    The bridge listens on 127.0.0.1 only. Reads and writes both require the token below. There is no delete or empty-trash verb; deleting in the app moves an item to the trash.
+    The bridge listens on 127.0.0.1 only. Reads and writes both require the token below. There is no delete or empty-trash verb; deleting in the app moves a record to the trash.
 agent-connection-title =
     Connection
 agent-token-label =
@@ -385,7 +385,7 @@ cite-word-processors-title =
 quick-copy-title =
     Quick Copy
 quick-copy-item-format =
-    .value = Item Format:
+    .value = Record Format:
 quick-copy-note-format =
     .value = Note Format:
 quick-copy-copy-as-html =
@@ -399,14 +399,14 @@ quick-copy-edit =
 quick-copy-loading =
     .label = Loading…
 quick-copy-items =
-    .value = items
+    .value = records
 
 import-library-title =
     Import from Zotero
 import-library-description =
     Choose the Zotero library to copy from. CiteWell has its own library and never modifies Zotero; its settings, plugins and sync credentials are never copied.
 import-library-merge-note =
-    Import builds the CiteWell library from the selected library when CiteWell is empty. Merge adds the selected library's items, collections and notes to the current one. Replace swaps the current library for the selected one and keeps the previous library as a restore point. Every action asks for confirmation.
+    Import builds the CiteWell library from the selected library when CiteWell is empty. Merge adds the selected library's records, collections and notes to the current one. Replace swaps the current library for the selected one and keeps the previous library as a restore point. Every action asks for confirmation.
 import-rescan =
     .label = Rescan
 import-choose =
@@ -428,9 +428,9 @@ import-open-backups =
 import-scan-duplicates =
     .label = Scan library for duplicates…
 import-open-duplicates =
-    .label = Open Duplicate Items
+    .label = Open Duplicate Records
 import-skip-exact =
-    .label = Skip items that exactly match an existing DOI/ISBN/PMID
+    .label = Skip records that exactly match an existing DOI/ISBN/PMID
 restore-points-title =
     Restore points
 restore-points-description =
@@ -438,7 +438,7 @@ restore-points-description =
 duplicate-review-title =
     Duplicate review
 duplicate-review-description =
-    Finds groups of items that Zotero's duplicate detector considers the same work. This only writes a review report; merging is done by hand in Duplicate Items.
+    Finds groups of records that Zotero's duplicate detector considers the same work. This only writes a review report; merging is done by hand in Duplicate Records.
 last-import-title =
     Last import
 
@@ -528,7 +528,7 @@ zotero-preferences-export-quickCopy-exportFormats =
     Export Formats
 
 zotero-preferences-export-quickCopy-instructions =
-    Quick Copy allows you to quickly export items in a given format. You can copy selected items to the clipboard by pressing { $arg1 } or drag items directly into a text box in another program.
+    Quick Copy allows you to quickly export records in a given format. You can copy selected records to the clipboard by pressing { $arg1 } or drag records directly into a text box in another program.
 
 zotero-preferences-export-quickCopy-note-htmlOptions-label =
     Rich Text/HTML

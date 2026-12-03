@@ -51,10 +51,10 @@
 <!ENTITY zotero.tabs.attachments.label                                 "Attachments">
 
 <!ENTITY zotero.toolbar.duplicate.label				"Show Duplicates">
-<!ENTITY zotero.collections.showUnfiledItems			"Show Unfiled Items">
-<!ENTITY zotero.collections.showRetractedItems        "Show Retracted Items">
+<!ENTITY zotero.collections.showUnfiledItems			"Show Unfiled Records">
+<!ENTITY zotero.collections.showRetractedItems        "Show Retracted Records">
 
-<!ENTITY zotero.items.itemType							"Item Type">
+<!ENTITY zotero.items.itemType							"Record Type">
 <!ENTITY zotero.items.creator_column					"Creator">
 <!ENTITY zotero.items.year_column						"Year">
 <!ENTITY zotero.items.dateModified_column				"Date Modified">
@@ -63,23 +63,23 @@
 
 <!ENTITY zotero.items.menu.showInLibrary					"Show in Library">
 <!ENTITY zotero.items.menu.attach.note					"Add Note">
-<!ENTITY zotero.items.menu.attach						"Add Attachment">
+<!ENTITY zotero.items.menu.attach						"Add to Record">
 <!ENTITY zotero.items.menu.attach.link.uri				"Attach Link to URI…">
 <!ENTITY zotero.items.menu.attach.file					"Attach Stored Copy of File…">
 <!ENTITY zotero.items.menu.attach.fileLink				"Attach Link to File…">
 
 <!ENTITY zotero.items.menu.restoreToLibrary				"Restore to Library">
-<!ENTITY zotero.items.menu.duplicateItem					"Duplicate Item">
-<!ENTITY zotero.items.menu.mergeItems					"Merge Items…">
+<!ENTITY zotero.items.menu.duplicateItem					"Duplicate Record">
+<!ENTITY zotero.items.menu.mergeItems					"Merge Records…">
 <!ENTITY zotero.items.menu.unrecognize                "Undo Retrieve Metadata">
 
-<!ENTITY zotero.duplicatesMerge.versionSelect			"Choose the version of the item to use as the master item:">
-<!ENTITY zotero.duplicatesMerge.fieldSelect				"Select fields to keep from other versions of the item:">
+<!ENTITY zotero.duplicatesMerge.versionSelect			"Choose the version of the record to use as the master record:">
+<!ENTITY zotero.duplicatesMerge.fieldSelect				"Select fields to keep from other versions of the record:">
 
-<!ENTITY zotero.toolbar.newItem.label					"New Item">
+<!ENTITY zotero.toolbar.newItem.label					"New Record">
 <!ENTITY zotero.toolbar.moreItemTypes.label			"More">
-<!ENTITY zotero.toolbar.lookup.label				"Add Item(s) by Identifier">
-<!ENTITY zotero.toolbar.removeItem.label				"Remove Item…">
+<!ENTITY zotero.toolbar.lookup.label				"Add Record(s) by Identifier">
+<!ENTITY zotero.toolbar.removeItem.label				"Remove Record…">
 <!ENTITY zotero.toolbar.newGroup						"New Group…">
 <!ENTITY zotero.toolbar.newSubcollection.label			"New Subcollection…">
 <!ENTITY zotero.toolbar.emptyTrash.label				"Empty Trash">
@@ -120,7 +120,7 @@
 <!ENTITY zotero.toolbar.attachment.add					"Store Copy of File…">
 <!ENTITY zotero.toolbar.attachment.weblink				"Save Link to Current Page">
 <!ENTITY zotero.toolbar.attachment.snapshot			"Take Snapshot of Current Page">
-<!ENTITY zotero.toolbar.context.item			"Item">
+<!ENTITY zotero.toolbar.context.item			"Record">
 <!ENTITY zotero.toolbar.context.notes			"Notes">
 
 <!ENTITY zotero.tagSelector.noTagsToDisplay			"No tags to display">
@@ -143,11 +143,11 @@
 <!ENTITY zotero.lookup.description				"Enter ISBNs, DOIs, PMIDs, arXiv IDs, or ADS Bibcodes to add to your library:">
 <!ENTITY zotero.lookup.button.search				"Search">
 
-<!ENTITY zotero.createParent.title				"Create Parent Item">
+<!ENTITY zotero.createParent.title				"Create Parent Record">
 <!ENTITY zotero.createParent.button.manual		"Manual Entry">
 
-<!ENTITY zotero.selectitems.title						"Select Items">
-<!ENTITY zotero.selectitems.intro.label				"Select which items you'd like to add to your library">
+<!ENTITY zotero.selectitems.title						"Select Records">
+<!ENTITY zotero.selectitems.intro.label				"Select which records you'd like to add to your library">
 <!ENTITY zotero.selectitems.cancel.label				"Cancel">
 <!ENTITY zotero.selectitems.select.label				"OK">
 
@@ -178,9 +178,9 @@
 <!ENTITY zotero.import.database                        "Database">
 <!ENTITY zotero.import.lastModified                    "Last Modified">
 <!ENTITY zotero.import.size                            "Size">
-<!ENTITY zotero.import.createCollection                "Place imported collections and items into new collection">
+<!ENTITY zotero.import.createCollection                "Place imported collections and records into new collection">
 <!ENTITY zotero.import.fileHandling                    "File Handling">
-<!ENTITY zotero.import.online.newItemsOnly             "Download new items only; don’t update previously imported items">
+<!ENTITY zotero.import.online.newItemsOnly             "Download new records only; don’t update previously imported records">
 
 <!ENTITY zotero.exportOptions.title						"Export…">
 <!ENTITY zotero.exportOptions.format.label				"Format:">
@@ -244,7 +244,7 @@
 <!ENTITY zotero.sync.longTagFixer.character				"character">
 <!ENTITY zotero.sync.longTagFixer.characters				"characters">
 <!ENTITY zotero.sync.longTagFixer.uncheckedTagsNotSaved	"Unchecked tags will not be saved.">
-<!ENTITY zotero.sync.longTagFixer.tagWillBeDeleted			"The tag will be deleted from all items.">
+<!ENTITY zotero.sync.longTagFixer.tagWillBeDeleted			"The tag will be deleted from all records.">
 
 <!ENTITY zotero.merge.title                           "Conflict Resolution">
 <!ENTITY zotero.merge.of                              "of">
@@ -262,15 +262,15 @@
 <!ENTITY zotero.feedSettings.title.label                "Title:">
 <!ENTITY zotero.feedSettings.refresh.label1             "Update feed every">
 <!ENTITY zotero.feedSettings.refresh.label2             "hour(s)">
-<!ENTITY zotero.feedSettings.cleanupUnreadAfter.label1         "Remove unread feed items after">
+<!ENTITY zotero.feedSettings.cleanupUnreadAfter.label1         "Remove unread feed entries after">
 <!ENTITY zotero.feedSettings.cleanupUnreadAfter.label2         "day(s)">
-<!ENTITY zotero.feedSettings.cleanupReadAfter.label1         "Remove read feed items after">
+<!ENTITY zotero.feedSettings.cleanupReadAfter.label1         "Remove read feed entries after">
 <!ENTITY zotero.feedSettings.cleanupReadAfter.label2         "day(s)">
 
 <!ENTITY zotero.rtfScan.title		                    "RTF Scan">
 <!ENTITY zotero.rtfScan.cancel.label					"Cancel">
 <!ENTITY zotero.rtfScan.citation.label					"Citation">
-<!ENTITY zotero.rtfScan.itemName.label					"Item Name">
+<!ENTITY zotero.rtfScan.itemName.label					"Record Name">
 <!ENTITY zotero.rtfScan.unmappedCitations.label				"Unmapped Citations">
 <!ENTITY zotero.rtfScan.ambiguousCitations.label			"Ambiguous Citations">
 <!ENTITY zotero.rtfScan.mappedCitations.label				"Mapped Citations">
@@ -279,8 +279,8 @@
 <!ENTITY zotero.rtfScan.introPage.description2		"To get started, select an RTF input file and an output file below:">
 <!ENTITY zotero.rtfScan.scanPage.label				"Scanning for Citations">
 <!ENTITY zotero.rtfScan.scanPage.description		"Zotero is scanning your document for citations. Please be patient.">
-<!ENTITY zotero.rtfScan.citationsPage.label				"Verify Cited Items">
-<!ENTITY zotero.rtfScan.citationsPage.description		"Please review the list of recognized citations below to ensure that Zotero has selected the corresponding items correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.">
+<!ENTITY zotero.rtfScan.citationsPage.label				"Verify Cited References">
+<!ENTITY zotero.rtfScan.citationsPage.description		"Please review the list of recognized citations below to ensure that Zotero has selected the corresponding references correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.">
 <!ENTITY zotero.rtfScan.stylePage.label				"Document Formatting">
 <!ENTITY zotero.rtfScan.formatPage.label				"Formatting Citations">
 <!ENTITY zotero.rtfScan.formatPage.description		"Zotero is processing and formatting your RTF file. Please be patient.">
@@ -296,8 +296,8 @@
 <!ENTITY zotero.attachLink.label.link                "Link:">
 <!ENTITY zotero.attachLink.label.title               "Title:">
 
-<!ENTITY zotero.context.addChildNote						"Add Item Note">
-<!ENTITY zotero.context.addChildNoteFromAnnotations			"Add Item Note from Annotations">
+<!ENTITY zotero.context.addChildNote						"Add Note">
+<!ENTITY zotero.context.addChildNoteFromAnnotations			"Add Note from Annotations">
 <!ENTITY zotero.context.addStandaloneNote					"Add Standalone Note">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations	"Add Standalone Note from Annotations">
 <!ENTITY zotero.context.editInWindow						"Edit in a Separate Window">

@@ -173,7 +173,7 @@ var {
 				return;
 			}
 			if (relItems[0].libraryID != this._item.libraryID) {
-				Zotero.alert(null, "", "You cannot relate items in different libraries.");
+				Zotero.alert(null, "", "You cannot relate records in different libraries.");
 				return;
 			}
 			await Zotero.DB.executeTransaction(async () => {

@@ -302,7 +302,7 @@ describe("UI copy", function () {
 		for (let [key, value] of [
 			["dialog-about-title", "About CiteWell"],
 			["dialog-confirm-action-title", "Confirm Action"],
-			["dialog-merge-title", "Merge Items"],
+			["dialog-merge-title", "Merge Records"],
 			["dialog-quick-copy-site-editor-title", "Quick Copy Site Editor"],
 			["dialog-publications-title", "Publications"],
 		]) {

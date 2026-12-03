@@ -1756,3 +1756,20 @@ Failed experiments and abandoned approaches go here, each with *why* it was aban
 not repeated. None yet.
 
 *For the full documentation index, see [index.md](index.md).*
+
+## D74 — English UI uses “record”; “item” stays internal
+
+**Date:** 2026-12-03 · **Status:** accepted · **Reversible:** yes, copy-only
+
+English (en-US and en-GB) user-facing copy calls a catalogue entry a **record**, uses **record
+type** and **record details**, and says **add to record** for child notes and attachments. In
+citation dialogs the same thing is a **reference**, because that is what is being cited.
+
+The internal name remains `item`: `Zotero.Item`, `item.*` API verbs, database columns, drag data,
+selectors and schema do not change. Other shipped locales keep their existing vocabulary; the
+owner has marked translation out of scope until there is a user who needs it.
+
+Rejected: renaming internal identifiers — breaks the data model and agent/API contracts for no
+user-visible gain. Rejected: all eight locales now — no translation review capacity. Rejected:
+maintaining four copies of the same labels — see [vocabulary.md](vocabulary.md); the single-source
+consolidation is a separate decision, not part of this rename.

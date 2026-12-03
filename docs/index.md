@@ -35,6 +35,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/r19-sync-removal.md` | starting the sync-removal program | Staged deletion, seams, verification |
 | `docs/settings.md` | reorganizing settings or adding a pane | Inventory, registry rules, tests |
 | `docs/kde-hig-audit.md` | UI polish decisions | HIG conformance |
+| `docs/vocabulary.md` | changing user-facing names or localization | Record/reference terms, scope, live string layers |
 | `docs/r42-menu-unification.md` | completed item-menu policy | Inventory, applicability/availability policy, test matrix |
 | `docs/r43-keyboard-accessibility.md` | starting the keyboard and accessibility pass | Shortcuts, access keys, focus, Orca, test evidence |
 | `docs/r43-keyboard-audit.md` | reviewing the keyboard and accessibility inventory | Current bindings, conflicts, access keys, AT-SPI probe |

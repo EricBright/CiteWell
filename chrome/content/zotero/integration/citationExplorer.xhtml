@@ -72,8 +72,8 @@
 			<div class="vbox flex">
 				<xul:tabbox onselect="ZoteroDocumentCitations.onSelectTab(this.selectedIndex)">
 					<xul:tabs>
-						<xul:tab id="tab-cited-items" label="Cited Items"/>
-						<xul:tab id="tab-uncited-items" label="Uncited Items"/>
+						<xul:tab id="tab-cited-items" label="Cited References"/>
+						<xul:tab id="tab-uncited-items" label="Uncited References"/>
 					</xul:tabs>
 					<!--We are making our own tabpanel UI, but the onselect event above won't fire without these-->
 					<xul:tabpanels hidden="true"><xul:tabpanel/><xul:tabpanel/></xul:tabpanels>
@@ -85,7 +85,7 @@
 					</div>
 					<div class="hbox button-container">
 						<input type="button" id="button-show-in-zotero" value="Show in Zotero"/>
-						<input type="button" id="button-relink-item" value="Relink Item" hidden="true"/>
+						<input type="button" id="button-relink-item" value="Relink Reference" hidden="true"/>
 						<button is="split-menu-button" id="button-addTo-library"
 									 onclick="ZoteroDocumentCitations.addToLibraryAndLink()"
 									 popup="item-addTo-menu" style="display: none"/>

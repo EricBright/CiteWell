@@ -6,20 +6,20 @@
 <!ENTITY zotero.preferences.prefpane.general				"General">
 
 <!ENTITY zotero.preferences.fileHandling				"File Handling">
-<!ENTITY zotero.preferences.automaticSnapshots			"Automatically take snapshots when creating items from web pages">
-<!ENTITY zotero.preferences.downloadAssociatedFiles		"Automatically attach associated PDFs and other files when saving items">
+<!ENTITY zotero.preferences.automaticSnapshots			"Automatically take snapshots when creating records from web pages">
+<!ENTITY zotero.preferences.downloadAssociatedFiles		"Automatically attach associated PDFs and other files when saving records">
 
 <!ENTITY zotero.preferences.miscellaneous				"Miscellaneous">
 <!ENTITY zotero.preferences.autoUpdate					"Automatically check for updated translators and styles">
 <!ENTITY zotero.preferences.updateNow					"Update now">
 <!ENTITY zotero.preferences.reportTranslationFailure		"Report broken site translators">
-<!ENTITY zotero.preferences.automaticTags				"Automatically tag items with keywords and subject headings">
-<!ENTITY zotero.preferences.trashAutoEmptyDaysPre		"Automatically remove items in the trash deleted more than">
+<!ENTITY zotero.preferences.automaticTags				"Automatically tag records with keywords and subject headings">
+<!ENTITY zotero.preferences.trashAutoEmptyDaysPre		"Automatically remove records in the trash deleted more than">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost		"days ago">
 
 
 <!ENTITY zotero.preferences.groups						"Groups">
-<!ENTITY zotero.preferences.groups.whenCopyingInclude	"When copying items between libraries, include:">
+<!ENTITY zotero.preferences.groups.whenCopyingInclude	"When copying records between libraries, include:">
 <!ENTITY zotero.preferences.groups.childNotes			"child notes">
 <!ENTITY zotero.preferences.groups.childFiles			"child snapshots and imported files">
 <!ENTITY zotero.preferences.groups.annotations        "annotations">
