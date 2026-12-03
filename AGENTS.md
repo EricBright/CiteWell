@@ -32,3 +32,9 @@ Read [docs/agent-context.md](docs/agent-context.md) first: commands, repository 
 | How do I merge upstream? | [docs/sync.md](docs/sync.md) |
 | Why was a choice made? | [docs/decisions.md](docs/decisions.md) |
 | What may I rename? | [docs/naming.md](docs/naming.md) |
+
+## Local document tooling (not committed)
+
+This machine may have a local agent kit in `agent-toolbelt/`.
+If `agent-toolbelt/AGENTS.md` exists, read it before document, PDF, or SVG work.
+Its commands live in `agent-toolbelt/bin/`.
