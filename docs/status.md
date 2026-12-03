@@ -37,9 +37,11 @@ dark. The empty-library Tab trap from Advanced Search is fixed by focusing the i
 and “Browse the web” is keyboard activatable.
 
 **Tests:** `zoteroPaneTest` 122/122; `browseTabTest` 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
-A full nested run before the context guard reached
-**2782/2783**; the one failure was the `libraryTreeTest` click case, which passes 9/9 when run
-alone and is an existing virtualized-row timing flake, not a Settings change. The added guards cover the native menubar
+The last stable full nested run reached
+**2784/2785**; the one failure was the `libraryTreeTest` virtualized-row click case, now fixed by
+ensuring the row is visible before reading its element and re-run 3/3. A later full nested attempt
+aborted in `kwin_wayland` with a Wayland explicit-sync protocol error, an environment failure
+rather than a product failure. The added guards cover the native menubar
 structure, the Settings command layout and access key, the selected-row focus marker, the
 empty-items-pane trap, dialog focus return, and tab role/name/selected state. Settings is a
 command menu with no popup: arrows include it, click and its localized access key open it; Enter
