@@ -702,10 +702,12 @@ const CATALOG_COMPONENTS = {
 		let headerRow = document.createXULElement('hbox');
 		headerRow.setAttribute('align', 'center');
 		let headerLabel = document.createXULElement('label');
+		headerLabel.id = 'item-pane-header-label';
 		headerLabel.setAttribute('control', 'item-pane-header-menulist');
 		Zotero_Preferences._applyLabel(headerLabel, 'preferences-item-pane-header', 'value');
 		let headerMenu = document.createXULElement('menulist');
 		headerMenu.id = 'item-pane-header-menulist';
+		headerMenu.setAttribute('aria-labelledby', 'item-pane-header-label');
 		headerMenu.setAttribute('preference', 'extensions.zotero.itemPaneHeader');
 		headerMenu.setAttribute('native', 'true');
 		let headerPopup = document.createXULElement('menupopup');
@@ -1089,6 +1091,8 @@ const CATALOG_COMPONENTS = {
 		const HTML = 'http://www.w3.org/1999/xhtml';
 		const rows = [
 			['textbox-newItem', 'extensions.zotero.keys.newItem', 'keyboard-shortcuts-new-item'],
+			['textbox-newCollection', 'extensions.zotero.keys.newCollection',
+				'keyboard-shortcuts-new-collection'],
 			['textbox-newNote', 'extensions.zotero.keys.newNote', 'keyboard-shortcuts-new-note'],
 			['textbox-library', 'extensions.zotero.keys.library', 'keyboard-shortcuts-focus-libraries'],
 			['textbox-quicksearch', 'extensions.zotero.keys.quicksearch', 'keyboard-shortcuts-quick-search'],
@@ -1100,6 +1104,12 @@ const CATALOG_COMPONENTS = {
 				'keyboard-shortcuts-copy-items', true],
 			['textbox-toggleAllRead', 'extensions.zotero.keys.toggleAllRead',
 				'keyboard-shortcuts-toggle-all-read'],
+			['textbox-toggleRead', 'extensions.zotero.keys.toggleRead',
+				'keyboard-shortcuts-toggle-read'],
+			['textbox-saveToZotero', 'extensions.zotero.keys.saveToZotero',
+				'keyboard-shortcuts-save-to-zotero'],
+			['textbox-showTabsMenu', 'extensions.zotero.keys.showTabsMenu',
+				'keyboard-shortcuts-show-tabs-menu'],
 		];
 		let grid = document.createElementNS(HTML, 'div');
 		grid.id = 'zotero-keys-grid';
@@ -1112,8 +1122,9 @@ const CATALOG_COMPONENTS = {
 			let input = document.createElementNS(HTML, 'input');
 			input.type = 'text';
 			input.id = id;
-			input.maxLength = 1;
-			input.size = 1;
+			input.maxLength = 32;
+			input.size = 18;
+			input.spellcheck = false;
 			input.setAttribute('preference', pref);
 			if (updatesQuickCopy) {
 				input.addEventListener('input', () => {

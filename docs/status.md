@@ -1,8 +1,8 @@
 # Status and resumption
 
-Last updated 2026-12-02 · branch `citewell` · companion to
-[roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and the *why*.
-This page holds only what a fresh session needs to start without re-deriving it.
+Last updated 2026-12-03 · working branch `test/r43-keyboard-accessibility` (base `citewell`) ·
+companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
+the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
 ## Direction
 
@@ -13,7 +13,71 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
+## Current handoff 2026-12-03 (R43 Phase 2)
+
+**Branch:** `test/r43-keyboard-accessibility`, created from `citewell`. It is local and not merged.
+The latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. This is a
+work-in-progress branch, so there is no version bump or release tag.
+
+**R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
+preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
+`Ctrl+N`, New Collection is `Ctrl+Shift+N`, Settings is `Ctrl+Shift+Comma`, Find Next is `F3`,
+and `Ctrl+G`/the Advanced Search default are gone. Preferences exposes 11 full-sequence fields.
+
+**R43 Phase 2 is implemented** (commit `478c5d479`). The menubar is now a real
+`<toolbar type="menubar" mode="text">`, so F10 and Alt reach the native menubar and arrows
+navigate; previously it was an `<html:div type="menubar">` and arrows did nothing. The pass was
+re-verified on **native Wayland** with real injected key events and AT-SPI: F10/Alt/Alt+F, arrow
+movement, Escape focus return, Shift+F10 context menus, Ctrl+Shift+Comma Settings, New Collection
+dialog focus and Tab cycle, the empty-library path and its Browse link, and the selected-row focus
+marker. Native Wayland is the only verification target; there is no X11/XWayland test or support
+path. Selected rows
+carry a dotted `SelectedItemText` focus marker while their table has focus, checked in light and
+dark. The empty-library Tab trap from Advanced Search is fixed by focusing the items-pane message,
+and “Browse the web” is keyboard activatable.
+
+**Tests:** `zoteroPaneTest` 122/122; `browseTabTest` 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
+The last stable full nested run reached
+**2784/2785**; the one failure was the `libraryTreeTest` virtualized-row click case, now fixed by
+ensuring the row is visible before reading its element and re-run 3/3. A later full nested attempt
+aborted in `kwin_wayland` with a Wayland explicit-sync protocol error, an environment failure
+rather than a product failure. The added guards cover the native menubar
+structure, the Settings command layout and access key, the selected-row focus marker, the
+empty-items-pane trap, dialog focus return, and tab role/name/selected state. Settings is a
+command menu with no popup: arrows include it, click and its localized access key open it; Enter
+on the focused item is a no-op, so use the access key or `Ctrl+Shift+Comma`.
+
+**Opt-in nested test runner (2026-12-03).** `scripts/test-nested ...` starts a private
+`kwin_wayland --virtual` session, runs the existing `test/runtests.sh` with the given file list or
+options inside it, and cleans up. Test windows do not appear on the host or take host focus. Each
+run gets a unique `citewell-test-<UTC timestamp>-<pid>-<random>/` directory; successful runs remove
+it, failed/interrupted runs keep it and print the path plus `test.log`, and `KEEP=1` keeps a
+successful run for inspection. Stale dead runs older than two days are pruned; live compositors
+are never removed.
+The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
+Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 122/122 and
+`preferences_advancedTest` 29/29. A full nested run reached 2782/2783 (the failing library-tree
+click test passes alone); a short scripted Orca pass also ran inside it, but the full Orca
+checklist remains. The host path remains the default until the full suite and Orca pass are clean.
+
+**Phase 3 top-level access-key audit is complete.** Top-level keys are unique in all eight shipped
+locales; inherited Firefox keys that do not literally appear in translated labels are recorded as
+deliberate deviations, while new app-owned keys follow the strict label rule. Settings now has its
+localized access key. High-frequency menu item keys remain optional and are not a coverage target.
+
+**Runtime context matrix is implemented.** `getKeyboardContext()` distinguishes
+`browse-content`, `menu-popup` and `app-chrome`; app shortcuts return early outside app chrome.
+Tests focus a Browse tab’s browser and an open Help menu and assert the Settings shortcut does not
+fire. Dialogs remain separate windows; Plasma `Meta` shortcuts stay external.
+
+**Remaining for R43:** screenshot verification in a forced high-contrast scheme and optional
+high-frequency menu access keys. The full Orca checklist is **deferred**: the owner does not use
+Orca, and a clean private AT-SPI/D-Bus session is not currently workable without a VM or dedicated
+user session. The focus ring has a code-level assertion that it uses the selected row’s text
+color. Start from
+[r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
+
+## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
 
 Compaction anchor. Release **`v2026.12.01.000`** is the latest (published 2026-12-01); tag
 `v2026.12.01.000` points at release commit `366a5a511`; `version` is back to

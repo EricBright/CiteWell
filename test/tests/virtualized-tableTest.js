@@ -57,6 +57,26 @@ describe("VirtualizedTable", function () {
 		});
 	});
 
+	it("opens the item context menu from Shift+F10", async function () {
+		let item = await createDataObject('item', { title: 'Context Menu Item' });
+		await selectLibrary(win);
+		await waitForItemsLoad(win);
+		await itemsView.selectItem(item.id);
+
+		let tree = itemsView.tree;
+		let row = tree._topDiv.querySelector('[aria-selected="true"]');
+		assert.ok(row, "the selected row was not rendered");
+
+		let spy = sinon.spy(tree.props, 'onItemContextMenu');
+		try {
+			tree._onKeyDown({ key: 'F10', shiftKey: true });
+			assert.isTrue(spy.calledOnce, "Shift+F10 did not request the context menu");
+		}
+		finally {
+			spy.restore();
+		}
+	});
+
 	describe("VirtualizedTree rendering", function () {
 		it("should render tree indentation and ARIA attributes", async function () {
 			let parentItem = await createDataObject('item', { title: 'Parent Item' });

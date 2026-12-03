@@ -293,10 +293,10 @@ describe("Settings tab (D48)", function () {
 			15000,
 			100
 		);
-		assert.ok(
-			doc.querySelector("iframe.settings-frame"),
-			"one click opens the Settings tab"
-		);
+		let iframe = doc.querySelector("iframe.settings-frame");
+		assert.ok(iframe, "one click opens the Settings tab");
+		assert.equal(iframe.getAttribute("title"), "Settings",
+			"the Settings frame has no accessible name");
 		win.Zotero_Tabs.closeAll();
 	});
 

@@ -95,12 +95,18 @@ const ZoteroStandalone = new function () {
 			return Zotero.initializationPromise;
 		})
 		.then(async function () {
-			document.getElementById('key_copyCitation')
-				.setAttribute('key', Zotero.Keys.getKeyForCommand('copySelectedItemCitationsToClipboard'));
-			document.getElementById('key_copyBibliography')
-				.setAttribute('key', Zotero.Keys.getKeyForCommand('copySelectedItemsToClipboard'));
-			document.getElementById('key_showTabsMenu')
-				.setAttribute('key', Zotero.Keys.getKeyForCommand('showTabsMenu'));
+			Zotero.Keys.applyShortcutToKeyElement(
+				document.getElementById('key_copyCitation'),
+				'copySelectedItemCitationsToClipboard'
+			);
+			Zotero.Keys.applyShortcutToKeyElement(
+				document.getElementById('key_copyBibliography'),
+				'copySelectedItemsToClipboard'
+			);
+			Zotero.Keys.applyShortcutToKeyElement(
+				document.getElementById('key_showTabsMenu'),
+				'showTabsMenu'
+			);
 			// Force menu to update with shortcut key at startup -- as of fx128, this is necessary
 			// to get the shortcut to reliably appear for the menu item without switching tabs
 			document.getElementById('show-tabs-menu').hidden = true;

@@ -63,6 +63,33 @@ describe("ZoteroPane", function () {
 		});
 	});
 	
+	it("uses the KDE-first main-window shortcut map", function () {
+		assert.isNull(doc.getElementById("key_openSettings"));
+		assert.isNull(doc.getElementById("key_findAgain"));
+		assert.isNull(doc.getElementById("key_findPrevious"));
+		assert.equal(doc.getElementById("key_findAgain2").getAttribute("keycode"), "VK_F3");
+	});
+
+	it("opens Settings from Ctrl+Shift+Comma", function () {
+		let spy = sinon.stub(win.Zotero.Utilities.Internal, "openPreferences");
+		try {
+			let event = new win.KeyboardEvent("keydown", {
+				key: "<",
+				code: "Comma",
+				ctrlKey: true,
+				shiftKey: true,
+				bubbles: true,
+				cancelable: true
+			});
+			doc.dispatchEvent(event);
+			assert.isTrue(spy.calledOnce, "Settings was not opened by Ctrl+Shift+Comma");
+			assert.isTrue(event.defaultPrevented, "the shortcut was not consumed");
+		}
+		finally {
+			spy.restore();
+		}
+	});
+
 	describe("#newItem", function () {
 		it("should create an item and focus the title field", async function () {
 			await zp.newItem(Zotero.ItemTypes.getID('book'), {}, null, true);
@@ -111,6 +138,30 @@ describe("ZoteroPane", function () {
 	})
 	
 	describe("#newCollection()", function () {
+		it("should focus the name field and restore focus when cancelled", async function () {
+			let search = doc.getElementById("zotero-tb-search-textbox");
+			search.focus();
+
+			let focusedID;
+			let dialogPromise = waitForDialog(
+				win => {
+					focusedID = win.document.activeElement.id;
+					if (focusedID != "name") {
+						throw new Error("the collection name field did not receive focus");
+					}
+				},
+				"cancel",
+				'chrome://zotero/content/newCollectionDialog.xhtml'
+			);
+			let result = await zp.newCollection();
+			await dialogPromise;
+
+			assert.equal(focusedID, "name");
+			assert.isNotOk(result);
+			assert.equal(doc.activeElement.id, "zotero-tb-search-textbox",
+				"focus did not return to the search field");
+		});
+
 		it("should create a collection", async function () {
 			var promise = waitForDialog(
 				null,
@@ -1849,6 +1900,105 @@ describe("ZoteroPane", function () {
 		});
 	});
 	
+	describe("menubar keyboard accessibility", function () {
+		it("should use a native menubar toolbar and keep the Settings command visible", function () {
+			let toolbar = doc.getElementById("toolbar-menubar");
+			assert.equal(toolbar.localName, "toolbar");
+			assert.equal(toolbar.getAttribute("type"), "menubar");
+			assert.equal(toolbar.getAttribute("mode"), "text");
+
+			let menubar = doc.getElementById("main-menubar");
+			assert.equal(menubar.localName, "menubar");
+
+			// Settings is a command in the menubar, not a menu. It must stay between Tools and
+			// Help and must be laid out: a real toolbar hides toolbarbutton text in icons mode.
+			let settings = doc.getElementById("menubar-settings");
+			assert.equal(settings.localName, "menu");
+			let visibleItems = [...menubar.children].filter(e => !e.hidden).map(e => e.id);
+			let toolsIndex = visibleItems.indexOf("toolsMenu");
+			let settingsIndex = visibleItems.indexOf("menubar-settings");
+			let helpIndex = visibleItems.indexOf("helpMenu");
+			assert.isAbove(toolsIndex, -1);
+			assert.isAbove(settingsIndex, toolsIndex);
+			assert.isAbove(helpIndex, settingsIndex);
+			assert.notEqual(win.getComputedStyle(settings).display, "none");
+
+			let label = settings.querySelector(".menu-text");
+			assert.ok(label, "Settings has no menu text");
+			assert.notEqual(win.getComputedStyle(label).display, "none");
+			assert.isAbove(label.getBoundingClientRect().width, 0);
+		});
+
+		it("should give top-level menubar items unique access keys", function () {
+			let keys = [...doc.getElementById("main-menubar").children]
+				.filter(child => !child.hidden && child.localName == "menu")
+				.map(child => child.getAttribute("accesskey"))
+				.filter(Boolean)
+				.map(key => key.toLowerCase());
+			assert.equal(new Set(keys).size, keys.length, "duplicate top-level access key");
+		});
+
+		it("should expose a localized Settings access key", function () {
+			let settings = doc.getElementById("menubar-settings");
+			let accessKey = settings.getAttribute("accesskey");
+			let label = settings.getAttribute("label");
+			assert.ok(accessKey, "Settings has no access key");
+			assert.ok(label, "Settings has no label");
+			assert.include(label.toLowerCase(), accessKey.toLowerCase(),
+				"the access key is not in the localized label");
+		});
+
+		it("should keep Settings a command menu with no popup", function () {
+			let settings = doc.getElementById("menubar-settings");
+			assert.isNull(settings.querySelector("menupopup"), "Settings must not open a dropdown");
+			let stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			settings.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+			assert.isTrue(stub.calledOnce, "the Settings command did not run");
+			stub.restore();
+		});
+
+		it("should bind the Settings access key to a global key element", function () {
+			let settings = doc.getElementById("menubar-settings");
+			let accessKey = settings.getAttribute("accesskey");
+			let key = doc.getElementById("key_settingsAccess");
+			assert.ok(key, "no Settings access-key element");
+			assert.equal(key.getAttribute("key"), accessKey,
+				"the key element does not match the localized access key");
+		});
+
+	});
+
+	describe("keyboard context", function () {
+		it("should keep app-chrome shortcuts out of browser content and open menus", async function () {
+			assert.equal(zp.getKeyboardContext(), "app-chrome");
+
+			let id = win.Zotero_BrowseTab.open();
+			let browser = win.Zotero_BrowseTab.getBrowser(id);
+			browser.focus();
+			await Zotero.Promise.delay(50);
+			assert.equal(zp.getKeyboardContext(), "browse-content");
+
+			let stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			doc.dispatchEvent(new KeyboardEvent("keydown", {
+				key: ",", ctrlKey: true, shiftKey: true, bubbles: true
+			}));
+			assert.isFalse(stub.called, "app shortcut fired in browser content");
+			stub.restore();
+
+			let help = doc.getElementById("helpMenu");
+			help.open = true;
+			await waitForCallback(() => zp.getKeyboardContext() == "menu-popup", 50, 20);
+			stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			doc.dispatchEvent(new KeyboardEvent("keydown", {
+				key: ",", ctrlKey: true, shiftKey: true, bubbles: true
+			}));
+			assert.isFalse(stub.called, "app shortcut fired while a menu was open");
+			stub.restore();
+			help.open = false;
+			win.Zotero_Tabs.closeAll();
+		});
+	});
+
 	describe("#focus()", function () {
 		var extraTabID;
 		before(async function () {
@@ -1986,6 +2136,65 @@ describe("ZoteroPane", function () {
 			assert.equal(doc.activeElement.dataset.action, "toggle-pane");
 		});
 
+		it("should not trap Tab on the toolbar when the item tree is hidden", async function () {
+			await zp.setItemsPaneMessage("No items in this view");
+			await Zotero.Promise.delay(50);
+
+			let advanced = doc.getElementById("zotero-tb-search-advanced-button");
+			advanced.focus();
+			advanced.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+
+			assert.isTrue(doc.activeElement.classList.contains("items-tree-message"),
+				`Tab landed on ${doc.activeElement.id}/${doc.activeElement.className}`);
+			assert.equal(doc.activeElement.tabIndex, 0);
+
+			zp.clearItemsPaneMessage();
+			await Zotero.Promise.delay(50);
+		});
+
+		it("should activate the empty-message Browse link from the keyboard", async function () {
+			await zp.itemsView.setItemsPaneMessage(
+				'<p><span class="text-link" data-action="open-browse" tabindex="0">Browse the web</span></p>'
+			);
+			await Zotero.Promise.delay(50);
+
+			let link = doc.querySelector('.items-tree-message [data-action="open-browse"]');
+			assert.ok(link, "no Browse link in the items-pane message");
+			assert.equal(link.getAttribute("role"), null,
+				"the test HTML only exercises the delegated handler");
+			link.focus();
+
+			let stub = sinon.stub(win.Zotero_BrowseTab, "open");
+			link.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+			assert.isTrue(stub.calledOnce, "Enter did not open the Browse tab");
+			stub.restore();
+
+			zp.clearItemsPaneMessage();
+			await Zotero.Promise.delay(50);
+		});
+
+		it("should mark a selected row when its virtualized table has focus", async function () {
+			let tree = doc.getElementById("collection-tree");
+			tree.focus();
+			await Zotero.Promise.delay(50);
+
+			let row = tree.querySelector(".row.selected");
+			assert.ok(row, "no selected collection row");
+			let style = win.getComputedStyle(row);
+			assert.equal(style.outlineStyle, "dotted");
+			assert.notEqual(style.outlineColor, "transparent");
+			assert.notEqual(style.outlineWidth, "0px");
+			// The ring uses the selected-row text color, which is the system
+			// contrasting color in light, dark and high-contrast schemes.
+			assert.equal(style.outlineColor, style.color);
+
+			// Selection remains, but the focus marker goes away when focus leaves the table.
+			doc.getElementById("zotero-tb-search-textbox").focus();
+			await Zotero.Promise.delay(50);
+			style = win.getComputedStyle(row);
+			assert.equal(style.outlineStyle, "none");
+		});
+
 		it("should tab across the zotero pane", async function () {
 			win.Zotero_Tabs.moveFocus("current");
 			let reversed = [...sequence].reverse();
@@ -2014,6 +2223,8 @@ describe("ZoteroPane", function () {
 			// Tab from the search field to the Advanced Search button at the end of the field
 			doc.activeElement.dispatchEvent(tab);
 			assert.equal(doc.activeElement.id, "zotero-tb-search-advanced-button");
+			let style = win.getComputedStyle(doc.activeElement);
+			assert.notEqual(style.boxShadow, "none", "the focused control has no focus ring");
 		});
 
 		it("should navigate toolbarbuttons with arrows", async function () {

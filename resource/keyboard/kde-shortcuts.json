@@ -1,0 +1,29 @@
+{
+  "source": "KDE Frameworks 6 KStandardShortcut",
+  "retrieved": "2026-12-02",
+  "actions": {
+    "new": "Ctrl+N",
+    "createFolder": "Ctrl+Shift+N",
+    "preferences": "Ctrl+Shift+Comma",
+    "close": "Ctrl+W",
+    "quit": "Ctrl+Q",
+    "find": "Ctrl+F",
+    "findNext": "F3",
+    "findPrevious": "Shift+F3",
+    "undo": "Ctrl+Z",
+    "redo": "Ctrl+Shift+Z",
+    "cut": "Ctrl+X",
+    "copy": "Ctrl+C",
+    "paste": "Ctrl+V",
+    "selectAll": "Ctrl+A",
+    "reload": "F5",
+    "fullScreen": "Ctrl+Shift+F",
+    "mainMenu": "F10",
+    "contextMenu": ["Menu", "Shift+F10"],
+    "back": "Alt+Left",
+    "forward": "Alt+Right",
+    "delete": "Delete",
+    "deletePermanently": "Shift+Delete",
+    "rename": "F2"
+  }
+}

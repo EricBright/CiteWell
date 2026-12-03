@@ -413,18 +413,83 @@ describe("Settings manifest navigation", function () {
 			);
 			let grid = win.document.getElementById("zotero-keys-grid");
 			assert.ok(grid, "the component grid did not render");
-			assert.lengthOf(grid.querySelectorAll("input"), 7);
+			assert.lengthOf(grid.querySelectorAll("input"), 11);
 			let label = win.document.querySelector('label[for="textbox-newItem"]');
 			assert.isAbove(
 				label.textContent.trim().length, 0,
 				"a shortcut label was not translated"
 			);
+			for (let input of grid.querySelectorAll("input")) {
+				assert.isAbove(input.value.length, 0, `${input.id} was not populated`);
+			}
 			let field = win.document.getElementById("textbox-newItem");
-			assert.isAbove(field.value.length, 0, "Keys.init did not populate the shortcut field");
+			assert.equal(field.value, "Ctrl+N", "the New Item shortcut has the wrong default");
+			let keyElement = win.document.createXULElement("key");
+			Zotero.Keys.applyShortcutToKeyElement(
+				keyElement, "copySelectedItemCitationsToClipboard"
+			);
+			assert.equal(keyElement.getAttribute("key"), "A");
+			assert.equal(keyElement.getAttribute("modifiers"), "accel,shift");
+			let collectionField = win.document.getElementById("textbox-newCollection");
+			assert.equal(
+				collectionField.value, "Ctrl+Shift+N",
+				"the New Collection shortcut has the wrong default"
+			);
 		}
 		finally {
 			win.close();
 		}
+	});
+
+	it("normalizes full keyboard shortcut sequences", function () {
+		assert.equal(Zotero.Keys.normalizeShortcut("Ctrl+Shift+N"), "Ctrl+Shift+N");
+		assert.equal(Zotero.Keys.normalizeShortcut("ctrl+shift+comma"), "Ctrl+Shift+,");
+		assert.equal(Zotero.Keys.normalizeShortcut("F3"), "F3");
+		assert.equal(Zotero.Keys.normalizeShortcut("A"), "Ctrl+Shift+A");
+		assert.equal(Zotero.Keys.normalizeShortcut(""), "");
+	});
+
+	it("loads the versioned KDE shortcut profile", async function () {
+		let profile = JSON.parse(await Zotero.File.getResourceAsync(
+			'resource://zotero/keyboard/kde-shortcuts.json'
+		));
+		assert.equal(profile.source, "KDE Frameworks 6 KStandardShortcut");
+		assert.equal(profile.actions.new, "Ctrl+N");
+		assert.equal(profile.actions.createFolder, "Ctrl+Shift+N");
+		assert.equal(profile.actions.preferences, "Ctrl+Shift+Comma");
+		assert.equal(profile.actions.findNext, "F3");
+	});
+
+	it("maps the KDE-first defaults to commands", function () {
+		assert.equal(Zotero.Keys.getKeyForCommand("newItem"), "Ctrl+N");
+		assert.equal(Zotero.Keys.getKeyForCommand("newCollection"), "Ctrl+Shift+N");
+		assert.equal(Zotero.Keys.getKeyForCommand("showTabsMenu"), "Ctrl+;");
+		assert.equal(
+			Zotero.Keys.getCommandForEvent({
+				key: "n", ctrlKey: true, shiftKey: false, altKey: false, metaKey: false
+			}),
+			"newItem"
+		);
+		assert.equal(
+			Zotero.Keys.getCommandForEvent({
+				key: "N", ctrlKey: true, shiftKey: true, altKey: false, metaKey: false
+			}),
+			"newCollection"
+		);
+		assert.equal(
+			Zotero.Keys.getCommandForEvent({
+				key: "~", code: "Backquote", ctrlKey: true, shiftKey: true,
+				altKey: false, metaKey: false
+			}),
+			"toggleRead"
+		);
+		assert.equal(
+			Zotero.Keys.getCommandForEvent({
+				key: "~", code: "Backquote", ctrlKey: true, shiftKey: true,
+				altKey: false, metaKey: false
+			}),
+			"toggleRead"
+		);
 	});
 
 	it("renders database maintenance from the catalog", async function () {

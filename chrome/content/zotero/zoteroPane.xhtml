@@ -179,22 +179,19 @@
 				command="cmd_zotero_copyBibliography"
 				modifiers="accel shift"/>
 		<key id="key_advancedSearch"
-				command="cmd_zotero_advancedSearch"
-				key="&findCmd.key;"
-				modifiers="accel,shift"/>
+				command="cmd_zotero_advancedSearch"/>
 		<key id="key_back"/>
 		<key id="key_forward"/>
 		<key id="key_newBrowseTab"
 				key="t"
 				modifiers="accel"
 				command="cmd_zotero_newBrowseTab"/>
-		<key id="key_openSettings"
-				key=","
-				modifiers="accel"
-				oncommand="Zotero.Utilities.Internal.openPreferences()"/>
 		<key id="key_showTabsMenu"
 				command="cmd_zotero_showTabsMenu"
 				modifiers="accel"/>
+		<!-- Key is filled from the localized Settings access key at startup -->
+		<key id="key_settingsAccess" modifiers="alt"
+				oncommand="Zotero.Utilities.Internal.openPreferences()"/>
 	</keyset>
 
 	<keyset id="editMenuKeys">
@@ -208,8 +205,6 @@
 		<key id="key_selectAll" data-l10n-id="text-action-select-all-shortcut" modifiers="accel" command="cmd_selectAll"/>
 		<key id="key_switchTextDirection" data-l10n-id="bidi-switch-direction-shortcut" command="cmd_switchTextDirection" modifiers="accel,shift" />
 		<key id="key_find" key="&findCmd.key;" modifiers="accel" command="cmd_find"/>
-		<key id="key_findAgain" key="&findAgainCmd.key;" modifiers="accel" command="cmd_findAgain"/>
-		<key id="key_findPrevious" key="&findAgainCmd.key;" modifiers="shift,accel" command="cmd_findPrevious"/>
 		<key id="key_findAgain2" keycode="&findAgainCmd.key2;" command="cmd_findAgain"/>
 		<key id="key_findPrevious2" keycode="&findAgainCmd.key2;" modifiers="shift" command="cmd_findPrevious"/>
 	</keyset>
@@ -234,10 +229,11 @@
 			<html:div class="titlebar-icon"></html:div>
 		</hbox>
 		<!-- Menu -->
-		<!-- TEMP: Should be <toolbar>, but only HTML -moz-window-dragging: drag elements have rclick menu on Windows -->
-		<html:div type="menubar" id="toolbar-menubar" class="chromeclass-menubar" customizable="true"
+		<!-- A real toolbar is required for F10/Alt menubar keyboard navigation. It also carries
+		     the right-click toolbar context menu on Linux, our only target. -->
+		<toolbar type="menubar" id="toolbar-menubar" class="chromeclass-menubar" customizable="true"
 				defaultset="menubar-items"
-				mode="icons" iconsize="small" defaulticonsize="small" autohide="false"
+				mode="text" iconsize="small" defaulticonsize="small" autohide="false"
 				context="toolbar-context-menu">
 			<toolbaritem id="menubar-items" align="center">
 				<!-- TODO: Localize labels -->
@@ -810,10 +806,9 @@
 					<!-- Settings is a view in a tab (D48), and is used often enough that it
 					     does not belong inside an Edit menu. This menubar item is a command:
 					     one click opens the tab, with no drop-down. -->
-					<toolbarbutton id="menubar-settings"
-							class="menubar-settings"
+					<menu id="menubar-settings" class="menubar-settings"
 							data-l10n-id="menu-settings"
-							oncommand="Zotero.Utilities.Internal.openPreferences()"/>
+							onclick="Zotero.Utilities.Internal.openPreferences()"/>
 					<menu id="helpMenu"
 							label="&helpMenu.label;"
 							accesskey="&helpMenu.accesskey;">
@@ -875,7 +870,7 @@
 					</menu>
 				</menubar>
 			</toolbaritem>
-		</html:div>
+		</toolbar>
 		
 		<hbox class="titlebar-buttonbox titlebar-color">
 			<toolbarbutton class="titlebar-button titlebar-min"

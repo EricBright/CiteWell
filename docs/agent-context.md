@@ -3,8 +3,9 @@
 Read this after `AGENTS.md`. The README is the human front page; this page holds what an agent
 needs before touching code.
 
-CiteWell is a citation catalogue built on Zotero's engine. The branch is `citewell`; the version
-file is `2026.12.02.SOURCE` between releases. Current state and pitfalls: [status.md](status.md).
+CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`; current
+R43 work is on `test/r43-keyboard-accessibility` and is not merged. The version file is
+`2026.12.02.SOURCE` between releases. Current state and pitfalls: [status.md](status.md).
 
 ## Commands
 
@@ -39,7 +40,7 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependen
 | Path | Contents |
 |---|---|
 | `chrome/` | Application UI and XPCOM |
-| `resource/` | Bundled runtime resources, including `settings/panes.json` and `agent/verbs.json` |
+| `resource/` | Bundled runtime resources, including `settings/panes.json`, `agent/verbs.json` and `keyboard/kde-shortcuts.json` |
 | `scss/` | Styles, compiled to CSS during the build |
 | `app/` | Packaging and platform runtimes |
 | `test/` | Tests and support code |

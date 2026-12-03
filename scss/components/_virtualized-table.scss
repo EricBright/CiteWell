@@ -148,6 +148,15 @@
 				color: var(--fill-primary);
 				background-color: var(--color-quarternary-on-sidepane);
 			}
+
+			// Selection alone is not a focus indicator: a focused table needs its own
+			// marker, and the accent-colored background is not a usable ring color. The
+			// text color is the guaranteed contrasting system color in light, dark and
+			// high-contrast themes.
+			@include state(".virtualized-table:focus-within") {
+				outline: var(--default-focusring-width) dotted var(--color-accent-text);
+				outline-offset: calc(-1 * var(--default-focusring-width));
+			}
 		}
 
 		&.highlighted:not(.selected) {

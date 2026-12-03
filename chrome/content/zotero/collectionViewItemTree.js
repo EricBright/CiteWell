@@ -2170,6 +2170,8 @@ class CollectionViewItemTree extends ItemTree {
 				browse.className = "text-link";
 				browse.dataset.action = "open-browse";
 				browse.textContent = "Browse the web";
+				browse.tabIndex = 0;
+				browse.setAttribute("role", "link");
 				p.appendChild(browse);
 				div.appendChild(p);
 				// The middle pane starts below its toolbar; shift the message by the

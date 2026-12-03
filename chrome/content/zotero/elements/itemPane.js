@@ -478,7 +478,9 @@
 			elem.label = label;
 	
 			var key = Zotero.Keys.getKeyForCommand('toggleRead');
-			var tooltip = label + (Zotero.rtl ? ' \u202B' : ' ') + '(' + key + ')';
+			var tooltip = label + (key
+				? (Zotero.rtl ? ' \u202B' : ' ') + '(' + key + ')'
+				: '');
 			elem.title = tooltip;
 		}
 
@@ -548,11 +550,9 @@
 			elem.label = label;
 	
 			var key = Zotero.Keys.getKeyForCommand('saveToZotero');
-			
-			var tooltip = label
-				+ (Zotero.rtl ? ' \u202B' : ' ') + '('
-				+ (Zotero.isMac ? '⇧⌘' : Zotero.getString('general.keys.ctrlShift'))
-				+ key + ')';
+			var tooltip = label + (key
+				? (Zotero.rtl ? ' \u202B' : ' ') + '(' + key + ')'
+				: '');
 			elem.title = tooltip;
 			elem.image = this._translationTarget.treeViewImage;
 

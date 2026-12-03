@@ -11,6 +11,16 @@ describe("Zotero_Tabs", function() {
 		win.close();
 	});
 
+	describe("Accessibility", function () {
+		it("should expose the tab name, role and selected state", function () {
+			let tab = doc.querySelector("#tab-bar-container .tab.selected");
+			assert.ok(tab, "no selected tab");
+			assert.equal(tab.getAttribute("role"), "tab");
+			assert.equal(tab.getAttribute("aria-selected"), "true");
+			assert.ok(tab.getAttribute("aria-label"), "the tab has no accessible name");
+		});
+	});
+
 	describe("Title rendering", function () {
 		// D30: no in-app reader
 		it.skip("should render citeproc.js markup in a tab title", async function () {

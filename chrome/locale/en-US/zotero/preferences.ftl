@@ -163,6 +163,9 @@ keyboard-shortcuts-title =
 keyboard-shortcuts-new-item =
     Create a New Item
 
+keyboard-shortcuts-new-collection =
+    Create a New Collection
+
 keyboard-shortcuts-new-note =
     Create a New Note
 
@@ -180,6 +183,15 @@ keyboard-shortcuts-copy-items =
 
 keyboard-shortcuts-toggle-all-read =
     Mark All Feed Items As Read/Unread
+
+keyboard-shortcuts-toggle-read =
+    Toggle Selected Feed Item Read/Unread
+
+keyboard-shortcuts-save-to-zotero =
+    Save Feed Item to Zotero
+
+keyboard-shortcuts-show-tabs-menu =
+    Show Tabs Menu
 
 keyboard-shortcuts-changes-take-effect =
     Changes take effect after restart

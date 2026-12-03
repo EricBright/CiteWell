@@ -1384,6 +1384,7 @@ var ItemTree = class ItemTree extends LibraryTree {
 		const itemsPaneMessageHTML = this._itemsPaneMessage || this.props.emptyMessage;
 		return h("div", {
 			key: "items-pane-message",
+			tabIndex: 0,
 			onDragOver: e => this.props.dragAndDrop && this.onDragOver(e, -1),
 			onDrop: e => this.props.dragAndDrop && this.onDrop(e, -1),
 			onClick: (e) => {
@@ -1392,6 +1393,13 @@ var ItemTree = class ItemTree extends LibraryTree {
 				}
 				if (e.target.dataset.action == "open-browse") {
 					Zotero.getMainWindow().Zotero_BrowseTab?.open();
+				}
+			},
+			onKeyDown: (e) => {
+				if ((e.key == "Enter" || e.key == " ")
+						&& e.target.dataset.action == "open-browse") {
+					e.preventDefault();
+					e.target.click();
 				}
 			},
 			className: "items-tree-message",

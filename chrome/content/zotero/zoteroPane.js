@@ -48,6 +48,7 @@ var ZoteroPane = new function () {
 	this.captureKeyDown = captureKeyDown;
 	this.handleKeyUp = handleKeyUp;
 	this.handleKeyPress = handleKeyPress;
+	this.getKeyboardContext = getKeyboardContext;
 	this.getSelectedSavedSearch = getSelectedSavedSearch;
 	this.getSortField = getSortField;
 	this.getSortDirection = getSortDirection;
@@ -83,6 +84,14 @@ var ZoteroPane = new function () {
 		// focusout, unlike blur, bubbles up to document level
 		// so handleBlur gets triggered when any field, not just the document, looses focus
 		document.addEventListener('focusout', ZoteroPane.handleBlur);
+		setTimeout(() => {
+			let settings = document.getElementById('menubar-settings');
+			let accessKey = settings?.getAttribute('accesskey');
+			let key = document.getElementById('key_settingsAccess');
+			if (accessKey && key) {
+				key.setAttribute('key', accessKey);
+			}
+		}, 0);
 		
 		// Init toolbar buttons for all progress queues
 		let progressQueueButtons = document.getElementById('zotero-pq-buttons');
@@ -390,7 +399,16 @@ var ZoteroPane = new function () {
 					ShiftTab: () => document.getElementById("zotero-tb-search-textbox")
 				},
 				'zotero-tb-toggle-item-pane-stacked': {
-					Tab: () => itemTree.querySelector(".virtualized-table"),
+					Tab: () => {
+						// The virtualized table is hidden while an items-pane message is shown,
+						// such as the welcome text in an empty library. Fall through to that
+						// message so Tab cannot get stuck on the Advanced Search button.
+						let table = itemTree.querySelector(".virtualized-table");
+						if (table && !table.hidden && getComputedStyle(table).display != "none") {
+							return table;
+						}
+						return itemTree.querySelector(".items-tree-message");
+					},
 					ShiftTab: () => document.getElementById("zotero-tb-search-advanced-button")
 				},
 			};
@@ -754,15 +772,46 @@ var ZoteroPane = new function () {
 	}
 	
 	/**
+	 * The runtime owner of a key press. Browser content and open menus keep their
+	 * own keys; app-chrome shortcuts are only handled in the remaining context.
+	 */
+	function getKeyboardContext() {
+		for (let popup of document.querySelectorAll('menupopup')) {
+			if (popup.state == 'open' || popup.state == 'showing') {
+				return 'menu-popup';
+			}
+		}
+		let active = document.activeElement;
+		if (active && (active.localName == 'browser' || active.closest?.('browser'))) {
+			return 'browse-content';
+		}
+		return 'app-chrome';
+	}
+
+	/**
 	 * Capturing listener to handle shortcut-related keypresses when we need
 	 * to be sure that the events are not handled by any other lower-level component.
 	 * E.g. tab navigation hotkeys should work regardless of which component is focused.
 	 */
 	function captureKeyDown(event) {
 		ZoteroPane.lastKeyPress = (event.shiftKey ? "Shift" : "") + event.key;
+		if (getKeyboardContext() != 'app-chrome') {
+			return;
+		}
 		const cmdOrCtrlOnly = Zotero.isMac
 			? (event.metaKey && !event.shiftKey && !event.ctrlKey && !event.altKey)
 			: (event.ctrlKey && !event.shiftKey && !event.altKey);
+		const accel = Zotero.isMac ? event.metaKey : event.ctrlKey;
+
+		// Settings: KDE uses Ctrl+Shift+Comma. Use the physical key so the
+		// combination does not depend on the shifted character.
+		if (accel && event.shiftKey && !event.altKey
+				&& (event.code === 'Comma' || event.key === '<' || event.key === ',')) {
+			Zotero.Utilities.Internal.openPreferences();
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
 		
 		// Close current tab
 		if (event.key == 'w') {
@@ -1160,16 +1209,11 @@ var ZoteroPane = new function () {
 			}
 		}
 		
-		var command = Zotero.Keys.getCommand(event.key);
+		var command = Zotero.Keys.getCommandForEvent(event);
 		if (!command) {
 			return;
 		}
 
-		// Ignore modifiers other than Ctrl-Shift/Cmd-Shift
-		if (!((Zotero.isMac ? event.metaKey : event.ctrlKey) && event.shiftKey)) {
-			return;
-		}
-		
 		Zotero.debug('Keyboard shortcut: ' + command);
 		
 		// Errors don't seem to make it out otherwise
@@ -1180,6 +1224,9 @@ var ZoteroPane = new function () {
 					break;
 				case 'quicksearch':
 					document.getElementById('zotero-tb-search-textbox').select();
+					break;
+				case 'newCollection':
+					ZoteroPane_Local.newCollection(ZoteroPane_Local.getSelectedCollections()[0]?.key);
 					break;
 				case 'newItem':
 					(async function () {

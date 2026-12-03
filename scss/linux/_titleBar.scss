@@ -68,8 +68,13 @@
 	height: var(--tab-min-height);
 }
 
-// The Settings item is a command in the menubar, not a menu: it needs to look like
-// its neighbours while staying a clickable button.
+// The Settings item is a command menu with no popup: it needs to look like its
+// neighbours while staying a clickable, one-step command.
+#menubar-settings:empty {
+	// Keep the command visible: the generic menubar rule hides empty menus.
+	visibility: visible;
+}
+
 #menubar-settings {
 	appearance: none;
 	margin: 0;
@@ -88,6 +93,11 @@
 
 	&:active {
 		background-color: color-mix(in srgb, currentColor 18%, transparent);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-focus-border);
+		outline-offset: -2px;
 	}
 }
 

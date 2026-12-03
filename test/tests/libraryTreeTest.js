@@ -87,6 +87,8 @@ describe("Zotero.LibraryTree", function() {
 			assert.isTrue(await cv.expandToCollection(collection.id));
 			var row = cv.getRowIndexByID("C" + collection.id);
 			assert.isNumber(row, "the collection row must be in the tree");
+			cv.ensureRowIsVisible(row);
+			await Zotero.Promise.delay(50);
 			var rowEl = cv.tree.getRowElement(row);
 			assert.ok(rowEl, "the collection row must be rendered");
 			rowEl.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true, button: 0 }));
