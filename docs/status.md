@@ -79,6 +79,12 @@ localized access key. High-frequency menu item keys remain optional and are not 
 Tests focus a Browse tab’s browser and an open Help menu and assert the Settings shortcut does not
 fire. Dialogs remain separate windows; Plasma `Meta` shortcuts stay external.
 
+**Localization consolidation:** not started. A one-shot single source would break the seven
+non-English locales that still use the legacy properties/DTD layers, because Fluent falls back to
+en-US. The proposed path is cleanup, duplicate-key lint, Fluent-only new strings, and per-module
+migration when translation coverage allows. See
+[localization-consolidation.md](localization-consolidation.md) and D74.
+
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
 full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus
 session is not currently workable without a VM or dedicated user session. The focus ring has a
