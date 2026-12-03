@@ -2153,6 +2153,9 @@ describe("ZoteroPane", function () {
 			assert.equal(style.outlineStyle, "dotted");
 			assert.notEqual(style.outlineColor, "transparent");
 			assert.notEqual(style.outlineWidth, "0px");
+			// The ring uses the selected-row text color, which is the system
+			// contrasting color in light, dark and high-contrast schemes.
+			assert.equal(style.outlineColor, style.color);
 
 			// Selection remains, but the focus marker goes away when focus leaves the table.
 			doc.getElementById("zotero-tb-search-textbox").focus();

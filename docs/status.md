@@ -62,10 +62,11 @@ locales; inherited Firefox keys that do not literally appear in translated label
 deliberate deviations, while new app-owned keys follow the strict label rule. Settings now has its
 localized access key. High-frequency menu item keys remain optional and are not a coverage target.
 
-**Still open for R43:** screenshot verification in a high-contrast scheme; the complete Orca
-name/role/state pass (the Settings navigation list is still unnamed); optional high-frequency menu
-access keys; and the runtime browser-content/app-chrome shortcut matrix. Do not merge until those
-are done. Start from
+**Remaining for R43:** screenshot verification in a forced high-contrast scheme; the runtime
+browser-content/app-chrome shortcut matrix; and optional high-frequency menu access keys. The full
+Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus session
+is not currently workable without a VM or dedicated user session. The focus ring now has a
+code-level assertion that it uses the selected row's text color. Start from
 [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)

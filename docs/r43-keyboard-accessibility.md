@@ -271,7 +271,15 @@ returns focus. Closing Settings returns focus to Quick Search.
 The first Orca pass (Orca 51.1, AT-SPI 2.62.1, Plasma Wayland, dark theme) also drove three fixes:
 page tabs expose `role=tab`, `aria-selected` and an accessible name; the Settings iframe has a
 title; and the Item Pane Header menulist is labelled by its visible label. The Settings navigation
-list box still has no accessible name, and the high-contrast scheme was not screenshot-verified.
+list box still has no accessible name.
+
+A private D-Bus/AT-SPI session for a clean Orca log is not currently workable: Gecko and Orca still
+try to activate `org.a11y.Bus` on the private session bus, and that service activation is denied;
+the host bus works but mixes host applications into the speech log. The owner does not use Orca and
+treats it as nice-to-have, so Phase 4 is **deferred** rather than spending a VM/session setup budget
+on it. The focus ring is now asserted to use the selected row's text color, which is the system
+contrasting color in light, dark and high-contrast schemes; a forced high-contrast screenshot is
+still open.
 
 Regression coverage: `zoteroPaneTest` 117/117, `tabsTest` 1/1, `settingsTabTest` 8/8, and the full
 suite **2780/2780** with `CI=1 ./test/runtests.sh -r 2` (exit 0). The new guards cover the native
