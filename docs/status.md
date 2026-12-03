@@ -24,7 +24,8 @@ preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`
 `Ctrl+N`, New Collection is `Ctrl+Shift+N`, Settings is `Ctrl+Shift+Comma`, Find Next is `F3`,
 and `Ctrl+G`/the Advanced Search default are gone. Preferences exposes 11 full-sequence fields.
 
-**R43 Phase 2 is implemented.** The menubar is now a real `<toolbar type="menubar" mode="text">`,
+**R43 Phase 2 is implemented** (commit `478c5d479`). The menubar is now a real
+`<toolbar type="menubar" mode="text">`,
 so F10 and Alt reach the native menubar and arrows navigate; previously it was an
 `<html:div type="menubar">` and arrows did nothing. Real-key checks passed for F10/Alt/Alt+F,
 arrow movement, Escape focus return, Shift+F10 context menus, New Collection dialog focus and Tab
