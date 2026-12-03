@@ -71,6 +71,10 @@
 // The Settings item is a command in the menubar, not a menu: it needs to look like
 // its neighbours while staying a clickable button.
 #menubar-settings {
+	// A real <toolbar type="menubar"> only lays out <menu> children by default. Settings is a
+	// command, not a menu, so it needs to be put back into the flex row explicitly.
+	display: flex !important;
+	align-items: center;
 	appearance: none;
 	margin: 0;
 	padding: 0 10px;

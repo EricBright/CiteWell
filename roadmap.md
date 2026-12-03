@@ -9,7 +9,7 @@ upstream merges are not roadmap items.
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
 | R6 | UI behaviour spec and implementation | Behaviour changes need written intent and a test per change, not a patch pile | Each change has a decision record and a passing test |
-| R43 | Keyboard and accessibility pass: shortcuts, access keys, focus, Orca ([plan](docs/r43-keyboard-accessibility.md)) | **In progress 2026-12-02 on `test/r43-keyboard-accessibility`.** Phase 1 (KDE profile, full-sequence registry/editor, final key map) is implemented; Phase 2 has the Shift+F10 context-menu test, tab-order tests and a focus-ring assertion. Real-key/F10, dark/high-contrast focus and Orca evidence remain | Shortcut inventory and standard/deviation map; keyboard-only pass; visible focus and no traps; Orca names/roles/states; localized unique access keys where present |
+| R43 | Keyboard and accessibility pass: shortcuts, access keys, focus, Orca ([plan](docs/r43-keyboard-accessibility.md)) | **In progress 2026-12-03 on `test/r43-keyboard-accessibility`.** Phase 1 (KDE profile, full-sequence registry/editor, final key map) and Phase 2 (native F10/Alt menubar, selected-row focus marker, empty-library tab-trap fix, dialog focus return, first Orca fixes) are implemented. Remaining: localized Settings access key, high-contrast screenshot, complete Orca pass, browser/app context matrix, localized access keys | Shortcut inventory and standard/deviation map; keyboard-only pass; visible focus and no traps; Orca names/roles/states; localized unique access keys where present |
 
 ## Done
 

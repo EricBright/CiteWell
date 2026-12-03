@@ -226,10 +226,11 @@
 			<html:div class="titlebar-icon"></html:div>
 		</hbox>
 		<!-- Menu -->
-		<!-- TEMP: Should be <toolbar>, but only HTML -moz-window-dragging: drag elements have rclick menu on Windows -->
-		<html:div type="menubar" id="toolbar-menubar" class="chromeclass-menubar" customizable="true"
+		<!-- A real toolbar is required for F10/Alt menubar keyboard navigation. It also carries
+		     the right-click toolbar context menu on Linux, our only target. -->
+		<toolbar type="menubar" id="toolbar-menubar" class="chromeclass-menubar" customizable="true"
 				defaultset="menubar-items"
-				mode="icons" iconsize="small" defaulticonsize="small" autohide="false"
+				mode="text" iconsize="small" defaulticonsize="small" autohide="false"
 				context="toolbar-context-menu">
 			<toolbaritem id="menubar-items" align="center">
 				<!-- TODO: Localize labels -->
@@ -867,7 +868,7 @@
 					</menu>
 				</menubar>
 			</toolbaritem>
-		</html:div>
+		</toolbar>
 		
 		<hbox class="titlebar-buttonbox titlebar-color">
 			<toolbarbutton class="titlebar-button titlebar-min"

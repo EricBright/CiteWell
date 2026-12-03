@@ -390,7 +390,16 @@ var ZoteroPane = new function () {
 					ShiftTab: () => document.getElementById("zotero-tb-search-textbox")
 				},
 				'zotero-tb-toggle-item-pane-stacked': {
-					Tab: () => itemTree.querySelector(".virtualized-table"),
+					Tab: () => {
+						// The virtualized table is hidden while an items-pane message is shown,
+						// such as the welcome text in an empty library. Fall through to that
+						// message so Tab cannot get stuck on the Advanced Search button.
+						let table = itemTree.querySelector(".virtualized-table");
+						if (table && !table.hidden && getComputedStyle(table).display != "none") {
+							return table;
+						}
+						return itemTree.querySelector(".items-tree-message");
+					},
 					ShiftTab: () => document.getElementById("zotero-tb-search-advanced-button")
 				},
 			};

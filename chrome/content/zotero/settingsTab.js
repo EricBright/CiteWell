@@ -178,6 +178,7 @@ var Zotero_SettingsTab = new (function () {
 
 		let iframe = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
 		iframe.className = "settings-frame";
+		iframe.setAttribute("title", ftl("settings-tab-title", "Settings"));
 		iframe.setAttribute("src", "chrome://zotero/content/preferences/preferences.xhtml");
 		vbox.appendChild(iframe);
 		container.appendChild(vbox);

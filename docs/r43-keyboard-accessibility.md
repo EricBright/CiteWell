@@ -1,7 +1,8 @@
 # R43: keyboard and accessibility pass
 
-**Status:** Phase 1 implemented, 2026-12-02. Phase 2 focus work and the Orca pass remain.
-Development branch: `test/r43-keyboard-accessibility`.
+**Status:** Phase 1 implemented 2026-12-02; Phase 2 keyboard/focus work implemented 2026-12-03.
+Phase 3 access keys and the full Orca pass remain. Development branch:
+`test/r43-keyboard-accessibility`.
 
 ## Why this exists
 
@@ -219,13 +220,53 @@ Already covered by existing tests:
 - item-menu rendering and context-menu construction;
 - Settings from `Ctrl+Shift+Comma` (app capture route).
 
-Still open:
+Resolved by the 2026-12-03 implementation: real-key `F10`/`Alt` menubar access, a selected-row
+focus marker verified in light and dark, dialog focus return, and the empty-library tab trap. Still
+open: high-contrast screenshot verification, the Settings menubar access key, the runtime
+browser-content/app-chrome context matrix, and the complete Orca name/role/state pass.
 
-- real-key `F10`/`Alt` menubar access;
-- focus visibility in dark and high-contrast themes (the light theme path is covered by the focus
-  ring assertion);
-- dialog focus return and keyboard traps;
-- Orca speech for names, roles and states.
+## Phase 2 implementation (2026-12-03)
+
+The Phase 2 probe found a real structural defect: the menubar was an `<html:div type="menubar">`,
+not a XUL toolbar. F10 and Alt showed the mnemonic underlines, but the native toolbar/menubar
+keyboard owner was absent, so arrows did nothing. The menubar is now a real
+`<toolbar type="menubar" mode="text">`; the Settings command is laid out explicitly as a
+toolbarbutton between Tools and Help.
+
+Real X11 key evidence (staging app, Plasma Wayland/XWayland):
+
+- F10 focuses File; Down opens the File menu; Right moves to Edit/View/Tools/Help; Escape closes
+  the menu and returns focus to Quick Search.
+- Alt shows the access-key underlines; Alt+F opens File; Escape returns to Quick Search.
+- Shift+F10 opens the collection context menu; Escape returns to the selected tree item.
+
+Settings is deliberately a command, not a `<menu>`, so the native menubar arrow cycle skips it.
+It remains reachable by `Ctrl+Shift+Comma` and by the pointer. A localized access key and a
+keyboard bridge into the arrow cycle are Phase 3 work.
+
+Focus is now distinct from selection: a selected virtualized-table row gets a dotted
+`SelectedItemText` outline only while its table has focus. Light and dark themes were checked; the
+inactive selection keeps the existing dimmed background, and the marker uses the system text color
+so a high-contrast scheme can supply its own contrast.
+
+The empty-library tab trap is fixed. When an items-pane message is shown (welcome text, loading or
+error), Tab from Advanced Search now focuses the message block instead of staying on the button.
+The message is a normal focus stop, and “Browse the web” is a focusable link activated by Enter or
+Space.
+
+New Collection opens with focus in the name field; Tab cycles Name → Create in → Cancel → Create
+Collection; Escape cancels and returns focus to Quick Search, and Enter creates the collection and
+returns focus. Closing Settings returns focus to Quick Search.
+
+The first Orca pass (Orca 51.1, AT-SPI 2.62.1, Plasma Wayland, dark theme) also drove three fixes:
+page tabs expose `role=tab`, `aria-selected` and an accessible name; the Settings iframe has a
+title; and the Item Pane Header menulist is labelled by its visible label. The Settings navigation
+list box still has no accessible name, and the high-contrast scheme was not screenshot-verified.
+
+Regression coverage: `zoteroPaneTest` 117/117, `tabsTest` 1/1, `settingsTabTest` 8/8, and the full
+suite **2780/2780** with `CI=1 ./test/runtests.sh -r 2` (exit 0). The new guards cover the native
+menubar structure and visible Settings command, the selected-row focus marker, the empty-items-pane
+tab trap, dialog focus return, and tab role/name/selected state.
 
 ## Phase 3 — access keys and localization
 

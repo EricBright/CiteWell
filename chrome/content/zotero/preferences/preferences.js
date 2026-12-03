@@ -702,10 +702,12 @@ const CATALOG_COMPONENTS = {
 		let headerRow = document.createXULElement('hbox');
 		headerRow.setAttribute('align', 'center');
 		let headerLabel = document.createXULElement('label');
+		headerLabel.id = 'item-pane-header-label';
 		headerLabel.setAttribute('control', 'item-pane-header-menulist');
 		Zotero_Preferences._applyLabel(headerLabel, 'preferences-item-pane-header', 'value');
 		let headerMenu = document.createXULElement('menulist');
 		headerMenu.id = 'item-pane-header-menulist';
+		headerMenu.setAttribute('aria-labelledby', 'item-pane-header-label');
 		headerMenu.setAttribute('preference', 'extensions.zotero.itemPaneHeader');
 		headerMenu.setAttribute('native', 'true');
 		let headerPopup = document.createXULElement('menupopup');

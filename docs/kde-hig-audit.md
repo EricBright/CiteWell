@@ -187,9 +187,11 @@ Suggested order, smallest first:
 3. **One decision:** move the connector from Advanced to Integrations, or record why not.
 4. **Menu stability (R42): done 2026-12-02.** Shared commands stay visible and unavailable
    actions disable instead of hiding whole menu classes. **R43 Phase 1 is done** (KDE profile,
-   full-sequence shortcuts, New Item/Collection/Settings/Find map); Phase 2 has context-menu,
-   tab-order and focus-ring tests, with real-key/Orca evidence still open. **Row shading (R44)
-   and Config Editor placement (R45)** follow; dialog minimization, broad second-person copy and
-   system icons remain deliberate deferrals.
+   full-sequence shortcuts, New Item/Collection/Settings/Find map); **Phase 2 is implemented**
+   (real F10/Alt menubar, arrow navigation, selected-row focus marker, empty-library tab-trap fix,
+   dialog focus return, first Orca name/role/state fixes), with a localized Settings access key,
+   high-contrast screenshot and the full Orca pass still open. **Row shading (R44) and Config
+   Editor placement (R45)** follow; dialog minimization, broad second-person copy and system icons
+   remain deliberate deferrals.
 
 *For the full documentation index, see [index.md](index.md).*

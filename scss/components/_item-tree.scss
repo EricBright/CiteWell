@@ -13,6 +13,12 @@
 }
 
 #zotero-items-tree {
+	.items-tree-message:focus-visible,
+	.items-tree-message .text-link:focus-visible {
+		outline: 2px solid var(--color-focus-border);
+		outline-offset: -2px;
+	}
+
 	.virtualized-table-body, .drag-image-container {
 		padding: 4px 8px 8px;
 	}

@@ -106,6 +106,9 @@ const Tab = /*#__PURE__*/memo((props) => {
 	return h("div", {
 		key: id,
 		"data-id": id,
+		role: "tab",
+		"aria-selected": selected ? "true" : "false",
+		"aria-label": titleText || title,
 		className: cx("tab", {
 			selected,
 			dragging: isBeingDragged
@@ -461,7 +464,8 @@ const TabBar = /*#__PURE__*/forwardRef(function (props, ref) {
 	}, h("div", {
 		className: "pinned-tabs"
 	}, h("div", {
-		className: "tabs"
+		className: "tabs",
+		role: "tablist"
 	}, tabs.length
 		? h(Tab, {
 			...tabs[0],
@@ -494,6 +498,7 @@ const TabBar = /*#__PURE__*/forwardRef(function (props, ref) {
 	}, h("div", {
 		ref: tabsRef,
 		className: "tabs",
+		role: "tablist",
 		onDragOver: handleTabBarDragOver,
 		onScroll: updateScrollArrows,
 		dir: Zotero.dir

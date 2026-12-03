@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-02 · working branch `test/r43-keyboard-accessibility` (base `citewell`) ·
+Last updated 2026-12-03 · working branch `test/r43-keyboard-accessibility` (base `citewell`) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -13,33 +13,37 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-02 (R43 in progress)
+## Current handoff 2026-12-03 (R43 Phase 2)
 
-**Branch:** `test/r43-keyboard-accessibility`, created from `citewell`. It is local, clean and not
-merged. The latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. This
-is a work-in-progress branch, so there is no version bump or release tag.
-
-**Commits:** `41711b90c` KDE shortcut map; `062ece987` Phase 1 record; `2ba1a0c90` Shift+F10
-context-menu test; `618525a2b` focus-ring assertion.
+**Branch:** `test/r43-keyboard-accessibility`, created from `citewell`. It is local and not merged.
+The latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. This is a
+work-in-progress branch, so there is no version bump or release tag.
 
 **R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
 preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
 `Ctrl+N`, New Collection is `Ctrl+Shift+N`, Settings is `Ctrl+Shift+Comma`, Find Next is `F3`,
-and `Ctrl+G`/the Advanced Search default are gone. The Preferences editor accepts full sequences
-and exposes 11 fields. Full suite: **2774/2774** (`CI=1 -r 2`); `preferences_advancedTest`
-**29/29**; `zoteroPaneTest` **112/112**.
+and `Ctrl+G`/the Advanced Search default are gone. Preferences exposes 11 full-sequence fields.
 
-**R43 Phase 2 is partly verified.** Shift+F10/ContextMenu on the item table reaches the
-context-menu handler; tab/Shift+Tab order and a computed focus ring are tested. Still open:
+**R43 Phase 2 is implemented.** The menubar is now a real `<toolbar type="menubar" mode="text">`,
+so F10 and Alt reach the native menubar and arrows navigate; previously it was an
+`<html:div type="menubar">` and arrows did nothing. Real-key checks passed for F10/Alt/Alt+F,
+arrow movement, Escape focus return, Shift+F10 context menus, New Collection dialog focus and Tab
+cycle, and Settings tab focus return. Selected rows now carry a dotted `SelectedItemText` focus
+marker while their table has focus, checked in light and dark. The empty-library Tab trap from
+Advanced Search is fixed by focusing the items-pane message, and “Browse the web” is keyboard
+activatable.
 
-- real-key `F10`/`Alt` menubar access;
-- dark and high-contrast focus visibility;
-- dialog focus return and keyboard traps;
-- Orca/AT-SPI speech.
+**Tests:** `zoteroPaneTest` 117/117; `tabsTest` 1/1; `settingsTabTest` 8/8; full suite
+**2780/2780** (`CI=1 ./test/runtests.sh -r 2`, exit 0). The added guards cover the native menubar
+structure, the Settings command layout, the selected-row focus marker, the empty-items-pane trap,
+dialog focus return, and tab role/name/selected state.
 
-After Phase 2, Phase 3 is localized access keys and per-scope uniqueness; Phase 4 is the Orca pass.
-Do not merge until those are done. Start from [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md)
-and [r43-keyboard-audit.md](r43-keyboard-audit.md), not from the historical handoff below.
+**Still open for R43:** a localized Settings menubar access key (the button is skipped by the
+native menu arrow cycle but remains on `Ctrl+Shift+Comma`); screenshot verification in a
+high-contrast scheme; the complete Orca name/role/state pass (the Settings navigation list is still
+unnamed); and the runtime browser-content/app-chrome shortcut matrix. Do not merge until Phase 3
+and the Orca pass are done. Start from
+[r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
 
