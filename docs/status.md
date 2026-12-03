@@ -40,6 +40,17 @@ and “Browse the web” is keyboard activatable.
 structure, the Settings command layout, the selected-row focus marker, the empty-items-pane trap,
 dialog focus return, and tab role/name/selected state.
 
+**Opt-in nested test runner (2026-12-03).** `scripts/test-nested ...` starts a private
+`kwin_wayland --virtual` session, runs the existing `test/runtests.sh` with the given file list or
+options inside it, and cleans up. Test windows do not appear on the host or take host focus. Each
+run gets a unique `citewell-test-<UTC timestamp>-<pid>-<random>/` directory; successful runs remove
+it, failed/interrupted runs keep it and print the path, and `KEEP=1` keeps a successful run for
+inspection. Stale dead runs older than two days are pruned; live compositors are never removed.
+The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
+Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 117/117 and
+`preferences_advancedTest` 29/29. The full suite and the Orca/AT-SPI pass have not yet been run
+inside it; the host path remains the default until they are.
+
 **Still open for R43:** a localized Settings menubar access key (the button is skipped by the
 native menu arrow cycle but remains on `Ctrl+Shift+Comma`); screenshot verification in a
 high-contrast scheme; the complete Orca name/role/state pass (the Settings navigation list is still

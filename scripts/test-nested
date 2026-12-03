@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+#
+# Run the CiteWell test suite inside a private KWin virtual Wayland session.
+#
+# The app, its dialogs and its test profile stay inside the nested compositor, so
+# test runs do not open windows on the host, steal host focus or move the pointer.
+# This is opt-in: test/runtests.sh remains the direct host runner.
+#
+# Usage:
+#   scripts/test-nested [test/runtests.sh options] [TESTS...]
+#
+# Examples:
+#   scripts/test-nested zoteroPaneTest
+#   scripts/test-nested -g "native menubar" zoteroPaneTest
+#   scripts/test-nested -p 1/3
+#
+# Environment:
+#   KEEP=1          Keep the run directory even on success.
+#   TEST_WIDTH      Nested output width (default 1280).
+#   TEST_HEIGHT     Nested output height (default 900).
+#   TEST_PRUNE_DAYS Remove stale run directories older than this many days
+#                   (default 2). Live compositors are never removed.
+#
+# Every run gets a unique directory under ${TMPDIR:-/tmp}:
+#   citewell-test-<UTC timestamp>-<pid>-<random>/
+#
+# A successful run removes it. A failed or interrupted run is kept and its path is
+# printed, so a leftover directory is always identifiable by its timestamp.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$(dirname "$SCRIPT_DIR")" && pwd)"
+TEST_RUNNER="$ROOT_DIR/test/runtests.sh"
+
+KEEP="${KEEP:-0}"
+TEST_WIDTH="${TEST_WIDTH:-1280}"
+TEST_HEIGHT="${TEST_HEIGHT:-900}"
+TEST_PRUNE_DAYS="${TEST_PRUNE_DAYS:-2}"
+
+usage() {
+	cat >&2 <<EOF
+Usage: $0 [test/runtests.sh options] [TESTS...]
+
+Runs the CiteWell test suite inside a private KWin virtual Wayland session.
+Options after the script name are passed through to test/runtests.sh.
+
+Environment:
+  KEEP=1          Keep the run directory even on success.
+  TEST_WIDTH      Nested output width (default 1280).
+  TEST_HEIGHT     Nested output height (default 900).
+  TEST_PRUNE_DAYS Remove stale run directories older than this many days
+                  (default 2). Live compositors are never removed.
+
+A successful run removes its run directory. A failed or interrupted run keeps it
+and prints the path.
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+	usage
+	exit 0
+fi
+
+if [[ ! -x "$TEST_RUNNER" ]]; then
+	echo "test-nested: missing test runner: $TEST_RUNNER" >&2
+	exit 1
+fi
+
+# Fall back to the normal host runner rather than making the wrapper mandatory.
+if ! command -v kwin_wayland >/dev/null 2>&1 \
+		|| ! kwin_wayland --help 2>&1 | grep -q -- '--virtual'; then
+	echo "test-nested: kwin_wayland --virtual is unavailable; running on the host" >&2
+	exec "$TEST_RUNNER" "$@"
+fi
+
+# Remove only old, dead runs. A live compositor means the run is still active.
+prune_stale_runs() {
+	local dir pidfile
+	for dir in "${TMPDIR:-/tmp}"/citewell-test-*; do
+		[[ -d "$dir" ]] || continue
+		pidfile="$dir/kwin.pid"
+		if [[ -f "$pidfile" ]]; then
+			local pid
+			pid="$(cat "$pidfile" 2>/dev/null || true)"
+			if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+				continue
+			fi
+		fi
+		if find "$dir" -maxdepth 0 -mtime +"$TEST_PRUNE_DAYS" -print -quit 2>/dev/null | grep -q .; then
+			rm -rf -- "$dir"
+		fi
+	done
+}
+
+prune_stale_runs
+
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/citewell-test-${STAMP}-$$-XXXXXX")"
+RUNTIME_DIR="$RUN_ROOT/runtime"
+SOCKET="citewell-test-${STAMP}-$$"
+KWIN_LOG="$RUN_ROOT/kwin.log"
+KWIN_PID=""
+STATUS=0
+
+mkdir -m 700 "$RUNTIME_DIR"
+
+cleanup() {
+	local rc=$?
+	trap - EXIT INT TERM
+	if [[ -n "$KWIN_PID" ]] && kill -0 "$KWIN_PID" 2>/dev/null; then
+		kill -TERM "$KWIN_PID" 2>/dev/null || true
+		wait "$KWIN_PID" 2>/dev/null || true
+	fi
+	if [[ "$rc" -eq 0 && "$KEEP" != "1" ]]; then
+		rm -rf -- "$RUN_ROOT"
+	else
+		echo "test-nested: kept run directory: $RUN_ROOT" >&2
+		echo "test-nested: compositor log: $KWIN_LOG" >&2
+	fi
+	exit "$rc"
+}
+trap cleanup EXIT INT TERM
+
+echo "test-nested: run $RUN_ROOT" >&2
+echo "test-nested: display $SOCKET (${TEST_WIDTH}x${TEST_HEIGHT})" >&2
+
+XDG_RUNTIME_DIR="$RUNTIME_DIR" kwin_wayland \
+	--virtual \
+	--socket "$SOCKET" \
+	--no-lockscreen \
+	--no-global-shortcuts \
+	--width "$TEST_WIDTH" \
+	--height "$TEST_HEIGHT" \
+	>"$KWIN_LOG" 2>&1 &
+KWIN_PID=$!
+echo "$KWIN_PID" > "$RUN_ROOT/kwin.pid"
+
+# Wait for the compositor socket. Do not race the app against a half-started KWin.
+for _ in $(seq 1 100); do
+	if [[ -S "$RUNTIME_DIR/$SOCKET" ]]; then
+		break
+	fi
+	if ! kill -0 "$KWIN_PID" 2>/dev/null; then
+		echo "test-nested: kwin_wayland exited before its socket appeared" >&2
+		tail -n 20 "$KWIN_LOG" >&2 || true
+		exit 1
+	fi
+	sleep 0.1
+done
+
+if [[ ! -S "$RUNTIME_DIR/$SOCKET" ]]; then
+	echo "test-nested: timed out waiting for $RUNTIME_DIR/$SOCKET" >&2
+	tail -n 20 "$KWIN_LOG" >&2 || true
+	exit 1
+fi
+
+export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+export WAYLAND_DISPLAY="$SOCKET"
+# The app launcher normally sets this; make the intent explicit for direct test runs.
+export MOZ_ENABLE_WAYLAND=1
+# Keep the runner's profile/data temp dirs inside this run root too, so one cleanup
+# removes the compositor, the test profile and the data directory together.
+export TMPDIR="$RUN_ROOT"
+
+set +e
+"$TEST_RUNNER" "$@"
+STATUS=$?
+set -e
+
+exit "$STATUS"
