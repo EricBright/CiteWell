@@ -1,8 +1,7 @@
 # R43: keyboard and accessibility pass
 
 **Status:** Phase 1 implemented 2026-12-02; Phase 2 keyboard/focus work implemented 2026-12-03.
-Phase 3 access keys and the full Orca pass remain. Development branch:
-`test/r43-keyboard-accessibility`.
+Phase 3 access keys and the full Orca pass remain. Merged into `citewell` 2026-12-03 (merge `c42e4e72b`).
 
 ## Why this exists
 

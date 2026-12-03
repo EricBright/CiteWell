@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-03 · working branch `test/r43-keyboard-accessibility` (base `citewell`) ·
+Last updated 2026-12-03 · branch `citewell` (R43 merged) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -13,11 +13,11 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-03 (R43 Phase 2)
+## Current handoff 2026-12-03 (R43 merged)
 
-**Branch:** `test/r43-keyboard-accessibility`, created from `citewell`. It is local and not merged.
-The latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. This is a
-work-in-progress branch, so there is no version bump or release tag.
+**Branch:** R43 is merged into `citewell` at `c42e4e72b`; the merge is local and not pushed. The
+latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. There is no version
+bump or release tag for R43.
 
 **R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
 preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
@@ -56,9 +56,10 @@ successful run for inspection. Stale dead runs older than two days are pruned; l
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
 Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 122/122 and
-`preferences_advancedTest` 29/29. A full nested run reached 2782/2783 (the failing library-tree
-click test passes alone); a short scripted Orca pass also ran inside it, but the full Orca
-checklist remains. The host path remains the default until the full suite and Orca pass are clean.
+`preferences_advancedTest` 29/29. The last stable full nested run reached 2784/2785; the one
+library-tree click flake is fixed and passed 3/3 alone. A later full nested attempt aborted in KWin
+with a Wayland explicit-sync protocol error, an environment failure rather than a product failure.
+A short scripted Orca pass also ran inside it, but the full Orca checklist remains deferred.
 
 **Phase 3 top-level access-key audit is complete.** Top-level keys are unique in all eight shipped
 locales; inherited Firefox keys that do not literally appear in translated labels are recorded as
@@ -70,11 +71,10 @@ localized access key. High-frequency menu item keys remain optional and are not 
 Tests focus a Browse tab’s browser and an open Help menu and assert the Settings shortcut does not
 fire. Dialogs remain separate windows; Plasma `Meta` shortcuts stay external.
 
-**Remaining for R43:** screenshot verification in a forced high-contrast scheme and optional
-high-frequency menu access keys. The full Orca checklist is **deferred**: the owner does not use
-Orca, and a clean private AT-SPI/D-Bus session is not currently workable without a VM or dedicated
-user session. The focus ring has a code-level assertion that it uses the selected row’s text
-color. Start from
+**Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
+full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus
+session is not currently workable without a VM or dedicated user session. The focus ring has a
+code-level assertion that it uses the selected row’s text color. Start from
 [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
