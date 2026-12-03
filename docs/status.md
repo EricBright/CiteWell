@@ -47,6 +47,14 @@ empty-items-pane trap, dialog focus return, and tab role/name/selected state. Se
 command menu with no popup: arrows include it, click and its localized access key open it; Enter
 on the focused item is a no-op, so use the access key or `Ctrl+Shift+Comma`.
 
+**English vocabulary (2026-12-03).** English UI copy now calls a library entry a **record**:
+New Record, Add to Record, Record Type, Record Details, Related Records. Citation dialogs say
+**reference** instead of record. Internal identifiers, schema, API/MCP verbs and access keys are
+unchanged. Other locales keep their existing vocabulary; translation is out of scope. The stale
+`zotero.json` mirror was not edited because the app does not load it. See
+[vocabulary.md](vocabulary.md) and D74. Acceptance: 356/356 across the keyboard, settings, item
+pane, citation dialog, library tree, tabs, browse tab and UI-copy suites.
+
 **Opt-in nested test runner (2026-12-03).** `scripts/test-nested ...` starts a private
 `kwin_wayland --virtual` session, runs the existing `test/runtests.sh` with the given file list or
 options inside it, and cleans up. Test windows do not appear on the host or take host focus. Each

@@ -4,7 +4,8 @@ Read this after `AGENTS.md`. The README is the human front page; this page holds
 needs before touching code.
 
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`; current
-R43 is merged into `citewell` (merge `c42e4e72b`); the merge is local and not pushed. The version file is
+R43 and the English record vocabulary are merged into `citewell` (merges `c42e4e72b` and
+`156d13932`). The version file is
 `2026.12.02.SOURCE` between releases. Current state and pitfalls: [status.md](status.md).
 
 ## Commands
