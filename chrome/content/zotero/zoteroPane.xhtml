@@ -189,6 +189,9 @@
 		<key id="key_showTabsMenu"
 				command="cmd_zotero_showTabsMenu"
 				modifiers="accel"/>
+		<!-- Key is filled from the localized Settings access key at startup -->
+		<key id="key_settingsAccess" modifiers="alt"
+				oncommand="Zotero.Utilities.Internal.openPreferences()"/>
 	</keyset>
 
 	<keyset id="editMenuKeys">
@@ -803,10 +806,9 @@
 					<!-- Settings is a view in a tab (D48), and is used often enough that it
 					     does not belong inside an Edit menu. This menubar item is a command:
 					     one click opens the tab, with no drop-down. -->
-					<toolbarbutton id="menubar-settings"
-							class="menubar-settings"
+					<menu id="menubar-settings" class="menubar-settings"
 							data-l10n-id="menu-settings"
-							oncommand="Zotero.Utilities.Internal.openPreferences()"/>
+							onclick="Zotero.Utilities.Internal.openPreferences()"/>
 					<menu id="helpMenu"
 							label="&helpMenu.label;"
 							accesskey="&helpMenu.accesskey;">

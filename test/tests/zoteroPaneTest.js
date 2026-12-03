@@ -1913,7 +1913,7 @@ describe("ZoteroPane", function () {
 			// Settings is a command in the menubar, not a menu. It must stay between Tools and
 			// Help and must be laid out: a real toolbar hides toolbarbutton text in icons mode.
 			let settings = doc.getElementById("menubar-settings");
-			assert.equal(settings.localName, "toolbarbutton");
+			assert.equal(settings.localName, "menu");
 			let visibleItems = [...menubar.children].filter(e => !e.hidden).map(e => e.id);
 			let toolsIndex = visibleItems.indexOf("toolsMenu");
 			let settingsIndex = visibleItems.indexOf("menubar-settings");
@@ -1923,11 +1923,40 @@ describe("ZoteroPane", function () {
 			assert.isAbove(helpIndex, settingsIndex);
 			assert.notEqual(win.getComputedStyle(settings).display, "none");
 
-			let label = settings.querySelector(".toolbarbutton-text");
-			assert.ok(label, "Settings has no toolbarbutton text");
+			let label = settings.querySelector(".menu-text");
+			assert.ok(label, "Settings has no menu text");
 			assert.notEqual(win.getComputedStyle(label).display, "none");
 			assert.isAbove(label.getBoundingClientRect().width, 0);
 		});
+
+		it("should expose a localized Settings access key", function () {
+			let settings = doc.getElementById("menubar-settings");
+			let accessKey = settings.getAttribute("accesskey");
+			let label = settings.getAttribute("label");
+			assert.ok(accessKey, "Settings has no access key");
+			assert.ok(label, "Settings has no label");
+			assert.include(label.toLowerCase(), accessKey.toLowerCase(),
+				"the access key is not in the localized label");
+		});
+
+		it("should keep Settings a command menu with no popup", function () {
+			let settings = doc.getElementById("menubar-settings");
+			assert.isNull(settings.querySelector("menupopup"), "Settings must not open a dropdown");
+			let stub = sinon.stub(Zotero.Utilities.Internal, "openPreferences");
+			settings.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+			assert.isTrue(stub.calledOnce, "the Settings command did not run");
+			stub.restore();
+		});
+
+		it("should bind the Settings access key to a global key element", function () {
+			let settings = doc.getElementById("menubar-settings");
+			let accessKey = settings.getAttribute("accesskey");
+			let key = doc.getElementById("key_settingsAccess");
+			assert.ok(key, "no Settings access-key element");
+			assert.equal(key.getAttribute("key"), accessKey,
+				"the key element does not match the localized access key");
+		});
+
 	});
 
 	describe("#focus()", function () {

@@ -83,6 +83,14 @@ var ZoteroPane = new function () {
 		// focusout, unlike blur, bubbles up to document level
 		// so handleBlur gets triggered when any field, not just the document, looses focus
 		document.addEventListener('focusout', ZoteroPane.handleBlur);
+		setTimeout(() => {
+			let settings = document.getElementById('menubar-settings');
+			let accessKey = settings?.getAttribute('accesskey');
+			let key = document.getElementById('key_settingsAccess');
+			if (accessKey && key) {
+				key.setAttribute('key', accessKey);
+			}
+		}, 0);
 		
 		// Init toolbar buttons for all progress queues
 		let progressQueueButtons = document.getElementById('zotero-pq-buttons');

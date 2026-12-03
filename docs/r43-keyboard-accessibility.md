@@ -230,11 +230,11 @@ browser-content/app-chrome context matrix, and the complete Orca name/role/state
 The Phase 2 probe found a real structural defect: the menubar was an `<html:div type="menubar">`,
 not a XUL toolbar. F10 and Alt showed the mnemonic underlines, but the native toolbar/menubar
 keyboard owner was absent, so arrows did nothing. The menubar is now a real
-`<toolbar type="menubar" mode="text">`; the Settings command is laid out explicitly as a
-toolbarbutton between Tools and Help.
+`<toolbar type="menubar" mode="text">`; the Settings command is a menubar `<menu>` with no
+popup, between Tools and Help.
 
 Real-key evidence on **native Wayland** (staging app; `ydotool` injected kernel key events and
-AT-SPI read focus). XWayland was only an earlier scaffolding channel, not a target:
+AT-SPI read focus). Native Wayland is the only target; X11/XWayland is not tested or supported:
 
 - F10 focuses File; Down opens the File menu; arrow keys move through the menu and submenu; Escape
   returns focus to Quick Search.
@@ -247,11 +247,12 @@ AT-SPI read focus). XWayland was only an earlier scaffolding channel, not a targ
   the web” link; Enter opens the Browse tab. The selected-row focus marker renders on Wayland.
 
 The implementation is XUL/Gecko and CSS only. No X11-specific code was added, and X11/XWayland
-behavior is not a support commitment.
+is not a supported or tested target.
 
-Settings is deliberately a command, not a `<menu>`, so the native menubar arrow cycle skips it.
-It remains reachable by `Ctrl+Shift+Comma` and by the pointer. A localized access key and a
-keyboard bridge into the arrow cycle are Phase 3 work.
+Settings is a command menu with no popup. Native F10/arrow navigation includes it, mouse click
+runs the command without a dropdown, and a `<key>` bound from the localized `menu-settings`
+access key opens it. Enter on the focused Settings item is a no-op because the native menubar has
+no command for an empty menu; use the access key or `Ctrl+Shift+Comma`.
 
 Focus is now distinct from selection: a selected virtualized-table row gets a dotted
 `SelectedItemText` outline only while its table has focus. Light and dark themes were checked; the
