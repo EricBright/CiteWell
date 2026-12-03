@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-03 · branch `citewell` (R43 merged) ·
+Last updated 2026-12-03 · branch `citewell` (pushed; release 2026.12.03.000) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -13,11 +13,16 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-03 (R43 merged)
+## Current handoff 2026-12-03 (R43 and vocabulary released)
 
-**Branch:** R43 is merged into `citewell` at `c42e4e72b`; the merge is local and not pushed. The
-latest release remains **`v2026.12.02.000`**; `version` is `2026.12.02.SOURCE`. There is no version
-bump or release tag for R43.
+**Branch:** `citewell` is pushed. R43 merged at `c42e4e72b`; the English record vocabulary merged
+at `156d13932`; release **`v2026.12.03.000`** was cut from `6df4e9a24`; post-release version is
+`2026.12.03.SOURCE` at `eb42f9fef`.
+
+**Release 2026.12.03.000 is live.** The stable AppImage has 101 files, 121,461,240 bytes
+(115.83 MiB) and SHA-256 `ce38313a3b81cb1f856d2f4d1b8483c6e3ecb3fd207157de25bbf756711822a9`;
+the zsync SHA-1 is `8f71b6e29462bb71e70c49a3a4bf0acc58919fb0`. Full nested suite **2785/2785**;
+targeted acceptance **356/356**. Other locales keep the old vocabulary.
 
 **R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
 preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
