@@ -62,7 +62,9 @@ translations. Rejected.
 **Option C now, with a path to A later.** A one-shot A or B is not safe while seven locales remain
 on the legacy layers. The useful work this week is cleanup, not architecture churn:
 
-1. Confirm no packaging path reads `zotero.json`, then delete it.
+1. Confirm no packaging path reads `zotero.json`, then delete it. Also confirm `update.rdf` is
+   not packaged; it is a dead upstream Firefox-extension update manifest, not the AppImage update
+   path.
 2. Add a duplicate-key check across `.ftl`, `.properties` and `.dtd`; grandfather existing overlaps
    explicitly so the list only shrinks.
 3. Make new UI copy Fluent-only; do not add new keys to properties or DTD.

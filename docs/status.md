@@ -90,6 +90,13 @@ en-US. The proposed path is cleanup, duplicate-key lint, Fluent-only new strings
 migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
+**Next session:** confirm nothing packages the stale `zotero.json` and the dead upstream
+`update.rdf` extension manifest, then remove them; add duplicate-key lint across Fluent,
+properties and DTD; finish the single **Add to Record** toolbar menu and move standalone
+note/attachment creation under New Record. Do not start a full single-source migration until the
+locale scope changes or the plan in
+[localization-consolidation.md](localization-consolidation.md) is accepted.
+
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
 full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus
 session is not currently workable without a VM or dedicated user session. The focus ring has a
