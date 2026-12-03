@@ -36,8 +36,9 @@ carry a dotted `SelectedItemText` focus marker while their table has focus, chec
 dark. The empty-library Tab trap from Advanced Search is fixed by focusing the items-pane message,
 and “Browse the web” is keyboard activatable.
 
-**Tests:** `zoteroPaneTest` 117/117; `tabsTest` 1/1; `settingsTabTest` 8/8; full suite
-**2780/2780** (`CI=1 ./test/runtests.sh -r 2`, exit 0). The added guards cover the native menubar
+**Tests:** `zoteroPaneTest` 121/121; `tabsTest` 1/1; `settingsTabTest` 8/8. A full nested run reached
+**2782/2783**; the one failure was the `libraryTreeTest` click case, which passes 9/9 when run
+alone and is an existing virtualized-row timing flake, not a Settings change. The added guards cover the native menubar
 structure, the Settings command layout and access key, the selected-row focus marker, the
 empty-items-pane trap, dialog focus return, and tab role/name/selected state. Settings is a
 command menu with no popup: arrows include it, click and its localized access key open it; Enter
@@ -51,14 +52,20 @@ it, failed/interrupted runs keep it and print the path plus `test.log`, and `KEE
 successful run for inspection. Stale dead runs older than two days are pruned; live compositors
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
-Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 117/117 and
-`preferences_advancedTest` 29/29. The full suite and the Orca/AT-SPI pass have not yet been run
-inside it; the host path remains the default until they are.
+Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 121/121 and
+`preferences_advancedTest` 29/29. A full nested run reached 2782/2783 (the failing library-tree
+click test passes alone); a short scripted Orca pass also ran inside it, but the full Orca
+checklist remains. The host path remains the default until the full suite and Orca pass are clean.
+
+**Phase 3 top-level access-key audit is complete.** Top-level keys are unique in all eight shipped
+locales; inherited Firefox keys that do not literally appear in translated labels are recorded as
+deliberate deviations, while new app-owned keys follow the strict label rule. Settings now has its
+localized access key. High-frequency menu item keys remain optional and are not a coverage target.
 
 **Still open for R43:** screenshot verification in a high-contrast scheme; the complete Orca
-name/role/state pass (the Settings navigation list is still unnamed); the rest of Phase 3's
-access-key/localization audit; and the runtime browser-content/app-chrome shortcut matrix. Do not
-merge until those are done. Start from
+name/role/state pass (the Settings navigation list is still unnamed); optional high-frequency menu
+access keys; and the runtime browser-content/app-chrome shortcut matrix. Do not merge until those
+are done. Start from
 [r43-keyboard-accessibility.md](r43-keyboard-accessibility.md); the older audit is historical.
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)

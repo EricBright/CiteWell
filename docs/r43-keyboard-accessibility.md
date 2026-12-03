@@ -278,6 +278,21 @@ suite **2780/2780** with `CI=1 ./test/runtests.sh -r 2` (exit 0). The new guards
 menubar structure and visible Settings command, the selected-row focus marker, the empty-items-pane
 tab trap, dialog focus return, and tab role/name/selected state.
 
+## Phase 3 audit (2026-12-03)
+
+The top-level menubar is the first access-key scope. Its six items have unique keys in every
+shipped locale, and Settings now has a localized access key wired through a `<key>` element.
+The audit also found that the inherited Firefox menubar keys are not uniformly label-derived in
+translation: Spanish uses F for “Archivo” and H for “Ayuda”, French uses n for “Édition” and V for
+“Affichage”, and the CJK locales keep Latin F/E/V/T/H and n for “Settings” against CJK labels.
+
+Those are upstream Firefox conventions, not CiteWell strings. Rewriting them would diverge from
+Firefox muscle memory and force eight locale changes for no proven gain. **Decision:** inherited
+upstream menubar access keys are accepted deliberate deviations and are validated for uniqueness
+and scope, not for literal label membership. The strict label-membership rule applies to new
+app-owned access keys, including the Settings command menu. High-frequency menu items remain
+optional; access-key coverage is not a target.
+
 ## Phase 3 — access keys and localization
 
 - Start with the top-level menubar and the highest-frequency menus.

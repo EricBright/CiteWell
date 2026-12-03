@@ -1929,6 +1929,15 @@ describe("ZoteroPane", function () {
 			assert.isAbove(label.getBoundingClientRect().width, 0);
 		});
 
+		it("should give top-level menubar items unique access keys", function () {
+			let keys = [...doc.getElementById("main-menubar").children]
+				.filter(child => !child.hidden && child.localName == "menu")
+				.map(child => child.getAttribute("accesskey"))
+				.filter(Boolean)
+				.map(key => key.toLowerCase());
+			assert.equal(new Set(keys).size, keys.length, "duplicate top-level access key");
+		});
+
 		it("should expose a localized Settings access key", function () {
 			let settings = doc.getElementById("menubar-settings");
 			let accessKey = settings.getAttribute("accesskey");
