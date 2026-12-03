@@ -25,14 +25,15 @@ preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`
 and `Ctrl+G`/the Advanced Search default are gone. Preferences exposes 11 full-sequence fields.
 
 **R43 Phase 2 is implemented** (commit `478c5d479`). The menubar is now a real
-`<toolbar type="menubar" mode="text">`,
-so F10 and Alt reach the native menubar and arrows navigate; previously it was an
-`<html:div type="menubar">` and arrows did nothing. Real-key checks passed for F10/Alt/Alt+F,
-arrow movement, Escape focus return, Shift+F10 context menus, New Collection dialog focus and Tab
-cycle, and Settings tab focus return. Selected rows now carry a dotted `SelectedItemText` focus
-marker while their table has focus, checked in light and dark. The empty-library Tab trap from
-Advanced Search is fixed by focusing the items-pane message, and “Browse the web” is keyboard
-activatable.
+`<toolbar type="menubar" mode="text">`, so F10 and Alt reach the native menubar and arrows
+navigate; previously it was an `<html:div type="menubar">` and arrows did nothing. The pass was
+re-verified on **native Wayland** with real injected key events and AT-SPI: F10/Alt/Alt+F, arrow
+movement, Escape focus return, Shift+F10 context menus, Ctrl+Shift+Comma Settings, New Collection
+dialog focus and Tab cycle, the empty-library path and its Browse link, and the selected-row focus
+marker. XWayland was only an automation scaffold; no X11-specific code was added. Selected rows
+carry a dotted `SelectedItemText` focus marker while their table has focus, checked in light and
+dark. The empty-library Tab trap from Advanced Search is fixed by focusing the items-pane message,
+and “Browse the web” is keyboard activatable.
 
 **Tests:** `zoteroPaneTest` 117/117; `tabsTest` 1/1; `settingsTabTest` 8/8; full suite
 **2780/2780** (`CI=1 ./test/runtests.sh -r 2`, exit 0). The added guards cover the native menubar

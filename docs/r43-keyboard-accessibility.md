@@ -233,12 +233,21 @@ keyboard owner was absent, so arrows did nothing. The menubar is now a real
 `<toolbar type="menubar" mode="text">`; the Settings command is laid out explicitly as a
 toolbarbutton between Tools and Help.
 
-Real X11 key evidence (staging app, Plasma Wayland/XWayland):
+Real-key evidence on **native Wayland** (staging app; `ydotool` injected kernel key events and
+AT-SPI read focus). XWayland was only an earlier scaffolding channel, not a target:
 
-- F10 focuses File; Down opens the File menu; Right moves to Edit/View/Tools/Help; Escape closes
-  the menu and returns focus to Quick Search.
-- Alt shows the access-key underlines; Alt+F opens File; Escape returns to Quick Search.
+- F10 focuses File; Down opens the File menu; arrow keys move through the menu and submenu; Escape
+  returns focus to Quick Search.
+- Alt+F opens File; Escape returns to Quick Search.
 - Shift+F10 opens the collection context menu; Escape returns to the selected tree item.
+- Ctrl+Shift+Comma opens Settings; Ctrl+W returns focus to Quick Search.
+- Ctrl+Shift+N opens New Collection on the name field; Tab cycles Create in → Cancel → Create
+  Collection; Escape cancels and returns focus.
+- In the empty library, Tab from Advanced Search reaches the items-pane message and its “Browse
+  the web” link; Enter opens the Browse tab. The selected-row focus marker renders on Wayland.
+
+The implementation is XUL/Gecko and CSS only. No X11-specific code was added, and X11/XWayland
+behavior is not a support commitment.
 
 Settings is deliberately a command, not a `<menu>`, so the native menubar arrow cycle skips it.
 It remains reachable by `Ctrl+Shift+Comma` and by the pointer. A localized access key and a
