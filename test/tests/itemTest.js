@@ -495,7 +495,7 @@ describe("Zotero.Item", function () {
 			item.inPublications = true;
 			var e = await getPromiseError(item.saveTx());
 			assert.ok(e);
-			assert.equal(e.message, "Only items in user libraries can be added to My Publications");
+			assert.equal(e.message, "Only records in user libraries can be added to My Publications");
 		});
 	});
 	

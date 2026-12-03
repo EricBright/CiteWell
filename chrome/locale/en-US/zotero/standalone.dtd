@@ -56,9 +56,9 @@
 <!ENTITY standardView.label             "Standard View">
 <!ENTITY stackedView.label              "Stacked View">
 <!ENTITY collectionsPane.label          "Collections Pane">
-<!ENTITY itemPane.label                 "Item Pane">
+<!ENTITY itemPane.label                 "Record Pane">
 <!ENTITY tagSelector.label              "Tag Selector">
-<!ENTITY recursiveCollections.label     "Show Items from Subcollections">
+<!ENTITY recursiveCollections.label     "Show Records from Subcollections">
 <!ENTITY fontSize.label                 "Font Size">
 <!ENTITY noteFontSize.label             "Note Font Size">
 <!ENTITY columns.label                  "Columns">

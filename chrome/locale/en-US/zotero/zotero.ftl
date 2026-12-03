@@ -140,7 +140,7 @@ menu-new-note =
 menu-new-standalone-note =
     .label = New Standalone Note
 menu-new-item-note =
-    .label = New Item Note
+    .label = New Note on Record
 
 menu-restoreToLibrary =
     .label = Restore to Library
@@ -206,7 +206,7 @@ collections-menu-clear-all-last-read =
     .label = Clear All Last Read Dates…
 recently-read-clear-all-confirm = All Last Read dates in this library will be erased.
 
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Error loading records list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
 
 # Item list section headers for a multiple-row collection-tree selection within one library
 items-section-collections-selected =
@@ -268,8 +268,8 @@ collections-menu-delete =
     }
 collections-menu-delete-with-items =
     .label = { $count ->
-        [one] Delete Collection and Items…
-       *[other] Delete Collections and Items…
+        [one] Delete Collection and Records…
+       *[other] Delete Collections and Records…
     }
 collections-menu-delete-search =
     .label = { $count ->
@@ -289,18 +289,18 @@ collections-delete-message =
     }
 collections-delete-keep-items =
     { $count ->
-        [one] Items within this collection will not be deleted.
-       *[other] Items within these collections will not be deleted.
+        [one] Records within this collection will not be deleted.
+       *[other] Records within these collections will not be deleted.
     }
 collections-delete-with-items-title =
     { $count ->
-        [one] Delete Collection and Items
-       *[other] Delete Collections and Items
+        [one] Delete Collection and Records
+       *[other] Delete Collections and Records
     }
 collections-delete-with-items-message =
     { $count ->
-        [one] Are you sure you want to delete this collection and move all items within it to the Trash?
-       *[other] Are you sure you want to delete { $count } collections and move all items within them to the Trash?
+        [one] Are you sure you want to delete this collection and move all records within it to the Trash?
+       *[other] Are you sure you want to delete { $count } collections and move all records within them to the Trash?
     }
 collections-delete-search-title =
     { $count ->
@@ -350,9 +350,9 @@ item-menu-add-linked-file =
 item-menu-add-url =
      .label = Web Link
 item-menu-change-parent-item =
-     .label = Change Parent Item…
+     .label = Change Parent Record…
 item-menu-relate-items =
-    .label = Relate Items
+    .label = Relate Records
 
 view-online = View Online
 item-menu-option-view-online =
@@ -394,7 +394,7 @@ import-options = Options
 import-importing = Importing…
 
 import-create-collection =
-    .label = Place imported collections and items into new collection
+    .label = Place imported collections and records into new collection
 
 import-recreate-structure =
     .label = Recreate folder structure as collections
@@ -414,7 +414,7 @@ import-file-handling-link =
     .label = Link to files in original location
 import-fileHandling-description = Linked files cannot be synced by { -app-name }.
 import-online-new =
-    .label = Download new items only; don’t update previously imported items
+    .label = Download new records only; don’t update previously imported records
 import-mendeley-username = Username
 import-mendeley-password = Password
 
@@ -422,14 +422,14 @@ general-error = Error
 file-interface-import-error = An error occurred while trying to import the selected file. Please ensure that the file is valid and try again.
 file-interface-import-complete = Import Complete
 file-interface-items-were-imported = { $numItems ->
-    [0] No items were imported
-    [one] One item was imported
-    *[other] { $numItems } items were imported
+    [0] No records were imported
+    [one] One record was imported
+    *[other] { $numItems } records were imported
     }
 file-interface-items-were-relinked = { $numRelinked ->
-    [0] No items were relinked
-    [one] One item was relinked
-    *[other] { $numRelinked } items were relinked
+    [0] No records were relinked
+    [one] One record was relinked
+    *[other] { $numRelinked } records were relinked
     }
 
 import-mendeley-encrypted = The selected Mendeley database cannot be read, likely because it is encrypted. Export an unencrypted copy from Mendeley and import that file.
@@ -484,9 +484,9 @@ rtfScan-scan-page = Scanning for Citations
 
 rtfScan-scanPage-description = { -app-name } is scanning your document for citations. Please be patient.
 
-rtfScan-citations-page = Verify Cited Items
+rtfScan-citations-page = Verify Cited References
 
-rtfScan-citations-page-description = Please review the list of recognized citations below to ensure that { -app-name } has selected the corresponding items correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.
+rtfScan-citations-page-description = Please review the list of recognized citations below to ensure that { -app-name } has selected the corresponding references correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.
 
 rtfScan-style-page = Document Formatting
 
@@ -498,7 +498,7 @@ rtfScan-complete-page = RTF Scan Complete
 
 rtfScan-complete-page-description = Your document has now been scanned and processed. Please ensure that it is formatted correctly.
 rtfScan-action-find-match =
-    .title = Select matching item
+    .title = Select matching record
 
 rtfScan-action-accept-match =
     .title = Accept this match
@@ -556,7 +556,7 @@ stylePreview-generating = Generating previews…
 
 publications-intro-page = My Publications
 
-publications-intro = Items you add to My Publications will be shown on your profile page on zotero.org. If you choose to include attached files, they will be made publicly available under the license you specify. Only add work you yourself have created, and only include files if you have the rights to distribute them and wish to do so.
+publications-intro = Records you add to My Publications will be shown on your profile page on zotero.org. If you choose to include attached files, they will be made publicly available under the license you specify. Only add work you yourself have created, and only include files if you have the rights to distribute them and wish to do so.
 publications-include-checkbox-files =
     .label = Include files
 publications-include-checkbox-notes =
@@ -633,7 +633,7 @@ menu-ui-density-comfortable =
 menu-ui-density-compact =
     .label = Compact
 
-pane-item-details = Item Details
+pane-item-details = Record Details
 pane-info = Info
 pane-abstract = Abstract
 pane-attachments = Attachments
@@ -738,7 +738,7 @@ sidenav-reorder-reset =
     .label = Reset Section Order
 
 toggle-item-pane =
-    .tooltiptext = Toggle Item Pane
+    .tooltiptext = Toggle Record Pane
 toggle-context-pane =
     .tooltiptext = Toggle Context Pane
 
@@ -791,7 +791,7 @@ attachment-info-convert-note =
     .label = Migrate to {
         $type ->
             [standalone] Standalone
-            [child] Item
+            [child] Record
             *[unknown] New
     } Note
     .tooltiptext = Adding notes to attachments is no longer supported, but you can edit this note by migrating it to a separate note.
@@ -800,7 +800,7 @@ section-note-info =
     .label = { pane-note-info }
 
 note-info-title = Title
-note-info-parent-item = Parent Item
+note-info-parent-item = Parent Record
 note-info-parent-item-button = {
         $hasParentItem ->
             [true] { $parentItemTitle }
@@ -808,8 +808,8 @@ note-info-parent-item-button = {
     }
     .title = {
         $hasParentItem ->
-            [true] View parent item in library
-            *[false] View note item in library
+            [true] View parent record in library
+            *[false] View note in library
     }
 note-info-date-created = Created
 note-info-date-modified = Modified
@@ -821,7 +821,7 @@ item-title-empty-note = Untitled Note
 
 attachment-preview-placeholder = No attachment to preview
 attachment-rename-from-parent =
-    .tooltiptext = Rename File to Match Parent Item
+    .tooltiptext = Rename File to Match Parent Record
 
 account-log-in = Log In
 account-not-logged-in-text = Log in to your Zotero account to sync your data.
@@ -872,9 +872,9 @@ item-pane-header-more-options =
     .label = More Options
 
 item-pane-message-items-selected = { $count ->
-                                             [0] No items selected
-                                             [one] { $count } item selected
-                                            *[other] { $count } items selected
+                                             [0] No records selected
+                                             [one] { $count } record selected
+                                            *[other] { $count } records selected
                                     }
 item-pane-message-collections-selected = { $count ->
                                              [one] { $count } collection selected
@@ -890,9 +890,9 @@ item-pane-message-objects-selected = { $count ->
                                      }
 
 item-pane-message-unselected = { $count ->
-    [0] No items in this view
-    [one] { $count } item in this view
-   *[other] { $count } items in this view
+    [0] No records in this view
+    [one] { $count } record in this view
+   *[other] { $count } records in this view
 }
 
 item-pane-message-objects-unselected = { $count ->
@@ -903,8 +903,8 @@ item-pane-message-objects-unselected = { $count ->
 
 item-pane-duplicates-merge-items =
     .label = { $count ->
-         [one] Merge { $count } item
-        *[other] Merge { $count } items
+         [one] Merge { $count } record
+        *[other] Merge { $count } records
      }
 
 locate-library-lookup-no-resolver = You must choose a resolver from the { $pane } pane of the { -app-name } settings.
@@ -935,9 +935,9 @@ advanced-search-result-level-prefix-root =
 advanced-search-join-prefix-root =
     .value = matching
 advanced-search-result-level-any =
-    .label = any items
+    .label = any records
 advanced-search-result-level-item =
-    .label = top-level items
+    .label = top-level records
 advanced-search-result-level-attachment =
     .label = attachments
 advanced-search-result-level-note =
@@ -945,7 +945,7 @@ advanced-search-result-level-note =
 advanced-search-result-level-annotation =
     .label = annotations
 advanced-search-binding-menu =
-    .aria-label = Match against the same item
+    .aria-label = Match against the same record
 advanced-search-binding-separate =
     .label = separately
 advanced-search-binding-same-attachment =
@@ -964,7 +964,7 @@ advanced-search-binding-hint-note =
     .value = These conditions can match separate notes.
 advanced-search-binding-hint-annotation =
     .value = These conditions can match separate annotations.
-advanced-search-level-warning-mixed = These conditions cannot all match the same item, so this search will never return results. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
+advanced-search-level-warning-mixed = These conditions cannot all match the same record, so this search will never return results. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
 advanced-search-level-warning-unreachable = This search has a condition that cannot apply to the chosen result type. Set the result type to “{ $topLevelItems }” or remove the incompatible condition.
 advanced-search-group-warning-unreachable =
     A condition here cannot be in the same { $entity ->
@@ -972,7 +972,7 @@ advanced-search-group-warning-unreachable =
         [note] note
        *[annotation] annotation
     }. Match these separately or remove the incompatible condition.
-advanced-search-group-warning-mixed = These conditions cannot all match the same item, so this group will never match. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
+advanced-search-group-warning-mixed = These conditions cannot all match the same record, so this group will never match. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
 advanced-search-bind-same-attachment =
     .label = Match the same attachment
 advanced-search-bind-same-note =
@@ -995,7 +995,7 @@ search-operator-isNotEmpty = is not empty
 search-conditions-tooltip-fields = Fields:
 search-conditions-collection = Collection
 search-conditions-savedSearch = Saved Search
-search-conditions-itemTypeID = Item Type
+search-conditions-itemTypeID = Record Type
 search-conditions-tag = Tag
 search-conditions-numTags = # of Tags
 search-conditions-numNotes = # of Notes
@@ -1052,7 +1052,7 @@ find-pdf-files-added = { $count ->
 }
 
 select-items-window =
-    .title = Select Items
+    .title = Select Records
 select-items-dialog =
     .buttonlabelaccept = Select
 select-items-convertToStandalone =
@@ -1107,7 +1107,7 @@ mac-word-plugin-install-folder-missing =
        *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
     }
 
-file-renaming-banner-message = { -app-name } now automatically keeps attachment filenames in sync as you make changes to items.
+file-renaming-banner-message = { -app-name } now automatically keeps attachment filenames in sync as you make changes to records.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
 
@@ -1115,7 +1115,7 @@ connector-version-warning = The { -app-name } Connector must be updated to work 
 
 userjs-pref-warning = Some { -app-name } settings have been overridden using an unsupported method. { -app-name } will revert them and restart.
 
-migrate-extra-fields-progress-headline = Updating Items…
+migrate-extra-fields-progress-headline = Updating Records…
 migrate-extra-fields-progress-message = Migrating new fields from Extra field
 
 fulltext-indexing-progress-title = Indexing
@@ -1129,7 +1129,7 @@ long-tag-fixer-button-dont-split =
 menu-normalize-attachment-titles =
     .label = Normalize Attachment Titles…
 normalize-attachment-titles-title = Normalize Attachment Titles
-normalize-attachment-titles-text = { -app-name } automatically renames files on disk using parent item metadata, but it uses separate, simpler titles such as “Full Text PDF”, “Preprint PDF”, or “PDF” for primary attachments to keep the items list cleaner and avoid duplicating information.
+normalize-attachment-titles-text = { -app-name } automatically renames files on disk using parent record metadata, but it uses separate, simpler titles such as “Full Text PDF”, “Preprint PDF”, or “PDF” for primary attachments to keep the records list cleaner and avoid duplicating information.
     
     In older versions of { -app-name }, as well as when using certain plugins, attachment titles could be changed unnecessarily to match the filenames.
     
@@ -1196,15 +1196,15 @@ item-pane-batch-editing-prompt =
     .aria-label = Batch editing
 
 item-pane-batch-editing-enable =
-    .label = Edit Multiple Items…
+    .label = Edit Multiple Records…
 
 item-pane-batch-editing-multiple-values-placeholder = Multiple
 
 item-pane-batch-editing-clear-values = Clear all values
 
 item-pane-batch-editing-header = { $count ->
-    [one] Editing { $count } item
-   *[other] Editing { $count } items
+    [one] Editing { $count } record
+   *[other] Editing { $count } records
 }
 
 item-pane-batch-editing-done =
@@ -1212,20 +1212,20 @@ item-pane-batch-editing-done =
 
 undo-action-edit-metadata = { $count ->
     [one] Edit Metadata
-   *[other] Edit Metadata for { $count } Items
+   *[other] Edit Metadata for { $count } Records
 }
 undo-action-edit-field = { $count ->
     [one] Edit of “{ $field }”
-   *[other] Edit of “{ $field }” for { $count } Items
+   *[other] Edit of “{ $field }” for { $count } Records
 }
 undo-action-normalize-attachment-titles = Normalize Attachment Title
 undo-action-trash = { $count ->
-    [one] Trash Item
-   *[other] Trash { $count } Items
+    [one] Trash Record
+   *[other] Trash { $count } Records
 }
 undo-action-restore-items = { $count ->
-    [one] Restore Item
-   *[other] Restore { $count } Items
+    [one] Restore Record
+   *[other] Restore { $count } Records
 }
 undo-action-trash-collection = { $count ->
     [one] Trash Collection
@@ -1245,27 +1245,27 @@ undo-action-restore-objects = { $count ->
 }
 undo-action-add-to-collection = { $count ->
     [one] Add to Collection
-   *[other] Add { $count } Items to Collection
+   *[other] Add { $count } Records to Collection
 }
 undo-action-remove-from-collection = { $count ->
     [one] Remove from Collection
-   *[other] Remove { $count } Items from Collection
+   *[other] Remove { $count } Records from Collection
 }
 undo-action-move-to-collection = { $count ->
     [one] Move to Collection
-   *[other] Move { $count } Items to Collection
+   *[other] Move { $count } Records to Collection
 }
 undo-action-rename-collection = Rename Collection
 undo-action-move-collection = Move Collection
 undo-action-add-tag = { $count ->
     [one] Add Tag
-   *[other] Add Tag to { $count } Items
+   *[other] Add Tag to { $count } Records
 }
 undo-action-change-tag = Change Tag
 undo-action-split-tag = Split Tag
 undo-action-remove-tag = { $count ->
     [one] Remove Tag
-   *[other] Remove Tag from { $count } Items
+   *[other] Remove Tag from { $count } Records
 }
 undo-action-remove-tags-from-item = { $count ->
     [one] Remove Tag
@@ -1277,20 +1277,20 @@ undo-action-add-creator = Add Creator
 undo-action-remove-creator = Remove Creator
 undo-action-edit-creator = Edit Creator
 undo-action-reorder-creator = Reorder Creator
-undo-action-change-type = Change Item Type
+undo-action-change-type = Change Record Type
 undo-action-change-parent-item = { $count ->
-    [one] Change Parent Item
-   *[other] Change Parent for { $count } Items
+    [one] Change Parent Record
+   *[other] Change Parent for { $count } Records
 }
 undo-action-convert-to-standalone = { $count ->
     [one] Convert to Standalone
-   *[other] Convert { $count } Items to Standalone
+   *[other] Convert { $count } Records to Standalone
 }
 undo-action-add-related = Add Related
 undo-action-remove-related = Remove Related
 undo-action-merge-items = { $count ->
-    [one] Merge Item
-   *[other] Merge { $count } Items
+    [one] Merge Record
+   *[other] Merge { $count } Records
 }
 menu-edit-undo-action = Undo { $action }
 menu-edit-redo-action = Redo { $action }
@@ -1328,7 +1328,7 @@ browse-save-failed = Couldn’t save to CiteWell
 browse-save-empty = Nothing to save from this page
 browse-save-progress-headline = Saving to CiteWell
 browse-save-result-one = Saved “{ $title }” to CiteWell
-browse-save-result-many = Saved { $count } items to CiteWell
+browse-save-result-many = Saved { $count } records to CiteWell
 browse-save-cancelled = Nothing selected
 browse-save-pdf = Save PDF to CiteWell
 
@@ -1346,8 +1346,8 @@ docs-gate-continue = Continue anyway (citations won’t work)
 
 # Browse item picker (D47 Phase 2b)
 browse-picker-title = Save to CiteWell
-browse-picker-intro = Choose which items to save
-browse-picker-filter = Filter items
+browse-picker-intro = Choose which records to save
+browse-picker-filter = Filter records
 browse-picker-select-all = Select All
 browse-picker-deselect-all = Deselect All
 browse-picker-cancel = Cancel

@@ -118,6 +118,8 @@ describe("Zotero.LibraryTree", function() {
 			assert.isTrue(await cv.expandToCollection(collection.id));
 			var row = cv.getRowIndexByID("C" + collection.id);
 			assert.isNumber(row, "the collection row must be in the tree");
+			cv.ensureRowIsVisible(row);
+			await Zotero.Promise.delay(50);
 			
 			var { rowEl, dataTransfer } = startDrag(cv, row);
 			assert.equal(zp.getCollectionTreeRows()[0].id, "L" + Zotero.Libraries.userLibraryID);

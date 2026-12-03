@@ -1989,7 +1989,7 @@ Zotero.Item.prototype._saveData = async function (env) {
 			throw new Error("Linked-file attachments cannot be added to My Publications");
 		}
 		if (Zotero.Libraries.get(this.libraryID).libraryType != 'user') {
-			throw new Error("Only items in user libraries can be added to My Publications");
+			throw new Error("Only records in user libraries can be added to My Publications");
 		}
 	}
 	

@@ -430,7 +430,7 @@ Zotero_Preferences.Library = {
 				this._el("library-candidate-warning").hidden = false;
 				this._el("library-candidate-warning").textContent
 					= `${info.groups} group librar${info.groups === 1 ? "y" : "ies"} will be imported. `
-					+ "Group sync is not supported, so group items are placed in group collections.";
+					+ "Group sync is not supported, so group records are placed in group collections.";
 			}
 			else {
 				this._el("library-candidate-warning").hidden = true;
