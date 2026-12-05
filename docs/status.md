@@ -27,6 +27,8 @@ at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
 **2789/2789**; focused toolbar and copy suites **126/126** and **28/28**. Other locales keep the
 old vocabulary.
 
+**First-party lint cleanup (2026-12-05).** `zoteroPane.js` went from 21 findings to 0: the dead `_lastPrimaryTypes` cache is now assigned, dead locals and unused handler parameters were removed, and unused catch bindings were simplified. The lint floor dropped from 908 to 887 (764 unused variables, 38 unassigned); `zoteroPaneTest` remains 126/126. Next lint target: `schema.js` (16), then `item.js` (16), then `zotero.js` (35).
+
 **citeproc-rs removal (2026-12-05).** Ported upstream `e679473db`: removed the hidden, disabled `cite.useCiteprocRs` bridge, its 4.99 MB WASM, the pref, the style/integration branches, the skipped bridge test and the build special case. CSL formatting stays on vendored citeproc-js. This is an AppImage payload reduction, not a citation-engine change. See D75.
 
 **Upstream security sync (2026-12-05).** The `main` mirror was reset to `upstream/main` (`c4077a9e3`) after removing four stray mirror-maintenance commits; `origin/main` was force-updated. On `sync/upstream-2026-12-05`, ported from `upstream/10.0` (`10.0.10`, `0bb71e3d9`): style-repository trust, missing/dependent style replacement guards, the MIME style-install prompt, executable-attachment refusal, the `citeproc-js` escaping/name-node update, and the `zotero://` resource-action guard. The note/reader link guards (`9d62a4552`, `a1f3a1eb1`) were skipped because CiteWell has no in-app note editor or reader; the live `zotero://open` path is covered by the executable guard. Focused suites: **113/113**.

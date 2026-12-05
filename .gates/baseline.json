@@ -3,17 +3,17 @@
   "gate": "lint",
   "adapter": "oxlint",
   "rules": {
-    "eslint(no-unused-vars)": 784,
+    "eslint(no-unused-vars)": 764,
+    "eslint(no-unassigned-vars)": 38,
+    "eslint(no-dupe-class-members)": 5,
     "eslint(no-cond-assign)": 24,
     "eslint(no-unreachable)": 35,
-    "eslint(no-unassigned-vars)": 39,
-    "eslint(no-constant-binary-expression)": 3,
     "eslint(no-constant-condition)": 18,
-    "eslint(no-dupe-class-members)": 5
+    "eslint(no-constant-binary-expression)": 3
   },
   "files_scanned": 369,
   "paths": [
     "chrome"
   ],
-  "blessed_at": "2026-12-05T19:31:52Z"
+  "blessed_at": "2026-12-05T19:44:44Z"
 }

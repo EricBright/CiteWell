@@ -38,7 +38,6 @@ var ZoteroPane = new function () {
 	this._listeners = {};
 	this.__defineGetter__('loaded', function () { return _loaded; });
 	var _lastSelectedItems = [];
-	var lastFocusedElement = null;
 	this.lastKeyPress = null;
 	
 	//Privileged methods
@@ -68,7 +67,7 @@ var ZoteroPane = new function () {
 
 	var self = this,
 		_loaded = false, _madeVisible = false,
-		titlebarcolorState, titleState, observerService,
+		observerService,
 		_reloadFunctions = [], _beforeReloadFunctions = [];
 	
 	/**
@@ -578,7 +577,7 @@ var ZoteroPane = new function () {
 			try {
 				Zotero.Prefs.clear('firstRun');
 			}
-			catch (e) {}
+			catch {}
 		}
 		
 		if (Zotero.openPane) {
@@ -698,6 +697,7 @@ var ZoteroPane = new function () {
 				addMenu.insertBefore(separator, typeMarker);
 			}
 		}
+		_lastPrimaryTypes = primaryTypesJoined;
 	}
 	
 	
@@ -1097,7 +1097,7 @@ var ZoteroPane = new function () {
 		let collectionSearchButton = document.getElementById("zotero-tb-collections-search");
 		collectionSearchField.style.visibility = 'hidden';
 		collectionSearchField.addEventListener("blur", ZoteroPane.hideCollectionSearch);
-		collectionSearchButton.addEventListener("click", (_) => {
+		collectionSearchButton.addEventListener("click", () => {
 			if (!collectionSearchField.classList.contains("visible")) {
 				collectionSearchButton.style.display = 'none';
 				// If the collectionPane is narrow, set smaller max-width
@@ -1135,7 +1135,7 @@ var ZoteroPane = new function () {
 	}
 	
 	
-	this.handleClose = function (event) {
+	this.handleClose = function () {
 		// Don't close the window from the first tab if other tabs are open
 		if (Zotero_Tabs.numTabs > 1) {
 			return;
@@ -1461,7 +1461,7 @@ var ZoteroPane = new function () {
 		return collection.saveTx();
 	};
 	
-	this.importFeedsFromOPML = async function (event) {
+	this.importFeedsFromOPML = async function () {
 		while (true) {
 			let fp = new FilePicker();
 			fp.init(window, Zotero.getString('fileInterface.importOPML'), fp.modeOpen);
@@ -2875,7 +2875,7 @@ var ZoteroPane = new function () {
 				await Zotero.Searches.erase(deletedSearches);
 				let deletedCollections = await Zotero.Collections.getDeleted(libraryID, true);
 				await Zotero.Collections.erase(deletedCollections);
-				let deleted = await Zotero.Items.emptyTrash(
+				await Zotero.Items.emptyTrash(
 					libraryID,
 					{
 						onProgress: (progress, progressMax) => {
@@ -3130,7 +3130,7 @@ var ZoteroPane = new function () {
 	}
 	
 	
-	this.handleSearchInput = function (textbox, event) {
+	this.handleSearchInput = function (textbox) {
 		if (textbox.searchTextbox.value.indexOf('"') != -1) {
 			this.setItemsPaneMessage(Zotero.getString('advancedSearchMode'));
 		}
@@ -3941,7 +3941,7 @@ var ZoteroPane = new function () {
 			try {
 				return item.getField(field) || "";
 			}
-			catch (e) {
+			catch {
 				return "";
 			}
 		}
@@ -3950,7 +3950,7 @@ var ZoteroPane = new function () {
 			try {
 				return item.getExtraField(field) || "";
 			}
-			catch (e) {
+			catch {
 				return "";
 			}
 		}
@@ -4171,7 +4171,7 @@ var ZoteroPane = new function () {
 						return itemURL;
 					}
 				}
-				catch (e) {
+				catch {
 					// Fall through to DOI
 				}
 			}
@@ -4775,7 +4775,7 @@ var ZoteroPane = new function () {
 					group,
 					items: items
 						.sort((a, b) => a.order - b.order)
-						.map(({ order, ...item }) => item),
+						.map(({ order: _order, ...item }) => item),
 				}));
 		}
 
@@ -5217,7 +5217,7 @@ var ZoteroPane = new function () {
 	 *  (e.g. meta-click == new background tab, meta-shift-click == new front tab,
 	 *  shift-click == new window, no modifier == frontmost tab
 	 */
-	this.loadURI = function (uris, event) {
+	this.loadURI = function (uris) {
 		if(typeof uris === "string") {
 			uris = [uris];
 		}
@@ -5406,7 +5406,6 @@ var ZoteroPane = new function () {
 		openInWindow: undefined
 	}) {
 		let {
-			parentKey,
 			openInWindow,
 		} = options;
 		if (openInWindow === undefined) {
@@ -6201,7 +6200,7 @@ var ZoteroPane = new function () {
 			Zotero.debug("Revealing " + file.path);
 			file.reveal();
 		}
-		catch (e) {
+		catch {
 			// On platforms that don't support nsIFile.reveal() (e.g. Linux),
 			// launch the parent directory
 			Zotero.launchFile(file.parent);
@@ -6874,7 +6873,7 @@ var ZoteroPane = new function () {
 				try {
 					fp.displayDirectory = dir;
 				}
-				catch (e) {
+				catch {
 					// Directory is invalid; ignore and go with the home directory
 					fp.displayDirectory = OS.Constants.Path.homeDir;
 				}
@@ -7011,7 +7010,7 @@ var ZoteroPane = new function () {
 		Zotero.crash(popup);
 	}
 	
-	this.displayStartupError = function (asPaneMessage) {
+	this.displayStartupError = function () {
 		if (Zotero) {
 			var errMsg = Zotero.startupError;
 			var errFunc = Zotero.startupErrorHandler;
@@ -7347,7 +7346,7 @@ var ZoteroPane = new function () {
 			try {
 				this.itemsView.sort();
 			}
-			catch (e) {}
+			catch {}
 		}
 	};
 
@@ -7359,7 +7358,7 @@ var ZoteroPane = new function () {
 		try {
 			var serializedValues = JSON.parse(Zotero.Prefs.get('pane.persist'));
 		}
-		catch (e) {
+		catch {
 			serializedValues = {};
 		}
 		var persistedElements = new Set();
