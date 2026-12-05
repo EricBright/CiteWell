@@ -213,7 +213,7 @@ Zotero_Preferences.Cite = {
 		var stderr = "";
 		var read = async (stream, append) => {
 			var chunk;
-			while (chunk = await stream.readString()) append(chunk);
+			while ((chunk = await stream.readString())) append(chunk);
 		};
 		await Promise.all([
 			read(proc.stdout, (chunk) => {

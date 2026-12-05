@@ -67,7 +67,6 @@ ZoteroAutoComplete.prototype.startSearch = async function (searchString, searchP
 	// Bare '?' placeholder list, e.g. "?, ?, ?", for sites that push params sequentially
 	var libraryPlaceholders = libraryIDs.map(() => '?').join(', ');
 
-	var resultsCallback;
 	
 	switch (fieldName) {
 		case '':
@@ -253,32 +252,19 @@ ZoteroAutoComplete.prototype.startSearch = async function (searchString, searchP
 	
 	sql += " LIMIT 50";
 	
-	var onRow = null;
-	// If there's a result callback (e.g., for sorting), don't use a row handler
-	if (!resultsCallback) {
-		onRow = function (row, cancel) {
-			if (this._cancelled) {
-				Zotero.debug("Cancelling query");
-				cancel();
-				return;
-			}
-			var value = row.getResultByIndex(0);
-			var id = row.getResultByIndex(1);
-			this.updateResult(value, id);
-		}.bind(this);
-	}
+	var onRow = function (row, cancel) {
+		if (this._cancelled) {
+			Zotero.debug("Cancelling query");
+			cancel();
+			return;
+		}
+		var value = row.getResultByIndex(0);
+		var id = row.getResultByIndex(1);
+		this.updateResult(value, id);
+	}.bind(this);
 	var resultCode;
 	try {
-		let results = await Zotero.DB.queryAsync(sql, sqlParams, { onRow: onRow });
-		// Post-process the results
-		if (resultsCallback) {
-			resultsCallback(results);
-			this.updateResults(
-				Object.values(results).map(x => x.val),
-				Object.values(results).map(x => x.id),
-				false
-			);
-		}
+		await Zotero.DB.queryAsync(sql, sqlParams, { onRow: onRow });
 		resultCode = null;
 		Zotero.debug("Autocomplete query completed");
 	}

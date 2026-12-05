@@ -851,7 +851,7 @@ Zotero.Translate.ItemSaver.prototype = {
 			// assume they're meant to be backslashes. Backslashes are technically
 			// allowed on Linux, so the reverse cannot be done reliably.
 			var nativePath = Zotero.isWin ? path.replace('/', '\\', 'g') : path;
-			if (file = this._parseAbsolutePath(nativePath)) {
+			if ((file = this._parseAbsolutePath(nativePath))) {
 				Zotero.debug("Translate: Got file "+nativePath+" as absolute path");
 				return file;
 			}

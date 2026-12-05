@@ -423,7 +423,7 @@ Zotero.Feed.prototype._updateFeed = async function () {
 		await fr.process();
 		let itemIterator = new fr.ItemIterator();
 		let item, processedGUIDs = new Set();
-		while (item = await itemIterator.next().value) {
+		while ((item = await itemIterator.next().value)) {
 			if (processedGUIDs.has(item.guid)) {
 				Zotero.debug("Feed item " + item.guid + " already processed from feed");
 				continue;

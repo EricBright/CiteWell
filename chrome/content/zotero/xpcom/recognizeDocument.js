@@ -61,7 +61,7 @@ Zotero.RecognizeDocument = new function () {
 		if (_queueProcessing) return _queueProcessing.promise;
 		_queueProcessing = Zotero.Promise.defer();
 		
-		while (1) {
+		for (;;) {
 			// While all current progress queue usages are related with
 			// online APIs, check internet connectivity here
 			if (Zotero.HTTP.browserIsOffline()) {

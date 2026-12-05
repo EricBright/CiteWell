@@ -1028,7 +1028,6 @@ Zotero.Attachments = new function () {
 		}
 		
 		let tmpDirectory = (await this.createTemporaryStorageDirectory()).path;
-		let destDirectory;
 		let attachmentItem;
 		try {
 			let tmpFile = PathUtils.join(tmpDirectory, filename);

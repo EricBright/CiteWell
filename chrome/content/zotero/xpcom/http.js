@@ -1433,7 +1433,7 @@ Zotero.HTTP = new function () {
 		// TODO: Add some concurrency?
 		var f;
 		var results = [];
-		while (f = funcs.shift()) {
+		while ((f = funcs.shift())) {
 			try {
 				results.push(await f());
 			}

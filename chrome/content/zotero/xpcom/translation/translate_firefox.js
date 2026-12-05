@@ -578,7 +578,7 @@ Zotero.Translate.IO.Read = function (file, sandboxManager) {
 				// since the IO is blocking anyway.
 				this._charset = "UTF-8";
 				let bytesAvailable;
-				while(bytesAvailable = this._rawStream.available()) {
+				while ((bytesAvailable = this._rawStream.available())) {
 					// read 131072 bytes
 					let fileContents = binStream.readBytes(Math.min(131072, bytesAvailable));
 					
@@ -663,7 +663,7 @@ Zotero.Translate.IO.Read.prototype = {
 		var str = {};
 		var stringBits = [];
 		this.inputStream.QueryInterface(Components.interfaces.nsIUnicharInputStream);
-		while(1) {
+		for (;;) {
 			var read = this.inputStream.readString(32768, str);
 			if(!read) break;
 			stringBits.push(str.value);

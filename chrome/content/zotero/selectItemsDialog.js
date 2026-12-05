@@ -59,7 +59,7 @@ var doLoad = async function () {
 		emptyMessage: Zotero.getString("pane.items.loading"),
 	});
 	itemsView.setItemsPaneMessage(Zotero.getString("pane.items.loading"));
-	const filterLibraryIDs = false || io.filterLibraryIDs;
+	const filterLibraryIDs = io.filterLibraryIDs;
 	const hideSources = io.hideCollections || ["duplicates", "trash", "feeds"];
 	collectionsView = await CollectionTree.init(document.getElementById("zotero-collections-tree"), {
 		onSelectionChange: () => onCollectionSelected(),

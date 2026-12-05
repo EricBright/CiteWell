@@ -87,12 +87,6 @@ Zotero.DBConnection = function (dbNameOrPath) {
 		}
 		
 		throw new Error("Transaction not in progress");
-		
-		// Use second granularity rather than millisecond
-		// for comparison purposes
-		var d = new Date(Math.floor(new Date / 1000) * 1000);
-		this._lastTransactionDate = d;
-		return d;
 	});
 	// SQL DATETIME
 	this.__defineGetter__('transactionDateTime', function () {
@@ -571,7 +565,7 @@ Zotero.DBConnection.prototype.executeTransaction = async function (func, options
 		// The transaction is already committed, so errors in commit callbacks are logged
 		// rather than being treated as transaction failures
 		var f;
-		while (f = this._callbacks.current.commit.shift()) {
+		while ((f = this._callbacks.current.commit.shift())) {
 			try {
 				await Promise.resolve(f(id));
 			}
@@ -636,7 +630,7 @@ Zotero.DBConnection.prototype.executeTransaction = async function (func, options
 		
 		// Run temporary commit callbacks
 		var f;
-		while (f = this._callbacks.current.rollback.shift()) {
+		while ((f = this._callbacks.current.rollback.shift())) {
 			await Promise.resolve(f(id));
 		}
 		
@@ -988,7 +982,7 @@ Zotero.DBConnection.prototype.executeSQLFile = async function (sql) {
 	this.requireTransaction();
 	var statements = this.parseSQLFile(sql);
 	var statement;
-	while (statement = statements.shift()) {
+	while ((statement = statements.shift())) {
 		await this.queryAsync(statement, false, { noCache: true });
 	}
 };

@@ -211,8 +211,6 @@
 		async focus() {}
 		async focusFirst() {}
 		async focusToolbar() {}
-		async navigate() {}
-
 		renderCustomHead(callback) {
 			if (callback) {
 				callback({ doc: document, append: () => {} });

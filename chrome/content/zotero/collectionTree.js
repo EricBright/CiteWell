@@ -1103,7 +1103,7 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		var path = [];
 		var parentID;
 		var seen = new Set([col.id]);
-		while (parentID = col.parentID) {
+		while ((parentID = col.parentID)) {
 			// Detect infinite loop due to invalid nesting in DB
 			if (seen.has(parentID)) {
 				await Zotero.Schema.setIntegrityCheckRequired(true);

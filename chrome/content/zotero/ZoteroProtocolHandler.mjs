@@ -1006,8 +1006,6 @@ ZoteroProtocolHandler.prototype = {
 			Zotero.debug(e, 1);
 			throw Components.results.NS_ERROR_FAILURE;
 		}
-		
-		return null;
 	},
 	
 	_getCancelledChannel: function () {

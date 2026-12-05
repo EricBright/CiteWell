@@ -384,7 +384,7 @@ try {
 		});
 		
 		let cb;
-		while (cb = initCallbacks.shift()) {
+		while ((cb = initCallbacks.shift())) {
 			cb(zContext.Zotero);
 		}
 	}

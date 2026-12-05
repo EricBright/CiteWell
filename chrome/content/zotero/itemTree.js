@@ -1860,14 +1860,6 @@ var ItemTree = class ItemTree extends LibraryTree {
 		return true;
 	}
 
-	isContainer = index => this.rowProvider.isContainer(index);
-
-	isContainerOpen = index => this.rowProvider.isContainerOpen(index);
-
-	isContainerEmpty = index => this.rowProvider.isContainerEmpty(index);
-
-	getLevel = index => this.rowProvider.getLevel(index);
-
 	// Expand all ancestors of the specified item id
 	async expandToItem(id) {
 		this.rowProvider.expandToItem(id);

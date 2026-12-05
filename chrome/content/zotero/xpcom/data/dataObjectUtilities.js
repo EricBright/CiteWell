@@ -92,10 +92,8 @@ Zotero.DataObjectUtilities = {
 		switch(objectType) {
 			case 'search':
 				return 'searches';
-			break;
 			case 'library':
 				return 'libraries';
-			break;
 			default:
 				return objectType + 's';
 		}
@@ -618,7 +616,6 @@ Zotero.DataObjectUtilities = {
 					
 					case 'creators':
 						throw new Error("Unimplemented");
-						break;
 					
 					case 'tags':
 						let found = false;
@@ -649,7 +646,6 @@ Zotero.DataObjectUtilities = {
 					
 					case 'creators':
 						throw new Error("Unimplemented");
-						break;
 					
 					case 'tags':
 						for (let i = 0; i < json[c.field].length; i++) {
@@ -743,7 +739,7 @@ Zotero.DataObjectUtilities = {
 		getAttachments: () => [],
 		isFileAttachment: () => false,
 		isTopLevelItem: () => false,
-		getField: function (field, _) {
+		getField: function (field) {
 			return this['_' + field] || "";
 		},
 		getDisplayTitle: function () {
