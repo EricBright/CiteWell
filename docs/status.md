@@ -27,6 +27,8 @@ at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
 **2789/2789**; focused toolbar and copy suites **126/126** and **28/28**. Other locales keep the
 old vocabulary.
 
+**Upstream security sync (2026-12-05).** The `main` mirror was reset to `upstream/main` (`c4077a9e3`) after removing four stray mirror-maintenance commits; `origin/main` was force-updated. On `sync/upstream-2026-12-05`, ported from `upstream/10.0` (`10.0.10`, `0bb71e3d9`): style-repository trust, missing/dependent style replacement guards, the MIME style-install prompt, executable-attachment refusal, the `citeproc-js` escaping/name-node update, and the `zotero://` resource-action guard. The note/reader link guards (`9d62a4552`, `a1f3a1eb1`) were skipped because CiteWell has no in-app note editor or reader; the live `zotero://open` path is covered by the executable guard. Focused suites: **113/113**.
+
 **Localization cleanup (2026-12-05).** The stale `zotero.json` mirror and the dead upstream
 `update.rdf` extension manifest were confirmed unshipped and moved to Trash. The build copies only
 `*.ftl` from each locale and strips `update.rdf`, so neither was in the AppImage. A new
