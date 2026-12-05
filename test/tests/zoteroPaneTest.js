@@ -2539,9 +2539,10 @@ describe("ZoteroPane", function () {
 				await selectWin.itemsView.selectItem(newParent.id);
 				selectWin.document.querySelector('dialog').acceptDialog();
 			});
+			let modified = waitForItemEvent('modify');
 			zp.changeParentItem();
 
-			await waitForItemEvent('modify');
+			await modified;
 			// Make sure the new parent now has the note and attachment
 			assert.include(newParent.getNotes(), note.id);
 			assert.include(newParent.getAttachments(), attachment.id);
@@ -2568,9 +2569,10 @@ describe("ZoteroPane", function () {
 				assert.isFalse(moveToStandaloneBtn.hidden);
 				moveToStandaloneBtn.click();
 			});
+			let modified = waitForItemEvent('modify');
 			zp.changeParentItem();
 
-			await waitForItemEvent('modify');
+			await modified;
 
 			// The attachment should have no parent item
 			assert.isFalse(attachment.parentID);

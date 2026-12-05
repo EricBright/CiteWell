@@ -1577,16 +1577,23 @@ describe("Zotero.Search", function () {
 					await item.eraseTx();
 				});
 				it("should return matches for multiple 'any field' conditions with joinMode=any", async function () {
-					var itemOne = await createDataObject('item', { title: "one" });
-					var itemTwo = await createDataObject('item', { title: "two" });
+					// Use unique fixtures: "one"/"two" match unrelated records from other
+					// suites and made this assertion order-dependent.
+					let suffix = Zotero.Utilities.randomString();
+					let first = "zone" + suffix;
+					let second = "ztwo" + suffix;
+					var itemOne = await createDataObject('item', { title: first });
+					var itemTwo = await createDataObject('item', { title: second });
 					
 					var s = new Zotero.Search();
 					s.libraryID = userLibraryID;
 					s.addCondition('joinMode', 'any');
-					s.addCondition('anyField', 'contains', "one");
-					s.addCondition('anyField', 'contains', "two");
+					s.addCondition('anyField', 'contains', first);
+					s.addCondition('anyField', 'contains', second);
 					var matches = await s.search();
 					assert.sameMembers(matches, [itemOne.id, itemTwo.id]);
+					await itemOne.eraseTx();
+					await itemTwo.eraseTx();
 				});
 				it("should return matches for 'any field' and title condition with joinMode=any", async function () {
 					var itemOne = await createDataObject('item', { title: "three" });

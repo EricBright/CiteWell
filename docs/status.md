@@ -37,6 +37,10 @@ duplicates across all eight locales; a synthetic duplicate exits 1. The command 
 contract gate, and the full test gate runs `CI=1` so live-service tests cannot make a handoff gate
 red. See [localization-consolidation.md](localization-consolidation.md).
 
+**R12 test isolation (2026-12-05).** The advanced-search any-field test now uses unique fixtures instead of the common words “one” and “two”; the change-parent tests register their modify waiter before opening the dialog. `searchTest` + `zoteroPaneTest` pass **251/251**. The full gate also uses `CI=1 -r 2`, but that is a safety net, not a substitute for isolation.
+
+**R44 row shading (2026-12-05).** The list already carries the `_item-tree.scss` odd/even stripe. Light and dark captures show a legible band that does not compete with selection, so the HIG item is resolved as **keep**; no CSS change.
+
 **Toolbar IA (2026-12-05).** New Record and Add to Record are now text-labelled toolbar buttons.
 New Record keeps the record-type menu and adds standalone note, standalone file and standalone link
 creation. Add by Identifier remains its own adjacent button. Add to Record is one menu containing

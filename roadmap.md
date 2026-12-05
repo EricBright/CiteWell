@@ -38,6 +38,7 @@ Completed outcomes, kept for context.
 | R7 | Localisation strategy for user-visible strings | **Done 2026-12-01.** D72 puts app-owned strings in per-locale `citewell.ftl`, loaded beside the upstream Fluent files. Pane labels may use `l10nId` with `rawLabel` as the English fallback; the first string is the Maintenance pane in all eight locales. Upstream locale files are untouched. `validate-settings`, `uiCopyTest` and `preferences_advancedTest` enforce the path |
 | R10 | User-facing documentation rename | **Done 2026-12-01.** D73 draws the line at app-self versus upstream references. The user-facing docs were audited; no remaining passage calls CiteWell "Zotero" or treats Zotero's settings/support/releases as ours. The desktop `Comment` is now "Citation catalogue for Linux", and `uiCopyTest` pins the desktop metadata |
 | R42 | Menu stability: shared commands stay visible, unavailable actions are disabled ([plan](docs/r42-menu-unification.md)) | **Done 2026-12-02.** One snapshot/capability/command model for the item context menu and sidebar locate menu; truth-table, DOM, runtime and visual checks passed; full suite 2768/2768 with `CI=1 -r 2` | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; the R42 command matrix and runtime menu tests pass |
+| R44 | Row-shading visual experiment | **Done 2026-12-05.** The list already carries the `_item-tree.scss` `odd`/`even` row stripe. Light and dark captures show it is legible and does not compete with selection; keep it and record the HIG item as resolved | Light and dark screenshots reviewed; keep or record the divergence |
 
 ## Next
 
@@ -53,7 +54,6 @@ Completed outcomes, kept for context.
 | R20 | Obsidian/Markdown export: one-way first, design in [docs/export.md](docs/export.md) | Portability without giving up SQLite; becomes mostly a copy of the `.md` attachments | 10k-item export under a minute, vault opens with working links, second run changes nothing |
 | R31 | Translator safeguards without freezing updates (D33) | **Parked 2026-11-22 by owner**: Zotero's translator integration risk is accepted for now; revisit only if the threat model changes | Updates install/roll back; Firefox and Google Docs insertion tested; permissions/sandbox documented |
 | R33 | Numeric-style citation renumbering: measure and batch field updates | Correctness first; numbered styles are inherently O(k) per insertion and no numeric batching exists yet; benchmark before optimising | 200-citation insertion in the middle stays under 1 s and 500 under 3 s; only changed fields are rewritten |
-| R44 | Row-shading visual experiment | The item list is dense; the HIG recommends alternating rows when rows carry right-side data, but this needs a screenshot decision | Screenshot comparison in light and dark themes; keep or record the divergence |
 | R45 | Config Editor and Memory Info troubleshooting decision | They remain in Maintenance after D71; HIG's simple-by-default rule says developer tooling should not be ordinary settings | Decide visible, source-build-only, or separate troubleshooting surface; record the decision |
 
 ## Not doing

@@ -85,7 +85,7 @@ behaviour change; **C** is a project.
 | Some confirmations use "Yes"/"OK" rather than the verb | Imperative labels | The cited account pane has been removed; no live occurrence was found in this batch | Stale |
 | Menu mnemonics are sparse: 6 of 26 menus and 8 of 199 menu items set an accesskey, and only six Fluent messages define one, so effective coverage is about 7% | Keyboard accelerators | `zoteroPane.xhtml` and `zotero.ftl` | C |
 | Irrelevant menu items are hidden rather than disabled | Menus are static | R42 completed 2026-12-02: shared library commands remain visible outside the library, and item/sidebar commands use applicability plus visible-disabled availability. Reader View/Go, note-shared and dynamic copy items remain outside R42 | B |
-| The item list has no alternating row shading | Lists and grids | No `nth-child` striping outside the citation dialog | B |
+| The item list carries alternating row shading | Lists and grids | `.row.odd`/`.row.even` in `_item-tree.scss`; light and dark captures reviewed 2026-12-05 | Done |
 | 30 standard prompt calls remain (12 `confirm`, 10 `alert`, 6 `confirmEx`, 1 `prompt`, 1 `confirmCheck`), plus two `window.prompt` | Minimize dialogs | `grep Services.prompt` across `chrome/content/zotero` | C |
 | Second-person instructions in about 167 string lines | Mood and tone | `zotero.properties` | C, with eight-locale cost |
 | Icons are bundled rather than taken from the system theme | Icons | `chrome/skin/` ships the icon set | C, structural |
