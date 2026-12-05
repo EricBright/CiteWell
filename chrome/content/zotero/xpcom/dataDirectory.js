@@ -26,6 +26,7 @@
 "use strict";
 
 var { FilePicker } = ChromeUtils.importESModule('chrome://zotero/content/modules/filePicker.mjs');
+const { CommandLineOptions } = ChromeUtils.importESModule('chrome://zotero/content/modules/commandLineOptions.mjs');
 
 Zotero.DataDirectory = {
 	MIGRATION_MARKER: 'migrate-dir',
