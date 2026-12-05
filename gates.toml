@@ -44,7 +44,7 @@ timeout = 300
 id = "contract"
 kind = "contract"
 tier = "fast"
-run = ["cargo run --quiet --manifest-path tools/Cargo.toml -p repo-guard -- --staged", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-settings", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-agent", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-plumbing", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependencies"]
+run = ["cargo run --quiet --manifest-path tools/Cargo.toml -p repo-guard -- --staged", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-settings", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-agent", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-plumbing", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependencies", "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localization"]
 staged = true
 timeout = 900
 
@@ -57,10 +57,13 @@ timeout = 1800
 
 # The private KWin session keeps test windows off the host desktop and off the
 # user's focus. A compositor abort is an environment failure, not a red suite.
+# CI=1 selects the test runner's automated mode, which skips live-service tests
+# and uses the 15 s timeout; without it, Crossref/PDF-recognition tests decide
+# the gate from the network. The previous release used the same mode.
 [[gates]]
 id = "test"
 kind = "test"
 tier = "full"
-run = "scripts/test-nested -k"
+run = "CI=1 scripts/test-nested -k"
 timeout = 7200
 env_patterns = ["explicit-sync", "kwin_wayland exited", "protocol error"]

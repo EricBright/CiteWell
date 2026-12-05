@@ -31,9 +31,9 @@ targeted acceptance **356/356**. Other locales keep the old vocabulary.
 `xtask validate-localization` check normalizes the three layer spellings and compares definition
 counts with `tools/localization-baseline.json`: 71 existing duplicate keys are grandfathered, and
 new duplicates, growth, or a stale baseline entry fail. Focused check: 71/71 baseline keys, no new
-duplicates across all eight locales; a synthetic duplicate exits 1. The command is not in
-`gates.toml` because that file is pinned; it is documented in
-[localization-consolidation.md](localization-consolidation.md) and [agent-context.md](agent-context.md).
+duplicates across all eight locales; a synthetic duplicate exits 1. The command is now in the
+contract gate, and the full test gate runs `CI=1` so live-service tests cannot make a handoff gate
+red. See [localization-consolidation.md](localization-consolidation.md).
 
 **Toolbar IA (2026-12-05).** New Record and Add to Record are now text-labelled toolbar buttons.
 New Record keeps the record-type menu and adds standalone note, standalone file and standalone link
@@ -110,12 +110,10 @@ non-English locales that use properties/DTD, because Fluent falls back to en-US.
 remains Fluent-only new strings and per-module migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
-**Handoff:** the localization cleanup and toolbar IA are committed. Run the full nested gate on
-this tree, then push. If a release is cut, use the normal draft-assets-publish-verify procedure. Do
-not start a full single-source migration until the locale scope changes or the plan in
-[localization-consolidation.md](localization-consolidation.md) is accepted. The duplicate-key
-check should move into `gates.toml` through a deliberate gate-config change, not an incidental
-edit.
+**Handoff:** the localization cleanup and toolbar IA are committed and pushed; the full gate
+passed at **2789/2789** on the pinned `CI=1` test command. The gate pin now includes the
+localization check. Do not start a full single-source migration until the locale scope changes or
+the plan in [localization-consolidation.md](localization-consolidation.md) is accepted.
 
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
 full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus

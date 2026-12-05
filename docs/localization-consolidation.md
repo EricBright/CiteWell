@@ -87,8 +87,8 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localiza
 The check reads every shipped locale under `chrome/locale/<locale>/zotero/`. It reports the locale,
 file and line for a new duplicate, and it fails when a grandfathered duplicate grows or when a
 baseline entry no longer has two definitions. Shrinking the list is deliberate work: remove the
-entry in the same change that removes the duplicate. The command is not in `gates.toml` yet because
-that file is pinned; run it before touching a locale file and in the release checklist.
+entry in the same change that removes the duplicate. The command runs in the contract gate, so a
+new duplicate fails the fast tier.
 
 ## Accessibility and access keys
 

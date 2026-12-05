@@ -21,7 +21,8 @@ test/runtests.sh -k                  # full suite, accepting test/known-failures
 `-k` is the full-suite gate: every failure must be listed in `test/known-failures.txt`, and any new
 failure exits 1. Without `-k`, a batch must be green. The harness closes the main database and
 force-closes any connection a test left open, printing its creation stack. A stray modal can outlive
-its suite and block shutdown; stub the modal's seam in the suite that triggers it.
+its suite and block shutdown; stub the modal's seam in the suite that triggers it. The full gate's
+test command sets `CI=1`, which selects automated mode and skips live-service tests.
 
 There is no JS watcher: rerun `xtask build` after JavaScript changes. Test files are packed into the
 app image, so after editing a test run `xtask build` and then `ZOTERO_TEST=1 app/scripts/dir_build -p l -f`
