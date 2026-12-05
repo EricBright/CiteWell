@@ -349,7 +349,7 @@ Zotero.Item.prototype._parseRowData = function (row) {
 		try {
 			var val = row[col];
 		}
-		catch (e) {
+		catch {
 			Zotero.debug('Skipping missing field ' + col);
 			continue;
 		}
@@ -418,7 +418,7 @@ Zotero.Item.prototype._parseRowData = function (row) {
 	}
 }
 
-Zotero.Item.prototype._finalizeLoadFromRow = function (row) {
+Zotero.Item.prototype._finalizeLoadFromRow = function () {
 	this._loaded.primaryData = true;
 	this._clearChanged('primaryData');
 	this._clearChanged('attachmentData');
@@ -553,9 +553,6 @@ Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
 				// Remove all creators if new item type doesn't have any
 				if (removeAll) {
 					throw new Error("Disabled");
-					this.removeCreator(i);
-					i--;
-					continue;
 				}
 				
 				if (!Zotero.CreatorTypes.isValidForItemType(creators[i].creatorTypeID, itemTypeID)) {
@@ -1109,7 +1106,7 @@ Zotero.Item.prototype._undoRelationsMatch = function (recorded) {
  * except for letters and interviews, which get placeholder titles in
  * square braces (e.g. "[Letter to Thoreau]"), and cases
  */
-Zotero.Item.prototype.getDisplayTitle = function (includeAuthorAndDate) {
+Zotero.Item.prototype.getDisplayTitle = function () {
 	if (this._displayTitle !== null) {
 		return this._displayTitle;
 	}
@@ -1203,7 +1200,6 @@ Zotero.Item.prototype.updateDisplayTitle = function () {
 		}
 		else { // civil law cases have only shortTitle as case name
 			var strParts = [];
-			var caseinfo = "";
 			
 			var part = this.getField('court');
 			if (part) {
@@ -1606,7 +1602,7 @@ Zotero.Item.prototype.isEditable = function (op = 'edit') {
 	return true;
 };
 
-Zotero.Item.prototype._initSave = async function (env) {
+Zotero.Item.prototype._initSave = async function () {
 	if (!this.itemTypeID) {
 		throw new Error("Item type must be set before saving");
 	}
@@ -1724,7 +1720,7 @@ Zotero.Item.prototype._saveData = async function (env) {
 			}
 			// TODO: Use schema update step to add username to users table
 			// if group library and no current name
-			catch (e) {
+			catch {
 				let username = await Zotero.DB.valueQueryAsync(
 					"SELECT value FROM settings WHERE setting='account' AND key='username'"
 				);
@@ -2510,7 +2506,7 @@ Zotero.Item.prototype.isNote = function () {
 *
 * Note: This can only be called on saved notes and attachments
 **/
-Zotero.Item.prototype.updateNote = function (text) {
+Zotero.Item.prototype.updateNote = function () {
 	throw ('updateNote() removed -- use setNote() and save()');
 }
 
@@ -2975,7 +2971,7 @@ Zotero.Item.prototype.getFilePath = function () {
 		try {
 			file.persistentDescriptor = path;
 		}
-		catch (e) {
+		catch {
 			Zotero.debug(`Can't resolve old-style attachment path '${path}'`);
 			this._updateAttachmentStates(false);
 			return false;
@@ -3087,7 +3083,7 @@ Zotero.Item.prototype.getFilePathAsync = async function () {
 		try {
 			file.persistentDescriptor = path;
 		}
-		catch (e) {
+		catch {
 			this._updateAttachmentStates(false);
 			return false;
 		}
@@ -3138,7 +3134,7 @@ Zotero.Item.prototype._updateAttachmentStates = function (exists) {
 	// This can happen during classic sync conflict resolution, if a
 	// standalone attachment was modified locally and remotely was changed
 	// into a child attachment
-	catch (e) {
+	catch {
 		Zotero.logError(`Attachment parent ${this.libraryID}/${parentKey} doesn't exist for `
 			+ "source key in Zotero.Item.updateAttachmentStates()");
 		return;
@@ -5668,12 +5664,11 @@ Zotero.Item.prototype.fromJSON = function (json, options = {}) {
 	var setFields = new Set();
 	
 	var extraFields = new Map();
-	var extraCreators = [];
 	var extra = json.extra || '';
 	// Transfer valid fields from Extra to regular fields
 	if (migrateExtra) {
 		let itemType;
-		({ itemType, fields: extraFields, creators: extraCreators, extra } =
+		({ itemType, fields: extraFields, extra } =
 			Zotero.Utilities.Internal.extractExtraFields(
 				extra,
 				this,
@@ -5760,7 +5755,6 @@ Zotero.Item.prototype.fromJSON = function (json, options = {}) {
 			break;
 		
 		case 'creators':
-			//this.setCreators(json.creators.concat(extraCreators), options);
 			this.setCreators(json.creators, options);
 			break;
 		
@@ -6107,7 +6101,7 @@ Zotero.Item.prototype.toJSON = function (options = {}) {
 		// Collections
 		if (this.isTopLevelItem()) {
 			obj.collections = this.getCollections(true).map(function (id) {
-				var { libraryID, key } = this.ContainerObjectsClass.getLibraryAndKeyFromID(id);
+				var { key } = this.ContainerObjectsClass.getLibraryAndKeyFromID(id);
 				if (!key) {
 					throw new Error("Collection " + id + " not found for item " + this.libraryKey);
 				}
@@ -6402,7 +6396,7 @@ Zotero.Item.prototype._getRelatedItems = function () {
 	// Pull out object values from related-item relations, turn into items, and pull out keys
 	var keys = [];
 	for (let i=0; i<relatedItemURIs.length; i++) {
-		let {libraryID, key} = Zotero.URI.getURIItemLibraryKey(relatedItemURIs[i]);
+		let {key} = Zotero.URI.getURIItemLibraryKey(relatedItemURIs[i]);
 		if (key) {
 			keys.push(key);
 		}
