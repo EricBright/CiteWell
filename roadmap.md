@@ -9,7 +9,6 @@ upstream merges are not roadmap items.
 | ID | Outcome | Why now | Exit criterion |
 |---|---|---|---|
 | R6 | UI behaviour spec and implementation | Behaviour changes need written intent and a test per change, not a patch pile | Each change has a decision record and a passing test |
-| R43 | Keyboard and accessibility pass: shortcuts, access keys, focus, Orca ([plan](docs/r43-keyboard-accessibility.md)) | **Done 2026-12-03, merged into `citewell`.** Phase 1 (KDE profile, full-sequence registry/editor, final key map), Phase 2 (native F10/Alt menubar, focus marker, empty-library trap, dialog focus, Settings access key), the top-level access-key audit and the browser/menu context matrix are implemented. A forced high-contrast screenshot and optional high-frequency menu keys remain; the full Orca checklist is deferred | Shortcut inventory and standard/deviation map; keyboard-only pass; visible focus and no traps; context routing; localized unique access keys where present |
 
 ## Done
 
@@ -38,7 +37,8 @@ Completed outcomes, kept for context.
 | R7 | Localisation strategy for user-visible strings | **Done 2026-12-01.** D72 puts app-owned strings in per-locale `citewell.ftl`, loaded beside the upstream Fluent files. Pane labels may use `l10nId` with `rawLabel` as the English fallback; the first string is the Maintenance pane in all eight locales. Upstream locale files are untouched. `validate-settings`, `uiCopyTest` and `preferences_advancedTest` enforce the path |
 | R10 | User-facing documentation rename | **Done 2026-12-01.** D73 draws the line at app-self versus upstream references. The user-facing docs were audited; no remaining passage calls CiteWell "Zotero" or treats Zotero's settings/support/releases as ours. The desktop `Comment` is now "Citation catalogue for Linux", and `uiCopyTest` pins the desktop metadata |
 | R42 | Menu stability: shared commands stay visible, unavailable actions are disabled ([plan](docs/r42-menu-unification.md)) | **Done 2026-12-02.** One snapshot/capability/command model for the item context menu and sidebar locate menu; truth-table, DOM, runtime and visual checks passed; full suite 2768/2768 with `CI=1 -r 2` | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; the R42 command matrix and runtime menu tests pass |
-| R44 | Row-shading visual experiment | **Done 2026-12-05.** The list already carries the `_item-tree.scss` `odd`/`even` row stripe. Light and dark captures show it is legible and does not compete with selection; keep it and record the HIG item as resolved | Light and dark screenshots reviewed; keep or record the divergence |
+| R43 | Keyboard and accessibility pass: shortcuts, access keys, focus, Orca ([plan](docs/r43-keyboard-accessibility.md)) | **Done 2026-12-03; merged.** Phase 1 (KDE profile, full-sequence registry/editor, final key map), Phase 2 (native F10/Alt menubar, focus marker, empty-library trap, dialog focus, Settings access key), the top-level access-key audit and the browser/menu context matrix are implemented. A forced high-contrast screenshot and optional high-frequency menu keys remain; the full Orca checklist is deferred |
+| R44 | Row-shading visual experiment | **Done 2026-12-05.** The list already carries the `_item-tree.scss` `odd`/`even` row stripe. Light and dark captures show it is legible and does not compete with selection; keep it and record the HIG item as resolved |
 
 ## Next
 

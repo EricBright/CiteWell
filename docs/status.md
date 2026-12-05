@@ -13,7 +13,7 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-05 (localization cleanup and toolbar IA)
+## Current handoff 2026-12-05 (security, cleanup and lint release)
 
 **Branch:** `citewell` holds the 2026-12-05 work plus the adopted quality-gate profile. R43 merged
 at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
@@ -74,7 +74,7 @@ and “Browse the web” is keyboard activatable.
 
 **Tests:** `zoteroPaneTest` 126/126 (four toolbar-menu cases added 2026-12-05); `browseTabTest`
 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
-The full gate on the release commit reached **2789/2789**. The earlier `libraryTreeTest`
+The full gate on the release commit reached **2797/2797**. The earlier `libraryTreeTest`
 virtualized-row click failure was fixed by ensuring the row is visible before reading its element
 and re-run 3/3. An intermediate full attempt aborted in `kwin_wayland` with a Wayland explicit-sync
 protocol error, an environment failure rather than a product failure. The added guards cover the native menubar
@@ -100,7 +100,7 @@ successful run for inspection. Stale dead runs older than two days are pruned; l
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
 Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 126/126 and
-`preferences_advancedTest` 29/29. The full gate on the release commit reached 2789/2789; the one
+`preferences_advancedTest` 29/29. The full gate on the release commit reached 2797/2797; the one
 library-tree click flake is fixed and passed 3/3 alone. A later full nested attempt aborted in KWin
 with a Wayland explicit-sync protocol error, an environment failure rather than a product failure.
 A short scripted Orca pass also ran inside it, but the full Orca checklist remains deferred.
@@ -134,7 +134,7 @@ code-level assertion that it uses the selected row’s text color. Start from
 
 ## Historical handoff 2026-12-01 (R40/R41 complete; release 2026.12.01.000)
 
-Compaction anchor. Release **`v2026.12.01.000`** is the latest (published 2026-12-01); tag
+Compaction anchor. Release **`v2026.12.01.000`** was the latest at that handoff (published 2026-12-01); tag
 `v2026.12.01.000` points at release commit `366a5a511`; `version` is back to
 `2026.12.01.SOURCE`. `.002` is superseded; it was the last image before the test-tree and
 AI-library cleanup. Branch `citewell`, pushed to `origin/citewell`. The earlier corrective releases

@@ -6,7 +6,7 @@ needs before touching code.
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`. R43
 and the English record vocabulary are merged (merges `c42e4e72b` and `156d13932`); release
 **`v2026.12.05.001`** was cut from `490050b3d`. The version file is `2026.12.05.SOURCE` between
-releases. The branch also carries the 2026-12-05 localization cleanup and toolbar IA. Current
+releases. The branch also carries the 2026-12-05 security sync, citeproc-rs removal, lint cleanup and toolbar IA. Current
 state and pitfalls: [status.md](status.md).
 
 ## Commands
