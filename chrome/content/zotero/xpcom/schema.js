@@ -30,16 +30,11 @@ Zotero.Schema = new function () {
 	var _schemaUpdateDeferred = Zotero.Promise.defer();
 	this.schemaUpdatePromise = _schemaUpdateDeferred.promise;
 	
-	const REPOSITORY_CHECK_INTERVAL = 86400;
-	const REPOSITORY_RETRY_INTERVAL = 3600;
-	
 	var _dbVersions = [];
 	var _schemaVersions = [];
 	// Update when adding _updateCompatibility() line to schema update step
 	var _maxCompatibility = 9;
 	
-	
-	var self = this;
 	
 	/*
 	 * Retrieve the DB schema version
@@ -193,7 +188,7 @@ Zotero.Schema = new function () {
 				Zotero.logError(e);
 			}
 			
-			updated = await Zotero.DB.executeTransaction(async function (conn) {
+			updated = await Zotero.DB.executeTransaction(async function () {
 				var updated = await _updateSchema('system');
 				
 				// Update custom tables if they exist so that changes are in
@@ -235,7 +230,7 @@ Zotero.Schema = new function () {
 				else if (bundledGlobalSchemaVersionCompare === -1) {
 					data = await _readGlobalSchemaFromDB();
 				}
-				await _loadGlobalSchema(data, bundledGlobalSchema.version);
+				await _loadGlobalSchema(data);
 			}
 		}
 		finally {
@@ -615,8 +610,7 @@ Zotero.Schema = new function () {
 		);
 		await _updateDBVersion('globalSchema', data.version);
 		
-		var bundledVersion = (await _readGlobalSchemaFromFile()).version;
-		await _loadGlobalSchema(data, bundledVersion);
+		await _loadGlobalSchema(data);
 		await _reloadSchema(options);
 		// Mark that we need to migrate Extra values to any newly available fields in
 		// Zotero.Schema.migrateExtraFields()
@@ -646,9 +640,8 @@ Zotero.Schema = new function () {
 	 * Set properties on Zotero.Schema based on the passed data
 	 *
 	 * @param {Object} data - Global schema data ('version', 'itemTypes', 'locales', etc.)
-	 * @param {Number} bundledVersion - Version of the bundled schema.json file
 	 */
-	async function _loadGlobalSchema(data, bundledVersion) {
+	async function _loadGlobalSchema(data) {
 		if (!data) {
 			throw new Error("Data not provided");
 		}
@@ -850,7 +843,7 @@ Zotero.Schema = new function () {
 				startCursor = parsed.id || 0;
 			}
 		}
-		catch (e) {}
+		catch {}
 
 		const CHUNK_SIZE = 1000;
 		var progress = 0;
@@ -1076,15 +1069,6 @@ Zotero.Schema = new function () {
 		await Zotero.CreatorTypes.init();
 		await Zotero.SearchConditions.init();
 		
-		// Update item type menus in every open window
-		// TODO: Remove?
-		Zotero.Schema.schemaUpdatePromise.then(function () {
-			var enumerator = Services.wm.getEnumerator("navigator:browser");
-			while (enumerator.hasMoreElements()) {
-				let win = enumerator.getNext();
-				//win.document.getElementById('zotero-editpane-info-box').buildItemTypeMenu();
-			}
-		});
 	}
 	
 	
@@ -1550,31 +1534,10 @@ Zotero.Schema = new function () {
 	
 	
 	/*
-	 * Determine the SQL statements necessary to drop the tables and indexed
-	 * in a given schema file
-	 *
-	 * NOTE: This is not currently used.
-	 *
-	 * Returns the SQL statements as a string for feeding into query()
-	 */
-	function _getDropCommands(schema){
-		var sql = _getSchemaSQL(schema); // FIXME: now a promise
-		
-		const re = /(?:[\r\n]|^)CREATE (TABLE|INDEX) IF NOT EXISTS ([^\s]+)/;
-		var m, str="";
-		while(matches = re.exec(sql)) {
-			str += "DROP " + matches[1] + " IF EXISTS " + matches[2] + ";\n";
-		}
-		
-		return str;
-	}
-	
-	
-	/*
 	 * Create new DB schema
 	 */
 	async function _initializeSchema() {
-		await Zotero.DB.executeTransaction(async function (conn) {
+		await Zotero.DB.executeTransaction(async function () {
 			try {
 				var userLibraryID = 1;
 				
@@ -2169,7 +2132,7 @@ Zotero.Schema = new function () {
 				let rows = await Zotero.DB.queryAsync("SELECT ROWID AS id, * FROM itemRelations WHERE predicateID=?", predicateID);
 				for (let i = 0; i < rows.length; i++) {
 					let row = rows[i];
-					let newSubjectlibraryID, newSubjectKey, newObjectKey;
+					let newSubjectlibraryID, newSubjectKey;
 					
 					let object = row.object;
 					if (!object.startsWith('http://zotero.org/')) continue;
@@ -2335,7 +2298,7 @@ Zotero.Schema = new function () {
 				try {
 					await Zotero.DB.queryAsync("ALTER TABLE retractedItems ADD COLUMN flag INT DEFAULT 0");
 				}
-				catch (e) {}
+				catch {}
 			}
 			
 			else if (i == 106) {
@@ -2648,7 +2611,7 @@ Zotero.Schema = new function () {
 				try {
 					file.persistentDescriptor = path;
 				}
-				catch (e) {
+				catch {
 					Zotero.logError("Invalid persistent descriptor for item " + libraryKey + " -- not converting path");
 					continue;
 				}
@@ -2720,10 +2683,8 @@ Zotero.Schema = new function () {
 						objectMatch = objectMatch ? objectMatch.filter(x => x) : false;
 						let subjectLibraryID = false;
 						let subjectType = false;
-						let subject = false;
 						let objectLibraryID = false;
 						let objectType = false;
-						let object = false;
 						if (subjectMatch) {
 							subjectLibraryID = (await resolveLibrary(subjectMatch[1], subjectMatch[2])) || false;
 							subjectType = subjectMatch[3];
@@ -2782,7 +2743,6 @@ Zotero.Schema = new function () {
 						}
 						// Remove empty captured groups
 						match = match.filter(x => x);
-						let libraryID;
 						// Users
 						if (match[1] == 'users') {
 							let itemID = await Zotero.DB.valueQueryAsync("SELECT itemID FROM items WHERE libraryID=? AND key=?", [1, match[3]]);
