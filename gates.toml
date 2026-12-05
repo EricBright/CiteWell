@@ -4,6 +4,8 @@
 # from 7 correctness rules. The floor starts there and only goes down.
 #
 # Fast tier: lint + contract (seconds). Full tier adds build + the nested suite.
+# The full tier is a handoff gate: run it once on a frozen tree before pushing or
+# merging, not after every edit or local commit.
 # Type checking is declared absent: the app is JavaScript with no tsconfig.
 
 schema = 1
