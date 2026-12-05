@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-05 · branch `citewell` (release 2026.12.03.000; 2026-12-05 work in progress) ·
+Last updated 2026-12-05 · branch `citewell` (release 2026.12.03.000; 2026-12-05 cleanup and toolbar IA committed) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -110,12 +110,12 @@ non-English locales that use properties/DTD, because Fluent falls back to en-US.
 remains Fluent-only new strings and per-module migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
-**Next session:** the localization cleanup and toolbar IA are complete. Before handoff, run the
-full nested suite on the final tree, then commit and push. If a release is cut, use the normal
-draft-assets-publish-verify procedure. Do not start a full single-source migration until the locale
-scope changes or the plan in [localization-consolidation.md](localization-consolidation.md) is
-accepted. The duplicate-key check should move into `gates.toml` through a deliberate gate-config
-change, not an incidental edit.
+**Handoff:** the localization cleanup and toolbar IA are committed. Run the full nested gate on
+this tree, then push. If a release is cut, use the normal draft-assets-publish-verify procedure. Do
+not start a full single-source migration until the locale scope changes or the plan in
+[localization-consolidation.md](localization-consolidation.md) is accepted. The duplicate-key
+check should move into `gates.toml` through a deliberate gate-config change, not an incidental
+edit.
 
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
 full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus
