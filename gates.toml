@@ -64,6 +64,6 @@ timeout = 1800
 id = "test"
 kind = "test"
 tier = "full"
-run = "CI=1 scripts/test-nested -k"
+run = "env CI=1 scripts/test-nested -k"
 timeout = 7200
 env_patterns = ["explicit-sync", "kwin_wayland exited", "protocol error"]
