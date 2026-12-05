@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-05 · branch `citewell` (release 2026.12.03.000; 2026-12-05 cleanup and toolbar IA committed) ·
+Last updated 2026-12-05 · branch `citewell` (release 2026.12.05.000; source reopened) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -17,13 +17,15 @@ push target. The product branch may diverge without limit.
 
 **Branch:** `citewell` holds the 2026-12-05 work plus the adopted quality-gate profile. R43 merged
 at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
-**`v2026.12.03.000`** was cut from `6df4e9a24`; post-release version is `2026.12.03.SOURCE` at
-`eb42f9fef`.
+**`v2026.12.05.000`** was cut from `2ebe38444`; post-release version is `2026.12.05.SOURCE`.
 
-**Release 2026.12.03.000 is live.** The stable AppImage has 101 files, 121,461,240 bytes
-(115.83 MiB) and SHA-256 `ce38313a3b81cb1f856d2f4d1b8483c6e3ecb3fd207157de25bbf756711822a9`;
-the zsync SHA-1 is `8f71b6e29462bb71e70c49a3a4bf0acc58919fb0`. Full nested suite **2785/2785**;
-targeted acceptance **356/356**. Other locales keep the old vocabulary.
+**Release 2026.12.05.000 is live.** The stable AppImage has 101 files, 118,016,504 bytes
+(112.55 MiB; 111.64 MiB squashfs) and SHA-256
+`075f86d6af2a19c7579db2d5785955b351b54f38d7a14549931af8d8e721d49a`; the zsync SHA-1 is
+`7ab7e7a0535d73cd4ef831e43614dfdcd264b8d4` and its SHA-256 is
+`b20c8d100df8b8a586e921f3d624179c6317a97c418033ba8549ee8c911108f7`. Full nested suite
+**2789/2789**; focused toolbar and copy suites **126/126** and **28/28**. Other locales keep the
+old vocabulary.
 
 **Localization cleanup (2026-12-05).** The stale `zotero.json` mirror and the dead upstream
 `update.rdf` extension manifest were confirmed unshipped and moved to Trash. The build copies only
@@ -63,10 +65,10 @@ and “Browse the web” is keyboard activatable.
 
 **Tests:** `zoteroPaneTest` 126/126 (four toolbar-menu cases added 2026-12-05); `browseTabTest`
 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
-The last stable full nested run before this handoff reached **2785/2785**; the earlier
-`libraryTreeTest` virtualized-row click failure was fixed by ensuring the row is visible before
-reading its element and re-run 3/3. An intermediate full attempt aborted in `kwin_wayland` with a
-Wayland explicit-sync protocol error, an environment failure rather than a product failure. The added guards cover the native menubar
+The full gate on the release commit reached **2789/2789**. The earlier `libraryTreeTest`
+virtualized-row click failure was fixed by ensuring the row is visible before reading its element
+and re-run 3/3. An intermediate full attempt aborted in `kwin_wayland` with a Wayland explicit-sync
+protocol error, an environment failure rather than a product failure. The added guards cover the native menubar
 structure, the Settings command layout and access key, the selected-row focus marker, the
 empty-items-pane trap, dialog focus return, and tab role/name/selected state. Settings is a
 command menu with no popup: arrows include it, click and its localized access key open it; Enter
@@ -89,7 +91,7 @@ successful run for inspection. Stale dead runs older than two days are pruned; l
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
 Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 126/126 and
-`preferences_advancedTest` 29/29. The last stable full nested run reached 2785/2785; the one
+`preferences_advancedTest` 29/29. The full gate on the release commit reached 2789/2789; the one
 library-tree click flake is fixed and passed 3/3 alone. A later full nested attempt aborted in KWin
 with a Wayland explicit-sync protocol error, an environment failure rather than a product failure.
 A short scripted Orca pass also ran inside it, but the full Orca checklist remains deferred.
@@ -110,9 +112,9 @@ non-English locales that use properties/DTD, because Fluent falls back to en-US.
 remains Fluent-only new strings and per-module migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
-**Handoff:** the localization cleanup and toolbar IA are committed and pushed; the full gate
-passed at **2789/2789** on the pinned `CI=1` test command. The gate pin now includes the
-localization check. Do not start a full single-source migration until the locale scope changes or
+**Handoff:** release `v2026.12.05.000` is published from `2ebe38444`; `latest` and the zsync URL
+resolve. The branch is reopened as `2026.12.05.SOURCE`. The gate pin includes the localization check
+and the full test command's `CI=1`/retry policy. Do not start a full single-source migration until the locale scope changes or
 the plan in [localization-consolidation.md](localization-consolidation.md) is accepted.
 
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
