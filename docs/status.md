@@ -27,7 +27,7 @@ at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
 **2789/2789**; focused toolbar and copy suites **126/126** and **28/28**. Other locales keep the
 old vocabulary.
 
-**First-party lint cleanup (2026-12-05).** `zoteroPane.js` went from 21 findings to 0: the dead `_lastPrimaryTypes` cache is now assigned, dead locals and unused handler parameters were removed, and unused catch bindings were simplified. The lint floor dropped from 908 to 887 (764 unused variables, 38 unassigned); `zoteroPaneTest` remains 126/126. Next lint target: `schema.js` (16), then `item.js` (16), then `zotero.js` (35).
+**First-party lint cleanup (2026-12-05).** Four core files are now clean: `zoteroPane.js` (21), `schema.js` (16), `item.js` (16) and `zotero.js` (35). The work fixed the dead `_lastPrimaryTypes` cache, removed the unused drop-command helper, dropped dead statements after the disabled creator-removal throw, and removed unused observer/progress parameters and catch bindings. The lint floor dropped from 908 to 820; scoped tests: pane 126/126, schema+DB 106/106, item+pane 318/318, Zotero+DB 90/90.
 
 **citeproc-rs removal (2026-12-05).** Ported upstream `e679473db`: removed the hidden, disabled `cite.useCiteprocRs` bridge, its 4.99 MB WASM, the pref, the style/integration branches, the skipped bridge test and the build special case. CSL formatting stays on vendored citeproc-js. This is an AppImage payload reduction, not a citation-engine change. See D75.
 
