@@ -33,6 +33,25 @@ Read [docs/agent-context.md](docs/agent-context.md) first: commands, repository 
 | Why was a choice made? | [docs/decisions.md](docs/decisions.md) |
 | What may I rename? | [docs/naming.md](docs/naming.md) |
 
+## Quality gates
+
+Run the gates in `gates.toml`, cheapest first: lint -> contract -> build -> tests. A task is
+done only after the full chain passes on the final tree.
+
+- Do not edit `gates.toml`, `.gates/baseline.json`, `.githooks/*` or `tools/policy-exceptions.txt`
+  to make a gate pass.
+- Do not add suppression comments (`oxlint-disable`, `eslint-disable`, `#[allow]`, `@ts-ignore`,
+  `# noqa`, skip markers).
+- Do not weaken, delete or skip a test. Import-only edits are allowed; a behavior change needs
+  the owner's agreement.
+- The lint floor (`.gates/baseline.json`) may only go down.
+- Receipts go to `.gates/receipts/` (gitignored). If a gate cannot run, say so; never report it
+  as passed.
+
+If the `lint-skill` is installed, `gate.py run --tier full` then `gate.py verify` is the
+supported way to run this. Without it, run the commands in `gates.toml` by hand; the rules above
+still apply.
+
 ## Local document tooling (not committed)
 
 This machine may have a local agent kit in `agent-toolbelt/`.

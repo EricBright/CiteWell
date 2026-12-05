@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "gate": "lint",
+  "adapter": "oxlint",
+  "rules": {
+    "eslint(no-unused-vars)": 785,
+    "eslint(no-cond-assign)": 24,
+    "eslint(no-unreachable)": 35,
+    "eslint(no-unassigned-vars)": 39,
+    "eslint(no-constant-binary-expression)": 3,
+    "eslint(no-constant-condition)": 18,
+    "eslint(no-dupe-class-members)": 5
+  },
+  "files_scanned": 370,
+  "paths": [
+    "chrome"
+  ],
+  "blessed_at": "2026-12-05T17:14:39Z"
+}

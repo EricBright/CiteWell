@@ -17,3 +17,7 @@ quill-icon-vector.vectorcraft
 reviews/
 
 /CiteWell-x86_64.AppImage.zsync
+
+# lint-skill runtime state (receipts and session stay local; the floor is committed)
+.gates/receipts/
+.gates/session.json
