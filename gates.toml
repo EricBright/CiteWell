@@ -3,9 +3,13 @@
 # At adoption: 909 findings in 176 files (370 files in scope, chrome only),
 # from 7 correctness rules. The floor starts there and only goes down.
 #
-# Fast tier: lint + contract (seconds). Full tier adds build + the nested suite.
+# Fast tier: lint + contract + build (~7 s warm). Full tier adds the nested suite.
 # The full tier is a handoff gate: run it once on a frozen tree before pushing or
 # merging, not after every edit or local commit.
+#
+# While working, run focused tests directly instead of the suite:
+#   scripts/test-nested attachmentsTest
+#   scripts/test-nested -g "citation dialog"
 # Type checking is declared absent: the app is JavaScript with no tsconfig.
 
 schema = 1
@@ -47,7 +51,7 @@ timeout = 900
 [[gates]]
 id = "build"
 kind = "build"
-tier = "full"
+tier = "fast"
 run = "cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- build"
 timeout = 1800
 

@@ -36,8 +36,10 @@ Read [docs/agent-context.md](docs/agent-context.md) first: commands, repository 
 ## Quality gates
 
 Run the gates in `gates.toml`, cheapest first: lint -> contract -> build -> tests. During the
-work the fast tier is the gate. Before pushing, merging or handing the branch back, the full
-chain must pass on the final tree.
+work the fast tier is the gate; it includes the build, so a broken import is caught in seconds.
+While working, run the focused test for the area you touched (for example
+`scripts/test-nested attachmentsTest` or `-g "citation dialog"`), not the full suite. Before
+pushing, merging or handing the branch back, the full chain must pass on the final tree.
 
 - Do not edit `gates.toml`, `.gates/baseline.json`, `.githooks/*` or `tools/policy-exceptions.txt`
   to make a gate pass.
