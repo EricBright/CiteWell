@@ -34,7 +34,6 @@ ChromeUtils.defineESModuleGetters(globalThis, {
 	AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
 	AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
 });
-const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/content/modules/commandLineOptions.mjs");
 
 /*
  * Core functions
@@ -813,7 +812,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 	/**
 	 * Initializes the DB connection
 	 */
-	var _initDB = async function (haveReleasedLock) {
+	var _initDB = async function () {
 		// Initialize main database connection
 		Zotero.DB = new Zotero.DBConnection('zotero');
 		
@@ -1238,7 +1237,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 			try {
 				progress.close();
 			}
-			catch (e) {}
+			catch {}
 			ps.alert(null, "Check for Updates", message);
 		};
 		let current = Zotero.getReleaseVersion();
@@ -1474,7 +1473,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 				let svc = Components.classes['@mozilla.org/uriloader/external-protocol-service;1']
 					.getService(Components.interfaces.nsIExternalProtocolService);
 				let found = {};
-				let handlerInfo = svc.getProtocolHandlerInfoFromOS(scheme, found);
+				svc.getProtocolHandlerInfoFromOS(scheme, found);
 				if (!found.value) {
 					throw new Error(`Handler not found for '${scheme}' URLs`);
 				}
@@ -1520,7 +1519,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 			handler.preferredAction = Components.interfaces.nsIHandlerInfo.useSystemDefault;
 			handler.launchWithURI(uri, null);
 		}
-		catch (e) {
+		catch {
 			Zotero.debug("launchWithURI() not supported -- trying fallback executable");
 			
 			if (Zotero.isWin) {
@@ -1755,7 +1754,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 					// msg.message is read-only, so store separately
 					altMessage = msg.message.replace(/(https?:\/\/[^:]+:)([^@]+)(@[^"]+)/, "$1****$3");
 				}
-				catch (e) {}
+				catch {}
 			}
 			
 			if (asStrings) {
@@ -1971,7 +1970,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 		return addons;
 	};
 	
-	this.getString = function (name, params, num) {
+	this.getString = function () {
 		return Zotero.Intl.getString(...arguments);
 	}
 	
@@ -2028,13 +2027,12 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 	 *
 	 * @param {String} msg
 	 * @param {Boolean} [determinate=false]
-	 * @param {Boolean} [modalOnly=false] - Don't use popup if Zotero pane isn't showing
 	 * @return {Object} - Token that can optionally be passed to
 	 *     restoreZoteroPaneProgressMeter() to restore the previous display state, for callers
 	 *     that might be interrupting another operation's progress display. Callers that own
 	 *     the display can ignore it and clear with hideZoteroPaneOverlays() as usual.
 	 */
-	this.showZoteroPaneProgressMeter = function (msg, determinate, icon, modalOnly) {
+	this.showZoteroPaneProgressMeter = function (msg, determinate) {
 		// Capture the previous display state and owner so that the caller can restore them
 		// with restoreZoteroPaneProgressMeter()
 		var token = {
@@ -2053,7 +2051,6 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 		// The new meter starts at 0 if determinate and empty otherwise, so a first update
 		// that matches the previous meter's state shouldn't be suppressed
 		_lastPercentage = determinate ? 0 : null;
-		var currentWindow = Services.wm.getMostRecentWindow("navigator:browser");
 		var enumerator = Services.wm.getEnumerator("navigator:browser");
 		var progressMeters = [];
 		while (enumerator.hasMoreElements()) {
@@ -2289,7 +2286,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 				return false;
 			}
 		}
-		catch (e) { }
+		catch { }
 		
 		const blacklist = [
 			"No chrome package registered for chrome://communicator",
@@ -2349,7 +2346,7 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 				// Zap cache files
 				try {
 					Services.dirsvc.get("ProfLD", Components.interfaces.nsIFile).remove(true);
-				} catch(e) {}
+				} catch {}
 				// Exit Zotero without giving XULRunner the opportunity to figure out the
 				// cache is missing. Otherwise XULRunner will zap the prefs
 				exit(0);
@@ -2827,7 +2824,7 @@ Zotero.Keys = new function () {
 		try {
 			key = Zotero.Prefs.get('keys.' + cmd);
 		}
-		catch (e) {}
+		catch {}
 		if (cmd === 'newItem' && key === 'N') {
 			// The old default collided with the new KDE Create Folder shortcut.
 			key = 'Ctrl+N';
@@ -2888,7 +2885,7 @@ Zotero.VersionHeader = {
 		Services.obs.addObserver(this, "http-on-modify-request", false);
 	},
 	
-	observe: function (subject, topic, data) {
+	observe: function (subject) {
 		try {
 			let channel = subject.QueryInterface(Components.interfaces.nsIHttpChannel);
 			let domain = channel.URI.host;
@@ -3080,7 +3077,7 @@ Zotero.WebProgressFinishListener = function (onFinish) {
 		return _request;
 	};
 	
-	this.onStateChange = function (wp, req, stateFlags, status) {
+	this.onStateChange = function (wp, req, stateFlags) {
 		//Zotero.debug('onStateChange: ' + stateFlags);
 		if (stateFlags & Components.interfaces.nsIWebProgressListener.STATE_STOP
 				&& stateFlags & Components.interfaces.nsIWebProgressListener.STATE_IS_NETWORK
@@ -3115,15 +3112,15 @@ Zotero.WebProgressFinishListener = function (onFinish) {
 		}
 	}
 	
-	this.onProgressChange = function (wp, req, curSelfProgress, maxSelfProgress, curTotalProgress, maxTotalProgress) {
+	this.onProgressChange = function () {
 		//Zotero.debug('onProgressChange');
 		//Zotero.debug('Current: ' + curTotalProgress);
 		//Zotero.debug('Max: ' + maxTotalProgress);
 	}
 	
-	this.onLocationChange = function (wp, req, location) {}
-	this.onSecurityChange = function (wp, req, stateFlags, status) {}
-	this.onStatusChange = function (wp, req, status, msg) {}
+	this.onLocationChange = function () {}
+	this.onSecurityChange = function () {}
+	this.onStatusChange = function () {}
 }
 
 /*
