@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-05 · branch `citewell` (release 2026.12.05.000; source reopened) ·
+Last updated 2026-12-05 · branch `citewell` (release 2026.12.05.001; source reopened) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -17,15 +17,14 @@ push target. The product branch may diverge without limit.
 
 **Branch:** `citewell` holds the 2026-12-05 work plus the adopted quality-gate profile. R43 merged
 at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
-**`v2026.12.05.000`** was cut from `2ebe38444`; post-release version is `2026.12.05.SOURCE`.
+**`v2026.12.05.001`** was cut from `490050b3d`; post-release version is `2026.12.05.SOURCE`.
 
-**Release 2026.12.05.000 is live.** The stable AppImage has 101 files, 118,016,504 bytes
-(112.55 MiB; 111.64 MiB squashfs) and SHA-256
-`075f86d6af2a19c7579db2d5785955b351b54f38d7a14549931af8d8e721d49a`; the zsync SHA-1 is
-`7ab7e7a0535d73cd4ef831e43614dfdcd264b8d4` and its SHA-256 is
-`b20c8d100df8b8a586e921f3d624179c6317a97c418033ba8549ee8c911108f7`. Full nested suite
-**2789/2789**; focused toolbar and copy suites **126/126** and **28/28**. Other locales keep the
-old vocabulary.
+**Release 2026.12.05.001 is live.** The stable AppImage has 101 files, 116,312,568 bytes
+(110.92 MiB; 110.02 MiB squashfs) and SHA-256
+`acc0364664cbd53c891983f2eaa1fe8281c34b0cca019f3f786fa5361f621ecc`; the zsync SHA-1 is
+`c41d24f20f3c4516c04891a9d1eb527953e44694` and its SHA-256 is
+`3e1f496a10e841e1a3621e8ff5a9f5d2858f46116e1d53083955bc7cec211144`. Full nested suite
+**2797/2797**. Other locales keep the old vocabulary.
 
 **First-party lint cleanup (2026-12-05).** The four core files are clean: `zoteroPane.js` (21), `schema.js` (16), `item.js` (16) and `zotero.js` (35). The risk sweep then cleared every first-party `no-unreachable`, `no-cond-assign`, `no-unassigned-vars`, `no-constant-condition`, `no-constant-binary-expression` and `no-dupe-class-members` finding: dead folder-import and drop-command code removed, `db.js` assignment loops parenthesized, duplicate `itemTree` proxies removed, and the singleton dead branches cleaned. The floor dropped from 908 to 780; the remaining 82 risk findings are vendor or submodule code (`citeproc`, `translate`, and the `xpcom/utilities` submodule). Scoped suites: pane 126/126, schema+DB 106/106, item+pane 318/318, Zotero+DB 90/90, folder/data utilities 280/280, trees 148/148, singleton sweep 349/349. The `xpcom/utilities` submodule was deliberately left untouched.
 
@@ -122,7 +121,7 @@ non-English locales that use properties/DTD, because Fluent falls back to en-US.
 remains Fluent-only new strings and per-module migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
-**Handoff:** release `v2026.12.05.000` is published from `2ebe38444`; `latest` and the zsync URL
+**Handoff:** release `v2026.12.05.001` is published from `490050b3d`; `latest` and the zsync URL
 resolve. The branch is reopened as `2026.12.05.SOURCE`. The gate pin includes the localization check
 and the full test command's `CI=1`/retry policy. Do not start a full single-source migration until the locale scope changes or
 the plan in [localization-consolidation.md](localization-consolidation.md) is accepted.
