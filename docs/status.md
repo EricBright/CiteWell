@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-03 · branch `citewell` (pushed; release 2026.12.03.000) ·
+Last updated 2026-12-05 · branch `citewell` (release 2026.12.03.000; 2026-12-05 work in progress) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -13,16 +13,36 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-03 (R43 and vocabulary released)
+## Current handoff 2026-12-05 (localization cleanup and toolbar IA)
 
-**Branch:** `citewell` is pushed. R43 merged at `c42e4e72b`; the English record vocabulary merged
-at `156d13932`; release **`v2026.12.03.000`** was cut from `6df4e9a24`; post-release version is
-`2026.12.03.SOURCE` at `eb42f9fef`.
+**Branch:** `citewell` holds the 2026-12-05 work plus the adopted quality-gate profile. R43 merged
+at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release
+**`v2026.12.03.000`** was cut from `6df4e9a24`; post-release version is `2026.12.03.SOURCE` at
+`eb42f9fef`.
 
 **Release 2026.12.03.000 is live.** The stable AppImage has 101 files, 121,461,240 bytes
 (115.83 MiB) and SHA-256 `ce38313a3b81cb1f856d2f4d1b8483c6e3ecb3fd207157de25bbf756711822a9`;
 the zsync SHA-1 is `8f71b6e29462bb71e70c49a3a4bf0acc58919fb0`. Full nested suite **2785/2785**;
 targeted acceptance **356/356**. Other locales keep the old vocabulary.
+
+**Localization cleanup (2026-12-05).** The stale `zotero.json` mirror and the dead upstream
+`update.rdf` extension manifest were confirmed unshipped and moved to Trash. The build copies only
+`*.ftl` from each locale and strips `update.rdf`, so neither was in the AppImage. A new
+`xtask validate-localization` check normalizes the three layer spellings and compares definition
+counts with `tools/localization-baseline.json`: 71 existing duplicate keys are grandfathered, and
+new duplicates, growth, or a stale baseline entry fail. Focused check: 71/71 baseline keys, no new
+duplicates across all eight locales; a synthetic duplicate exits 1. The command is not in
+`gates.toml` because that file is pinned; it is documented in
+[localization-consolidation.md](localization-consolidation.md) and [agent-context.md](agent-context.md).
+
+**Toolbar IA (2026-12-05).** New Record and Add to Record are now text-labelled toolbar buttons.
+New Record keeps the record-type menu and adds standalone note, standalone file and standalone link
+creation. Add by Identifier remains its own adjacent button. Add to Record is one menu containing
+Add Note, Attach File…, Attach Link to File… and Attach Web Link…; it is disabled unless one
+record (or one child with a parent) is selected, and it is enabled for note creation in My
+Publications while attachment commands stay disabled. The File menu and its plugin targets are
+unchanged. `attachLink.js` follows the new menu-item id. `zoteroPaneTest` **126/126** and
+`uiCopyTest` **28/28**.
 
 **R43 Phase 1 is complete.** `Zotero.Keys` handles full sequences and legacy single-letter
 preferences; the versioned KDE profile is `resource/keyboard/kde-shortcuts.json`; New Item is
@@ -41,12 +61,12 @@ carry a dotted `SelectedItemText` focus marker while their table has focus, chec
 dark. The empty-library Tab trap from Advanced Search is fixed by focusing the items-pane message,
 and “Browse the web” is keyboard activatable.
 
-**Tests:** `zoteroPaneTest` 122/122; `browseTabTest` 41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
-The last stable full nested run reached
-**2784/2785**; the one failure was the `libraryTreeTest` virtualized-row click case, now fixed by
-ensuring the row is visible before reading its element and re-run 3/3. A later full nested attempt
-aborted in `kwin_wayland` with a Wayland explicit-sync protocol error, an environment failure
-rather than a product failure. The added guards cover the native menubar
+**Tests:** `zoteroPaneTest` 126/126 (four toolbar-menu cases added 2026-12-05); `browseTabTest`
+41/41; `tabsTest` 1/1; `settingsTabTest` 8/8.
+The last stable full nested run before this handoff reached **2785/2785**; the earlier
+`libraryTreeTest` virtualized-row click failure was fixed by ensuring the row is visible before
+reading its element and re-run 3/3. An intermediate full attempt aborted in `kwin_wayland` with a
+Wayland explicit-sync protocol error, an environment failure rather than a product failure. The added guards cover the native menubar
 structure, the Settings command layout and access key, the selected-row focus marker, the
 empty-items-pane trap, dialog focus return, and tab role/name/selected state. Settings is a
 command menu with no popup: arrows include it, click and its localized access key open it; Enter
@@ -56,7 +76,7 @@ on the focused item is a no-op, so use the access key or `Ctrl+Shift+Comma`.
 New Record, Add to Record, Record Type, Record Details, Related Records. Citation dialogs say
 **reference** instead of record. Internal identifiers, schema, API/MCP verbs and access keys are
 unchanged. Other locales keep their existing vocabulary; translation is out of scope. The stale
-`zotero.json` mirror was not edited because the app does not load it. See
+`zotero.json` mirror was left untouched in that pass and removed on 2026-12-05. See
 [vocabulary.md](vocabulary.md) and D74. Acceptance: 356/356 across the keyboard, settings, item
 pane, citation dialog, library tree, tabs, browse tab and UI-copy suites.
 
@@ -68,8 +88,8 @@ it, failed/interrupted runs keep it and print the path plus `test.log`, and `KEE
 successful run for inspection. Stale dead runs older than two days are pruned; live compositors
 are never removed.
 The wrapper is opt-in and falls back to the host runner if `kwin_wayland --virtual` is unavailable.
-Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 122/122 and
-`preferences_advancedTest` 29/29. The last stable full nested run reached 2784/2785; the one
+Verified subsets inside it: `tabsTest` 1/1, `zoteroPaneTest` 126/126 and
+`preferences_advancedTest` 29/29. The last stable full nested run reached 2785/2785; the one
 library-tree click flake is fixed and passed 3/3 alone. A later full nested attempt aborted in KWin
 with a Wayland explicit-sync protocol error, an environment failure rather than a product failure.
 A short scripted Orca pass also ran inside it, but the full Orca checklist remains deferred.
@@ -84,18 +104,18 @@ localized access key. High-frequency menu item keys remain optional and are not 
 Tests focus a Browse tab’s browser and an open Help menu and assert the Settings shortcut does not
 fire. Dialogs remain separate windows; Plasma `Meta` shortcuts stay external.
 
-**Localization consolidation:** not started. A one-shot single source would break the seven
-non-English locales that still use the legacy properties/DTD layers, because Fluent falls back to
-en-US. The proposed path is cleanup, duplicate-key lint, Fluent-only new strings, and per-module
-migration when translation coverage allows. See
+**Localization consolidation:** cleanup only. The stale JSON and dead manifest are gone and the
+duplicate-key check guards the live layers, but a one-shot single source would still break the seven
+non-English locales that use properties/DTD, because Fluent falls back to en-US. The proposed path
+remains Fluent-only new strings and per-module migration when translation coverage allows. See
 [localization-consolidation.md](localization-consolidation.md) and D74.
 
-**Next session:** confirm nothing packages the stale `zotero.json` and the dead upstream
-`update.rdf` extension manifest, then remove them; add duplicate-key lint across Fluent,
-properties and DTD; finish the single **Add to Record** toolbar menu and move standalone
-note/attachment creation under New Record. Do not start a full single-source migration until the
-locale scope changes or the plan in
-[localization-consolidation.md](localization-consolidation.md) is accepted.
+**Next session:** the localization cleanup and toolbar IA are complete. Before handoff, run the
+full nested suite on the final tree, then commit and push. If a release is cut, use the normal
+draft-assets-publish-verify procedure. Do not start a full single-source migration until the locale
+scope changes or the plan in [localization-consolidation.md](localization-consolidation.md) is
+accepted. The duplicate-key check should move into `gates.toml` through a deliberate gate-config
+change, not an incidental edit.
 
 **Post-R43:** a forced high-contrast screenshot and optional high-frequency menu keys remain. The
 full Orca checklist is **deferred**: the owner does not use Orca, and a clean private AT-SPI/D-Bus

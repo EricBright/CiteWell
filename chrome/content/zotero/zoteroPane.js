@@ -362,22 +362,16 @@ var ZoteroPane = new function () {
 					}
 				},
 				'zotero-tb-lookup': {
-					ArrowNext: () => document.getElementById("zotero-tb-attachment-add"),
+					ArrowNext: () => document.getElementById("zotero-tb-add-to-record"),
 					ArrowPrevious: () => document.getElementById("zotero-tb-add"),
 					Tab: () => document.getElementById("zotero-tb-search").focus(),
 					ShiftTab: () => document.getElementById('zotero-tb-collections-search').click(),
 					Enter: () => Zotero_Lookup.showPanel(event.target),
 					' ': () => Zotero_Lookup.showPanel(event.target)
 				},
-				'zotero-tb-attachment-add': {
-					ArrowNext: () => document.getElementById("zotero-tb-note-add"),
-					ArrowPrevious: () => document.getElementById("zotero-tb-lookup"),
-					Tab: () => document.getElementById("zotero-tb-search").focus(),
-					ShiftTab: () => document.getElementById('zotero-tb-collections-search').click()
-				},
-				'zotero-tb-note-add': {
+				'zotero-tb-add-to-record': {
 					ArrowNext: () => null,
-					ArrowPrevious: () => document.getElementById("zotero-tb-attachment-add"),
+					ArrowPrevious: () => document.getElementById("zotero-tb-lookup"),
 					Tab: () => document.getElementById("zotero-tb-search").focus(),
 					ShiftTab: () => document.getElementById('zotero-tb-collections-search').click()
 				},
@@ -648,9 +642,16 @@ var ZoteroPane = new function () {
 		}
 		
 		var addMenu = document.getElementById('zotero-tb-add').firstElementChild;
+		var typeMarker = document.getElementById('zotero-tb-add-types-end');
+		if (!typeMarker) {
+			return;
+		}
 		
-		// Remove all nodes so we can regenerate
-		addMenu.replaceChildren();
+		// Remove only the generated record types; the standalone note and
+		// attachment commands after the marker are part of the static menu.
+		while (typeMarker.previousElementSibling) {
+			typeMarker.previousElementSibling.remove();
+		}
 		
 		// Primary types from MRU
 		let primaryItemTypes = primaryTypes.map((type) => {
@@ -680,6 +681,7 @@ var ZoteroPane = new function () {
 		});
 		// The array of all item types with MRU prepended to the top
 		let itemTypes = primaryItemTypes.concat(allItemTypes);
+		let added = 0;
 		for (let itemType of itemTypes) {
 			let menuitem = document.createXULElement("menuitem");
 			menuitem.setAttribute("label", itemType.localized);
@@ -688,11 +690,12 @@ var ZoteroPane = new function () {
 			menuitem.addEventListener("command", function () {
 				ZoteroPane.newItem(type, {}, null, true);
 			});
-			addMenu.appendChild(menuitem);
+			addMenu.insertBefore(menuitem, typeMarker);
+			added++;
 			// Add a separator between primary and secondary types
-			if (addMenu.childElementCount == primaryItemTypes.length) {
+			if (added == primaryItemTypes.length) {
 				let separator = document.createXULElement("menuseparator");
-				addMenu.appendChild(separator);
+				addMenu.insertBefore(separator, typeMarker);
 			}
 		}
 	}
@@ -2058,8 +2061,7 @@ var ZoteroPane = new function () {
 			
 			"zotero-tb-add",
 			"zotero-tb-lookup",
-			"zotero-tb-attachment-add",
-			"zotero-tb-note-add",
+			"zotero-tb-add-to-record",
 		];
 		// Disable item/collection creation when selected rows span multiple libraries
 		let multipleLibraries = new Set(
@@ -2084,7 +2086,7 @@ var ZoteroPane = new function () {
 			// be dragged and go through the wizard
 			let forceDisable = collectionTreeRows[0].isPublications()
 				&& command != 'cmd_zotero_newCollection'
-				&& command != 'zotero-tb-note-add';
+				&& command != 'zotero-tb-add-to-record';
 			
 			if ((collectionTreeRows.every(o => o.editable) || overrideEditable)
 					&& !forceDisable && !multipleLibraries) {
@@ -2139,6 +2141,10 @@ var ZoteroPane = new function () {
 			
 			var selectedItems = this.itemsView.getSelectedObjects();
 			
+			// The Add to Record menu only applies to one record (or one child
+			// with a parent), independent of whether its commands are enabled.
+			this.updateAddToRecordButton();
+
 			// Display buttons at top of item pane depending on context. This needs to run even if the
 			// selection hasn't changed, because the selected items might have been modified.
 			this.itemPane.data = selectedItems;
@@ -2172,6 +2178,45 @@ var ZoteroPane = new function () {
 		});
 	}
 	
+	this.updateAddToRecordButton = function () {
+		let button = document.getElementById('zotero-tb-add-to-record');
+		if (!button) {
+			return;
+		}
+		let items = this.getSelectedItems();
+		let item = items.length == 1 ? items[0] : null;
+		let applicable = this.canEdit()
+			&& item
+			&& (item.isRegularItem() || !item.isTopLevelItem());
+		button.toggleAttribute('disabled', !applicable);
+	};
+
+	this.updateAddToRecordMenu = function (event, popup) {
+		if (event.target !== popup) {
+			return;
+		}
+		let items = this.getSelectedItems();
+		let item = items.length == 1 ? items[0] : null;
+		let canEdit = this.canEdit();
+		let canAddNote = canEdit
+			&& item
+			&& (item.isRegularItem() || !item.isTopLevelItem());
+		let canAttach = canEdit && item && item.isRegularItem();
+		let canEditFiles = this.canEditFiles();
+		let commandsEnabled = [
+			['cmd_zotero_newChildNote', canAddNote],
+			['cmd_zotero_newChildFileAttachment', canAttach && canEditFiles],
+			['cmd_zotero_newChildLinkedFileAttachment', canAttach && canEditFiles],
+			['cmd_zotero_newChildURLAttachment', canAttach],
+		];
+		for (let [command, enabled] of commandsEnabled) {
+			let element = document.getElementById(command);
+			if (element) {
+				element.toggleAttribute('disabled', !enabled);
+			}
+		}
+	};
+
 	this.updateAddAttachmentMenu = function (event, popup) {
 		if (event.target !== popup) {
 			return;

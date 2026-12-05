@@ -39,8 +39,10 @@ Three layers are live:
 2. `zotero.properties` for synchronous `Zotero.getString()`.
 3. `*.dtd` entities for static XUL labels.
 
-`zotero.json` is a stale mirror; the app does not load it. Do not edit it as a fourth source. A
+`zotero.json` was a stale mirror and was removed on 2026-12-05; the app never loaded it. A
 single-source design — likely Fluent plus generated properties/DTD — is being evaluated separately.
-See [D74](decisions.md#d74--english-ui-uses-record-item-stays-internal).
+`xtask validate-localization` now guards the live layers against new duplicate keys. See
+[D74](decisions.md#d74--english-ui-uses-record-item-stays-internal) and
+[localization-consolidation.md](localization-consolidation.md).
 
 *For the full documentation index, see [index.md](index.md).*

@@ -34,6 +34,7 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-settings
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-agent
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-plumbing
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-dependencies
+cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localization
 ```
 
 ## Repository map

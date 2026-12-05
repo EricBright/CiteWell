@@ -34,7 +34,7 @@ var Zotero_AttachLink = new function() {
 
 	function getAttachFileLabel() {
 		return window.opener.document
-			.getElementById('zotero-tb-attachment-add-file-link')
+			.getElementById('zotero-tb-add-to-record-file-link')
 			.label;
 	};
 

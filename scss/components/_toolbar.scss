@@ -54,6 +54,26 @@ $toolbar-padding-inline: 8px;
 	}
 }
 
+#zotero-items-toolbar {
+	// These two actions are frequent and their icons were ambiguous. Show the
+	// label instead, as the KDE HIG asks for text unless an icon is obvious.
+	#zotero-tb-add,
+	#zotero-tb-add-to-record {
+		display: inline-flex;
+		align-items: center;
+		width: auto;
+		min-width: 0;
+		padding: 0 6px;
+		margin: 0 2px;
+		gap: 4px;
+		white-space: nowrap;
+
+		> .toolbarbutton-icon {
+			display: none;
+		}
+	}
+}
+
 #zotero-items-toolbar:first-child {
 	margin-inline-start: -4px;
 }

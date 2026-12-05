@@ -1999,8 +1999,121 @@ describe("ZoteroPane", function () {
 		});
 	});
 
+	describe("toolbar creation menus", function () {
+		it("should show one Add to Record menu and keep creation in New Record", function () {
+			let newRecord = doc.getElementById("zotero-tb-add");
+			let addToRecord = doc.getElementById("zotero-tb-add-to-record");
+			assert.ok(newRecord, "New Record button is missing");
+			assert.ok(addToRecord, "Add to Record button is missing");
+			assert.equal(newRecord.getAttribute("type"), "menu");
+			assert.equal(addToRecord.getAttribute("type"), "menu");
+			assert.equal(newRecord.getAttribute("label"), "New Record");
+			assert.equal(addToRecord.getAttribute("data-l10n-id"), "toolbar-add-to-record");
+			assert.isNotEmpty(addToRecord.getAttribute("label"),
+				"Add to Record has no localized label");
+			assert.isNull(doc.getElementById("zotero-tb-attachment-add"),
+				"the old Add Attachment toolbar button is still present");
+			assert.isNull(doc.getElementById("zotero-tb-note-add"),
+				"the old New Note toolbar button is still present");
+			for (let button of [newRecord, addToRecord]) {
+				let label = button.querySelector(":scope > .toolbarbutton-text");
+				let icon = button.querySelector(":scope > .toolbarbutton-icon");
+				assert.ok(label, "toolbar button has no label element");
+				assert.notEqual(win.getComputedStyle(label).display, "none",
+					"toolbar button label is hidden");
+				assert.isAbove(label.getBoundingClientRect().width, 0,
+					"toolbar button label has no width");
+				assert.equal(win.getComputedStyle(icon).display, "none",
+					"toolbar button still shows its icon");
+				assert.isAbove(button.getBoundingClientRect().width, 40,
+					"toolbar button is still icon-sized");
+			}
+		});
+
+		it("should keep standalone note and attachment creation under New Record", function () {
+			zp.updateNewItemTypes();
+			let popup = doc.querySelector("#zotero-tb-add > menupopup");
+			let staticIDs = [...popup.querySelectorAll("menuitem[data-l10n-id]")]
+				.map(element => element.getAttribute("data-l10n-id"));
+			assert.sameMembers(staticIDs, [
+				"menu-new-standalone-note",
+				"menu-add-standalone-file-attachment",
+				"menu-add-standalone-linked-file-attachment",
+			]);
+			let marker = doc.getElementById("zotero-tb-add-types-end");
+			assert.ok(marker, "New Record type marker is missing");
+			assert.isAbove(
+				[...popup.children].filter(element => element.localName == "menuitem"
+					&& !element.hasAttribute("data-l10n-id")).length,
+				0,
+				"New Record has no generated record types"
+			);
+			// Rebuilding the MRU must not duplicate or remove the static tail.
+			let count = popup.children.length;
+			zp.updateNewItemTypes();
+			assert.equal(popup.children.length, count);
+		});
+
+		it("should keep only child actions in Add to Record", function () {
+			let popup = doc.querySelector("#zotero-tb-add-to-record > menupopup");
+			let ids = [...popup.querySelectorAll("menuitem[data-l10n-id]")]
+				.map(element => element.getAttribute("data-l10n-id"));
+			assert.sameMembers(ids, [
+				"menu-new-item-note",
+				"menu-add-child-file-attachment",
+				"menu-add-child-linked-file-attachment",
+				"menu-add-child-linked-url-attachment",
+			]);
+			assert.lengthOf(
+				popup.querySelectorAll('[data-l10n-id^="menu-add-standalone-"]'),
+				0,
+				"standalone creation must stay under New Record"
+			);
+		});
+
+		it("should disable Add to Record without one record or child target", async function () {
+			let button = doc.getElementById("zotero-tb-add-to-record");
+			let popup = doc.querySelector("#zotero-tb-add-to-record > menupopup");
+			button.disabled = true;
+
+			let item = await createDataObject("item");
+			await zp.collectionsView.selectLibrary(userLibraryID);
+			await waitForItemsLoad(win);
+			await zp.selectItems([item.id]);
+			await Zotero.Promise.delay(50);
+			assert.isFalse(button.disabled, "Add to Record stayed disabled for a record");
+
+			zp.updateAddToRecordMenu({ target: popup }, popup);
+			for (let id of [
+				"cmd_zotero_newChildNote",
+				"cmd_zotero_newChildFileAttachment",
+				"cmd_zotero_newChildLinkedFileAttachment",
+				"cmd_zotero_newChildURLAttachment",
+			]) {
+				assert.isFalse(doc.getElementById(id).hasAttribute("disabled"),
+					`${id} stayed disabled`);
+			}
+
+			let note = await createDataObject("item", { itemType: "note" });
+			await zp.selectItems([note.id]);
+			await Zotero.Promise.delay(50);
+			assert.isTrue(button.disabled, "Add to Record enabled for a standalone note");
+			zp.updateAddToRecordMenu({ target: popup }, popup);
+			for (let id of [
+				"cmd_zotero_newChildNote",
+				"cmd_zotero_newChildFileAttachment",
+				"cmd_zotero_newChildLinkedFileAttachment",
+				"cmd_zotero_newChildURLAttachment",
+			]) {
+				assert.isTrue(doc.getElementById(id).hasAttribute("disabled"),
+					`${id} enabled without a target`);
+			}
+		});
+	});
+
 	describe("#focus()", function () {
 		var extraTabID;
+		var focusItemID;
 		before(async function () {
 			var collection = new Zotero.Collection;
 			collection.name = "Focus Test";
@@ -2012,6 +2125,7 @@ describe("ZoteroPane", function () {
 			await item.saveTx({
 				skipSelect: true
 			});
+			focusItemID = item.id;
 			// A second tab keeps the tabs menu focusable. D30: opening a PDF would hand it to
 			// the host viewer and create no tab here, so use an empty tab instead.
 			if (win.Zotero_Tabs.numTabs == 1) {
@@ -2228,18 +2342,16 @@ describe("ZoteroPane", function () {
 		});
 
 		it("should navigate toolbarbuttons with arrows", async function () {
+			await zp.selectItems([focusItemID]);
+			await Zotero.Promise.delay(50);
 			let addItem = doc.getElementById('zotero-tb-add');
 			addItem.focus();
 			
 			doc.activeElement.dispatchEvent(rightArrow);
 			assert.equal(doc.activeElement.id, "zotero-tb-lookup");
 			doc.activeElement.dispatchEvent(rightArrow);
-			assert.equal(doc.activeElement.id, "zotero-tb-attachment-add");
-			doc.activeElement.dispatchEvent(rightArrow);
-			assert.equal(doc.activeElement.id, "zotero-tb-note-add");
+			assert.equal(doc.activeElement.id, "zotero-tb-add-to-record");
 
-			doc.activeElement.dispatchEvent(leftArrow);
-			assert.equal(doc.activeElement.id, "zotero-tb-attachment-add");
 			doc.activeElement.dispatchEvent(leftArrow);
 			assert.equal(doc.activeElement.id, "zotero-tb-lookup");
 			doc.activeElement.dispatchEvent(leftArrow);

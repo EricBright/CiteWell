@@ -11,6 +11,7 @@
 //! CiteWell-specific logic out of upstream's shell scripts.
 
 mod build;
+mod localization;
 
 /// What Gear Lever and AppImageUpdate read out of the AppImage. `latest` is GitHub's
 /// newest stable release, so a test build must be published as a prerelease to stay
@@ -36,6 +37,7 @@ commands:
   validate-agent     validate resource/agent/verbs.json and its generated block
   validate-plumbing  check that OS.File/OS.Path use has not grown
   validate-dependencies  check the loader and UI-SQL ceilings (A3)
+  validate-localization  check duplicate keys across Fluent, properties and DTD
   help        show this message
 ";
 
@@ -51,6 +53,7 @@ fn main() -> ExitCode {
         Some("validate-agent") => validate_agent(),
         Some("validate-plumbing") => validate_plumbing(),
         Some("validate-dependencies") => validate_dependencies(),
+        Some("validate-localization") => localization::validate(),
         Some("help") | Some("--help") | Some("-h") | None => {
             print!("{USAGE}");
             ExitCode::SUCCESS

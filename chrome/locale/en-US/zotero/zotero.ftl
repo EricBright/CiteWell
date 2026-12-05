@@ -140,7 +140,7 @@ menu-new-note =
 menu-new-standalone-note =
     .label = New Standalone Note
 menu-new-item-note =
-    .label = New Note on Record
+    .label = Add Note
 
 menu-restoreToLibrary =
     .label = Restore to Library
@@ -196,6 +196,10 @@ zotero-toolbar-tabs-scroll-backwards =
 
 toolbar-add-attachment =
     .tooltiptext = { add-attachment }
+
+toolbar-add-to-record =
+    .label = Add to Record
+    .tooltiptext = Add a note or attachment to the selected record
 
 recently-read = Recently Read
 collections-menu-show-recently-read =

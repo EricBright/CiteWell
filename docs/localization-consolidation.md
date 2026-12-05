@@ -1,16 +1,20 @@
 # Localization: toward one source of truth
 
-**Status:** proposed 2026-12-03; not implemented. The English record rename is complete; this page
-records why a one-shot consolidation is not safe yet and what can be done incrementally.
+**Status:** proposed 2026-12-03; stale-file cleanup and the duplicate-key check landed 2026-12-05.
+Migration is still not started. The English record rename is complete; this page records why a
+one-shot consolidation is not safe yet and what can be done incrementally.
 
 ## Current state
 
 | Layer | Size | Used by |
 |---|---:|---|
-| Fluent `*.ftl` | 1,377 en-US keys; 441 `data-l10n-id` uses | Modern UI, `getString()` fallback |
+| Fluent `*.ftl` | 1,377+ en-US keys; 441 `data-l10n-id` uses | Modern UI, `getString()` fallback |
 | `zotero.properties` | 1,134 keys; 763 `Zotero.getString()` call sites | Synchronous strings, errors, menus |
 | `*.dtd` | 284 entity references | Static XUL labels |
-| `zotero.json` | stale mirror | **Not loaded**; do not edit |
+
+The stale `zotero.json` mirror and the dead upstream `update.rdf` extension manifest were removed
+on 2026-12-05. Neither was in the AppImage: the build copies only `*.ftl` from each locale and
+strips `update.rdf` explicitly.
 
 `Zotero.getString()` already tries Fluent first and falls back to the properties bundle. That makes
 per-key migration possible, but not a wholesale replacement.
@@ -62,15 +66,29 @@ translations. Rejected.
 **Option C now, with a path to A later.** A one-shot A or B is not safe while seven locales remain
 on the legacy layers. The useful work this week is cleanup, not architecture churn:
 
-1. Confirm no packaging path reads `zotero.json`, then delete it. Also confirm `update.rdf` is
-   not packaged; it is a dead upstream Firefox-extension update manifest, not the AppImage update
-   path.
-2. Add a duplicate-key check across `.ftl`, `.properties` and `.dtd`; grandfather existing overlaps
-   explicitly so the list only shrinks.
+1. The stale `zotero.json` mirror and the dead `update.rdf` manifest were confirmed unshipped and
+   removed on 2026-12-05.
+2. `xtask validate-localization` now rejects new duplicate keys across `.ftl`, `.properties` and
+   `.dtd`. It normalizes the three spellings (`zotero.general.cancel`, `general.cancel`,
+   `general-cancel`) and compares each key's definition counts with
+   [`tools/localization-baseline.json`](../tools/localization-baseline.json). The baseline holds the
+   71 keys that already overlapped; adding a definition or leaving a stale entry fails.
 3. Make new UI copy Fluent-only; do not add new keys to properties or DTD.
 4. When a module is next touched, migrate that module only if its Fluent messages are translated in
    every shipped locale, or after the compatibility bridge is designed.
 5. Keep `getString()` semantics and the legacy fallback until the last migrated key is gone.
+
+## Duplicate-key check
+
+```bash
+cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localization
+```
+
+The check reads every shipped locale under `chrome/locale/<locale>/zotero/`. It reports the locale,
+file and line for a new duplicate, and it fails when a grandfathered duplicate grows or when a
+baseline entry no longer has two definitions. Shrinking the list is deliberate work: remove the
+entry in the same change that removes the duplicate. The command is not in `gates.toml` yet because
+that file is pinned; run it before touching a locale file and in the release checklist.
 
 ## Accessibility and access keys
 

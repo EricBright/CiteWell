@@ -1184,11 +1184,26 @@
 														id="zotero-tb-add"
 														class="zotero-tb-button"
 														tabindex="-1"
+														label="&zotero.toolbar.newItem.label;"
 														tooltiptext="&zotero.toolbar.newItem.label;"
 														type="menu"
 														wantdropmarker="true"
 														onmousedown="if (this.disabled) { event.preventDefault(); return; }">
-													<menupopup onpopupshowing="ZoteroPane_Local.updateNewItemTypes()"></menupopup>
+													<menupopup onpopupshowing="ZoteroPane_Local.updateNewItemTypes()">
+														<menuseparator id="zotero-tb-add-types-end"/>
+														<menuitem
+															data-l10n-id="menu-new-standalone-note"
+															command="cmd_zotero_newStandaloneNote"
+														/>
+														<menuitem
+															data-l10n-id="menu-add-standalone-file-attachment"
+															command="cmd_zotero_newStandaloneFileAttachment"
+														/>
+														<menuitem
+															data-l10n-id="menu-add-standalone-linked-file-attachment"
+															command="cmd_zotero_newStandaloneLinkedFileAttachment"
+														/>
+													</menupopup>
 												</toolbarbutton>
 												
 												<toolbarbutton
@@ -1228,20 +1243,18 @@
 												</panel>
 												
 												<toolbarbutton
-														id="zotero-tb-attachment-add"
+														id="zotero-tb-add-to-record"
 														class="zotero-tb-button"
 														tabindex="-1"
-														data-l10n-id="toolbar-add-attachment"
+														data-l10n-id="toolbar-add-to-record"
 														type="menu"
-														wantdropmarker="true">
-													<menupopup onpopupshowing="ZoteroPane.updateAddAttachmentMenu(event, this)">
+														disabled="true"
+														wantdropmarker="true"
+														onmousedown="if (this.disabled) { event.preventDefault(); return; }">
+													<menupopup onpopupshowing="ZoteroPane.updateAddToRecordMenu(event, this)">
 														<menuitem
-															data-l10n-id="menu-add-standalone-file-attachment"
-															command="cmd_zotero_newStandaloneFileAttachment"
-														/>
-														<menuitem
-															data-l10n-id="menu-add-standalone-linked-file-attachment"
-															command="cmd_zotero_newStandaloneLinkedFileAttachment"
+															data-l10n-id="menu-new-item-note"
+															command="cmd_zotero_newChildNote"
 														/>
 														<menuseparator/>
 														<menuitem
@@ -1251,27 +1264,11 @@
 														<menuitem
 															data-l10n-id="menu-add-child-linked-file-attachment"
 															command="cmd_zotero_newChildLinkedFileAttachment"
-															id="zotero-tb-attachment-add-file-link"
+															id="zotero-tb-add-to-record-file-link"
 														/>
 														<menuitem
 															data-l10n-id="menu-add-child-linked-url-attachment"
 															command="cmd_zotero_newChildURLAttachment"
-														/>
-													</menupopup>
-												</toolbarbutton>
-												<toolbarbutton
-														id="zotero-tb-note-add" class="zotero-tb-button" tooltiptext="&zotero.toolbar.newNote;"
-														type="menu"
-														tabindex="-1"
-														wantdropmarker="true">
-													<menupopup onpopupshowing="ZoteroPane.updateNewNoteMenu(event, this)">
-														<menuitem
-															data-l10n-id="menu-new-standalone-note"
-															command="cmd_zotero_newStandaloneNote"
-														/>
-														<menuitem
-															data-l10n-id="menu-new-item-note"
-															command="cmd_zotero_newChildNote"
 														/>
 													</menupopup>
 												</toolbarbutton>

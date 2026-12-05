@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "duplicates": [
+    {
+      "key": "bibliography-locale-label",
+      "dtd": 1,
+      "ftl": 2
+    },
+    {
+      "key": "bibliography-style-label",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "general-and",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-back",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-black",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-blue",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-cancel",
+      "dtd": 1,
+      "ftl": 2
+    },
+    {
+      "key": "general-clear",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-close",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "general-continue",
+      "ftl": 2
+    },
+    {
+      "key": "general-copy",
+      "ftl": 2
+    },
+    {
+      "key": "general-delete",
+      "dtd": 1,
+      "ftl": 2
+    },
+    {
+      "key": "general-edit",
+      "dtd": 1,
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-error",
+      "ftl": 2
+    },
+    {
+      "key": "general-gray",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-green",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-insert",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-loading",
+      "dtd": 1,
+      "ftl": 2
+    },
+    {
+      "key": "general-magenta",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-maroon",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-moreinformation",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "general-no",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "general-orange",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-print",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-purple",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-red",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-remove",
+      "ftl": 2
+    },
+    {
+      "key": "general-reset",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-restartapp",
+      "ftl": 2
+    },
+    {
+      "key": "general-save",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-teal",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-update",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-violet",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-warning",
+      "ftl": 2
+    },
+    {
+      "key": "general-yellow",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "general-yes",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "import-importing",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "import-source-file",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "import-source-folder",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "integration-prefs-automaticcitationupdates-description",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "integration-prefs-displayas-label",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "integration-prefs-exportdocument",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "licenses-cc-by",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "licenses-cc-by-nc",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "licenses-cc-by-nc-nd",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "licenses-cc-by-nc-sa",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "licenses-cc-by-nd",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "licenses-cc-by-sa",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-paginated",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-scrolled",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-splithorizontally",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-splitvertically",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoomauto",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoomin",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoomout",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoompageheight",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoompagewidth",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "pdfreader-zoomreset",
+      "dtd": 1,
+      "properties": 1
+    },
+    {
+      "key": "publications-include-checkbox-files",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-include-checkbox-notes",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-intro",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-intro-authorship",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "publications-intro-authorship-files",
+      "ftl": 1,
+      "properties": 1
+    },
+    {
+      "key": "publications-sharing-cc",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-sharing-cc0",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-sharing-prompt",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-sharing-reserved",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "publications-sharing-text",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "rtfscan-intropage-description",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "rtfscan-intropage-description2",
+      "dtd": 1,
+      "ftl": 1
+    },
+    {
+      "key": "rtfscan-scanpage-description",
+      "dtd": 1,
+      "ftl": 1
+    }
+  ]
+}
