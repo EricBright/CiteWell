@@ -15,13 +15,13 @@ push target. The product branch may diverge without limit.
 
 ## Current state 2026-12-06
 
-**Owner review pending.** A staged build from `73d1aab6b` is running at
-`app/staging/Zotero_linux-x86_64` for the New Record panel review. No release has been cut since
-`v2026.12.05.001`; the release follows owner approval, a final full gate and a version bump.
+**Release:** `v2026.12.06.000` is live from `d36cfb84e`; `version` is `2026.12.06.SOURCE`. The
+AppImage has 101 files, 116,312,568 bytes and SHA-256
+`fce59f2bafae39f0f592afa6ee45f58d4e36388ca4701874bf97ca1775c281fc`; zsync SHA-1
+`e6472ffc04da3f7518f6dd4c5a3247e78ad6d44b`. Embedded version:
+`2026.12.06.000.SOURCE.d36cfb84e`.
 
-**Release:** `v2026.12.05.001` is live from `490050b3d`; `version` is `2026.12.05.SOURCE`.
-
-**Gates:** strict full suite **2807/2807** (`20261206T182716Z-full`), lint floor **780** across 369
+**Gates:** strict full suite **2807/2807** (`20261206T184600Z-full`), lint floor **780** across 369
 files, typecheck, contract and build. `test/known-failures.txt` is empty.
 
 **R12 is done.** The invalid-DOI test is isolated, the batch-edit entry is retired, and both
