@@ -39,12 +39,11 @@ Completed outcomes, kept for context.
 | R42 | Menu stability: shared commands stay visible, unavailable actions are disabled ([plan](docs/r42-menu-unification.md)) | **Done 2026-12-02.** One snapshot/capability/command model for the item context menu and sidebar locate menu; truth-table, DOM, runtime and visual checks passed; full suite 2768/2768 with `CI=1 -r 2` | Switching library, note, settings and browse tabs leaves shared commands visible; unavailable actions are disabled; the R42 command matrix and runtime menu tests pass |
 | R43 | Keyboard and accessibility pass: shortcuts, access keys, focus, Orca ([plan](docs/r43-keyboard-accessibility.md)) | **Done 2026-12-03; merged.** Phase 1 (KDE profile, full-sequence registry/editor, final key map), Phase 2 (native F10/Alt menubar, focus marker, empty-library trap, dialog focus, Settings access key), the top-level access-key audit and the browser/menu context matrix are implemented. A forced high-contrast screenshot and optional high-frequency menu keys remain; the full Orca checklist is deferred |
 | R44 | Row-shading visual experiment | **Done 2026-12-05.** The list already carries the `_item-tree.scss` `odd`/`even` row stripe. Light and dark captures show it is legible and does not compete with selection; keep it and record the HIG item as resolved |
+| R12 | Test coverage for the changed behaviour | **Done 2026-12-06.** Strict full suite **2799/2799**; `known-failures.txt` is empty; the invalid-DOI test is isolated; the batch-edit entry is retired; `protocolHandlerTest` is 4/4 with failing-before tests for both error paths. No random-order audit; the strict suite is the standing guard |
 
 ## Next
 
-| ID | Outcome | Why now | Exit criterion |
-|---|---|---|---|
-| R12 | Test coverage for the changed behaviour | The removals and the notes model have landed; coverage now means the remaining order-dependent suites and every future behaviour change | New behaviour has failing-before, passing-after tests |
+Nothing queued. R6 is the active outcome; R45 is the next HIG decision.
 
 ## Later
 

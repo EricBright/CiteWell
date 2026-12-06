@@ -13,7 +13,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/why-citewell.md` | deciding whether CiteWell fits | Full selling points and trade-offs |
 | `roadmap.md` | choosing what to work on | Now / Next / Later, not-doing, exit criteria |
 | `docs/status.md` | resuming after a break | Current state, next work, pitfalls |
-| `docs/status-history.md` | wanting an older handoff | Dated snapshots before 2026-12-06 |
+| `docs/status-history.md` | wanting an older handoff | Dated snapshots through 2026-12-06 |
 
 ### Working in the repository
 

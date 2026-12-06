@@ -1,6 +1,38 @@
 # Status history
 
-Dated handoffs before 2026-12-06, kept for context. The current state is in [status.md](status.md).
+Dated handoffs through 2026-12-06, kept for context. The current state is in [status.md](status.md).
+
+## Handoff 2026-12-06 (type checking, R12 closure, strict gate)
+
+**Type checking.** `tsconfig.typecheck.json` sets `checkJs: false`; nine first-party ESM modules
+opt in with `// @ts-check`. The vendored Gecko declarations supply DOM and XPCOM types; no
+`zotero-types` dependency was added. The `typecheck` fast gate uses TypeScript 7.0.2. Its first run
+found two real defects in `ZoteroProtocolHandler.mjs`: a zero-argument error callback that used
+`e`, and an invalid-ZotFile-URL log that used an undeclared `url` instead of `uri.spec`. Both were
+fixed; the duplicate `noquit` key was removed. D76 records the checker-versus-compiler boundary.
+
+**Ratchet.** `repo-guard` compares `HEAD` or a commit range with the staged tree. A first-party
+`.mjs` that loses `// @ts-check`, including through a rename, fails the contract gate. Deleting a
+checked file is a visible change and is allowed. Unit tests are 7/7; a direct removal and a rename
+were both shown to fail, and the restored tree passed.
+
+**R12.** The invalid-DOI test tabbed from an unchanged DOI, so no `modify` event was emitted; the
+first save then replaced the item-box DOM and left the test holding a stale field; the notifier
+also fires before the save commits. The test now changes the DOI, registers the waiter before
+tabbing, re-queries after the re-render, waits for the transaction, and moves focus out before
+teardown. `itemPaneTest` is 74/74. The batch-edit entry was retired after passing isolated,
+`itemPaneTest` and a full run. `test/known-failures.txt` is empty. `protocolHandlerTest` is 4/4:
+the invalid-ZotFile-URL path warns instead of throwing, and a report-generation failure writes the
+error fallback. Both tests fail with the old code restored. Strict full suite **2799/2799**. No
+random-order or per-file isolation audit was run; the strict suite is the standing guard.
+
+**Docs.** `status.md` was reduced from 3,226 words to current state; the 2026-12-05 and 2026-12-01
+handoffs moved here; [type-checking.md](type-checking.md) holds the operational detail. The
+failure-triage document is historical.
+
+**Commits.** `a8d4c8c52` type-check gate; `2c80c3861` docs split; `71b65cc1d` invalid-DOI
+isolation; `10731f7ce` strict known-failures; `56de98d3a` invalid-URL test; `4055bf834` handoff
+refresh; `2632eb961` type-check ratchet; `db7d7d0f9` report-error test.
 
 ## Handoff 2026-12-05 (security, cleanup and lint release)
 
