@@ -7,8 +7,8 @@
 //! Rust-first language policy (D4, D12, D38).
 //!
 //! It rejects staged changes that would reintroduce a package manager or a
-//! tracked dependency tree, and it checks that the repository's npm
-//! configuration stays fail-closed.
+//! tracked dependency tree, checks that the repository's npm configuration
+//! stays fail-closed, and keeps the opt-in type-check ratchet from shrinking.
 //!
 //! Usage, from the repository root:
 //!
@@ -57,6 +57,15 @@ fn main() -> ExitCode {
         Ok(lines) => lines,
         Err(error) => return fail(&error),
     };
+
+    let changes = match git_changes(&mode) {
+        Ok(changes) => changes,
+        Err(error) => return fail(&error),
+    };
+    match typecheck_ratchet(&mode, &changes) {
+        Ok(mut problems_now) => problems.append(&mut problems_now),
+        Err(error) => return fail(&error),
+    }
 
     for path in &changed {
         if (path == "package.json" || LOCKFILES.contains(&path.as_str()))
@@ -137,7 +146,7 @@ fn main() -> ExitCode {
         for problem in &problems {
             eprintln!("error: {problem}");
         }
-        eprintln!("repo-guard: {} problem(s); see D4/D12/D32", problems.len());
+        eprintln!("repo-guard: {} problem(s); see D4/D12/D32/D76", problems.len());
         ExitCode::FAILURE
     }
 }
@@ -259,13 +268,7 @@ fn package_scripts_only(mode: &Mode) -> Result<bool, String> {
     let (old_spec, new_spec) = match mode {
         Mode::Staged => ("HEAD:package.json".to_string(), ":package.json".to_string()),
         Mode::Range(range) => {
-            let (base, head) = if let Some((base, head)) = range.split_once("...") {
-                (base, head)
-            } else if let Some((base, head)) = range.split_once("..") {
-                (base, head)
-            } else {
-                return Err(format!("invalid range: {range}"));
-            };
+            let (base, head) = range_ends(range)?;
             (
                 format!("{base}:package.json"),
                 format!("{head}:package.json"),
@@ -289,6 +292,139 @@ fn git_show(spec: &str) -> Result<String, String> {
         ));
     }
     Ok(String::from_utf8_lossy(&output.stdout).to_string())
+}
+
+fn range_ends(range: &str) -> Result<(String, String), String> {
+    if let Some((base, head)) = range.split_once("...") {
+        Ok((base.to_string(), head.to_string()))
+    }
+    else if let Some((base, head)) = range.split_once("..") {
+        Ok((base.to_string(), head.to_string()))
+    }
+    else {
+        Err(format!("invalid range: {range}"))
+    }
+}
+
+struct Change {
+    old: Option<String>,
+    new: Option<String>,
+}
+
+/// Staged or range changes with rename detection, so a checked file that is
+/// renamed and loses its pragma is caught rather than treated as a new path.
+fn git_changes(mode: &Mode) -> Result<Vec<Change>, String> {
+    let args = match mode {
+        Mode::Staged => vec![
+            "diff",
+            "--cached",
+            "--name-status",
+            "-M",
+            "--diff-filter=ACMRD",
+        ],
+        Mode::Range(range) => vec![
+            "diff",
+            "--name-status",
+            "-M",
+            "--diff-filter=ACMRD",
+            range.as_str(),
+        ],
+    };
+    let output = Command::new("git")
+        .args(&args)
+        .output()
+        .map_err(|error| format!("could not run git: {error}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "git {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let mut changes = Vec::new();
+    for line in String::from_utf8_lossy(&output.stdout).lines() {
+        let fields: Vec<&str> = line.split('\t').collect();
+        if fields.len() < 2 {
+            continue;
+        }
+        let status = fields[0].chars().next().unwrap_or(' ');
+        let change = match status {
+            'A' => Change {
+                old: None,
+                new: Some(fields[1].to_string()),
+            },
+            'D' => Change {
+                old: Some(fields[1].to_string()),
+                new: None,
+            },
+            'R' | 'C' => Change {
+                old: Some(fields[1].to_string()),
+                new: fields.get(2).map(|path| path.to_string()),
+            },
+            _ => Change {
+                old: Some(fields[1].to_string()),
+                new: Some(fields[1].to_string()),
+            },
+        };
+        changes.push(change);
+    }
+    Ok(changes)
+}
+
+/// The type-check ratchet only grows. A checked first-party module that loses
+/// its pragma, including through a rename, would silently leave the gate.
+fn typecheck_ratchet(mode: &Mode, changes: &[Change]) -> Result<Vec<String>, String> {
+    let (old_prefix, new_prefix) = match mode {
+        Mode::Staged => ("HEAD:".to_string(), ":".to_string()),
+        Mode::Range(range) => {
+            let (base, head) = range_ends(range)?;
+            (format!("{base}:"), format!("{head}:"))
+        }
+    };
+    let mut problems = Vec::new();
+    for change in changes {
+        let Some(old_path) = &change.old else {
+            continue;
+        };
+        if !typechecked_path(old_path) {
+            continue;
+        }
+        let old = match git_show(&format!("{old_prefix}{old_path}")) {
+            Ok(text) => text,
+            Err(_) => continue,
+        };
+        if !has_typecheck(&old) {
+            continue;
+        }
+        // A deletion removes the file, not just the pragma; that is a visible change.
+        let Some(new_path) = &change.new else {
+            continue;
+        };
+        let new = git_show(&format!("{new_prefix}{new_path}"))?;
+        if !has_typecheck(&new) {
+            let label = if old_path == new_path {
+                old_path.clone()
+            }
+            else {
+                format!("{old_path} -> {new_path}")
+            };
+            problems.push(format!(
+                "{label}: lost @ts-check; the type-check ratchet only grows (D76)"
+            ));
+        }
+    }
+    Ok(problems)
+}
+
+fn typechecked_path(path: &str) -> bool {
+    path.starts_with("chrome/content/zotero/")
+        && path.ends_with(".mjs")
+        && !path.starts_with("chrome/content/zotero/xpcom/translate/")
+        && !path.starts_with("chrome/content/zotero/xpcom/utilities/")
+}
+
+fn has_typecheck(text: &str) -> bool {
+    text.lines().any(|line| line.trim() == "// @ts-check")
 }
 
 fn outside_scripts(text: &str) -> String {
@@ -407,5 +543,23 @@ mod tests {
             "offline=false\nregistry=https://registry.npmjs.org/\nignore-scripts=true\n"
         ));
         assert!(!npm_config_is_fail_closed("offline=true\n"));
+    }
+
+    #[test]
+    fn typecheck_pragma_is_detected() {
+        assert!(has_typecheck("// @ts-check\n"));
+        assert!(has_typecheck("  // @ts-check\n"));
+        assert!(!has_typecheck("// @ts-checked\n"));
+        assert!(!has_typecheck("const x = 1;\n"));
+    }
+
+    #[test]
+    fn typecheck_scope_is_first_party_mjs() {
+        assert!(typechecked_path("chrome/content/zotero/x.mjs"));
+        assert!(typechecked_path("chrome/content/zotero/elements/x.mjs"));
+        assert!(!typechecked_path("chrome/content/zotero/x.js"));
+        assert!(!typechecked_path("chrome/content/zotero/xpcom/translate/x.mjs"));
+        assert!(!typechecked_path("chrome/content/zotero/xpcom/utilities/x.mjs"));
+        assert!(!typechecked_path("resource/vs/x.mjs"));
     }
 }

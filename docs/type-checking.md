@@ -48,6 +48,13 @@ A new `.mjs` file should be written with `@ts-check` and JSDoc where inference i
 `.js` file is not covered because classic scripts share one window global, and a project-wide check
 reports duplicate top-level declarations.
 
+## The ratchet
+
+`repo-guard` compares the staged index, or a commit range, with its base. If a first-party `.mjs`
+that had `// @ts-check` loses it, the contract gate fails. Renames are compared as old path to new
+path, so moving a checked file and dropping its pragma is also caught. Deleting the file is a
+visible change, not a silent loss, and is allowed.
+
 ## What it caught
 
 The first run found two undeclared identifiers in `ZoteroProtocolHandler.mjs`, both on error paths

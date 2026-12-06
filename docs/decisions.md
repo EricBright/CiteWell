@@ -1821,5 +1821,8 @@ build, and this record does not reopen that decision.
 - **Rejected: requiring `@ts-check` on every touched legacy file.** On files of this size that
   turns a one-line edit into a thousand-error cleanup. A diff-scoped ratchet is the future option
   if classic scripts need coverage; it is not part of this gate.
+- **The ratchet is enforced in git, not by a manifest.** `repo-guard` compares the base with the
+  staged tree or range. A first-party `.mjs` that loses `// @ts-check`, including through a rename,
+  fails the contract gate. Deleting a checked file is a visible change and is allowed.
 
 Operational details and limits: [type-checking.md](type-checking.md).

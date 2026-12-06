@@ -26,7 +26,8 @@ files), typecheck, contract, build and the full nested suite. The strict full ga
 **Done this cycle:** R43 keyboard/accessibility (native Wayland; full Orca deferred), R44 row
 shading (keep), toolbar IA, English record/reference vocabulary, upstream 10.0.10 security sync,
 citeproc-rs removal, localization duplicate-key guard, first-party risk lint sweep, the
-invalid-DOI test isolation fix, and a protocol-handler regression test for invalid ZotFile URLs.
+invalid-DOI test isolation fix, a protocol-handler regression test for invalid ZotFile URLs, and
+the enforced type-check ratchet.
 
 **Open:** R12 test trust, R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a
 forced high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL
@@ -38,8 +39,9 @@ rerun.
 first-party ESM only. `checkJs` is off, so a module opts in with `// @ts-check`; nine modules are
 annotated and clean. The vendored `types/gecko/` declarations supply DOM and XPCOM types, so no
 `zotero-types` dependency was added. `gates.toml` now carries the `typecheck` gate (TypeScript
-7.0.2 tested) and protects `tsconfig.typecheck.json`. This is a checker, not a compiler in the
-build; D42 stands and D76 records the distinction.
+7.0.2 tested) and protects `tsconfig.typecheck.json`. `repo-guard` now fails if a checked
+first-party module loses `@ts-check`, including through a rename; there is no manifest to keep in
+sync. This is a checker, not a compiler in the build; D42 stands and D76 records the distinction.
 
 The first run found two real defects in `ZoteroProtocolHandler.mjs`, both on error paths that
 oxlint could not see. The `getAsyncInputStream` error callback declared no `e`, so
