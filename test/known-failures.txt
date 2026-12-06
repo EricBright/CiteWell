@@ -1,7 +1,2 @@
 # Full-suite failures accepted by the runner only with -k.
-# Removed 2026-11-30 after the audit:
-#   should select an unselected draggable row on click   (passes isolated and after drag guards)
-#   should trigger add events before modify events        (passes isolated)
-# Inherited order-dependent flake: passes alone and in itemPaneTest, but timed out once in the
-# full suite after the batch-edit focus tests. Re-audit if it fails outside the full run.
-should undo and redo a batch field edit
+# None as of 2026-12-06. Any full-run failure is unexpected; fix it or add an entry with evidence.

@@ -29,8 +29,8 @@ citeproc-rs removal, localization duplicate-key guard, first-party risk lint swe
 invalid-DOI test isolation fix.
 
 **Open:** R12 test trust, R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a
-forced high-contrast capture, optional high-frequency menu keys, an optional real-SIGKILL rerun,
-and a batch-edit flake re-audit.
+forced high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL
+rerun.
 
 ## Type-check pilot 2026-12-06
 
@@ -52,14 +52,12 @@ checked. Do not annotate a legacy file that still has dependency noise. Fast gat
 **780/780**, typecheck **0**, contract and build pass. The full gate passed at **2797/2797**. See
 [type-checking.md](type-checking.md).
 
-**Known failures.** One entry remains, documented in
-[failure-triage.md](failure-triage.md): the batch-edit focus flake. It passes isolated and in
-`itemPaneTest` 74/74, but timed out once in a full run and is still accepted by `-k`.
-
-The invalid-DOI focus test was fixed on 2026-12-06. It now changes the DOI so blur actually saves,
-registers the notifier waiter before tabbing, re-queries the field after the item-box re-render,
-waits for the save transaction, and moves focus out before teardown. It passes isolated and
-`itemPaneTest` **74/74**, so its known-failure entry is gone.
+**Known failures.** None. `test/known-failures.txt` is empty as of 2026-12-06, so `-k` accepts no
+full-run failure. The invalid-DOI test was fixed by changing the DOI so blur saves, registering the
+waiter before tabbing, re-querying after the item-box re-render, and waiting for the save
+transaction. The batch-edit entry also passed isolated, `itemPaneTest` 74/74 and the prior full
+run, so it was retired. A recurring flake should be fixed or re-listed with evidence, not accepted
+silently.
 
 **Fresh-session gotchas.**
 - The agent API is v2 and `item.update` without `ifMatch` is now a 400. Any old script or note
@@ -78,7 +76,6 @@ waits for the save transaction, and moves focus out before teardown. It passes i
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
-4. Re-audit the batch-edit entry only if it fails outside a full-suite run.
 
 See [failure-triage.md](failure-triage.md) for the triage history and [roadmap.md](../roadmap.md)
 for the remaining outcomes.
