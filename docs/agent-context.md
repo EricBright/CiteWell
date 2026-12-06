@@ -5,8 +5,8 @@ needs before touching code.
 
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`; release
 `v2026.12.05.001` was cut from `490050b3d`, and `version` is `2026.12.05.SOURCE` between releases.
-The branch carries the security/cleanup pass and a JavaScript type-check pilot (D76). Current
-state and pitfalls: [status.md](status.md).
+The branch carries the security/cleanup pass, a JavaScript type-check pilot (D76) and the New
+Record creation panel (D77). Current state and pitfalls: [status.md](status.md).
 
 ## Commands
 

@@ -1826,3 +1826,37 @@ build, and this record does not reopen that decision.
   fails the contract gate. Deleting a checked file is a visible change and is allowed.
 
 Operational details and limits: [type-checking.md](type-checking.md).
+
+## D77 — New Record is a data-driven creation panel
+
+**Date:** 2026-12-06 · **Status:** accepted · **Reversible:** yes, by restoring the menu
+
+The toolbar's separate `New Record` menu and `Add Record(s) by Identifier` button are replaced by
+one `New Record` button that opens a XUL panel: an identifier field, stand-alone note/file/link
+actions, and two grids of record types. The panel is adaptive; CSS caps its width and height and
+uses an auto-fit grid, so it fits the window without JavaScript measurement.
+
+- **One source of truth for the common set.** `COMMON_TYPE_NAMES` in existing `zoteroPane.js` is
+  the ordered eight-type list. `getNewRecordTypeGroups()` is a pure helper over
+  `Zotero.ItemTypes.getTypes()`: common follows the list, more is every visible type minus common,
+  hidden and duplicates, locale-collated. The renderer consumes the descriptors and hardcodes no
+  type names or positions.
+- **Cheap future changes.** Reordering or promoting a type is one list edit; demoting is deleting
+  one line; a new item type appears in More automatically. An integration test checks that every
+  common name still resolves and every visible type appears exactly once; fixture tests cover
+  order, dedupe, hidden filtering and a new/custom type.
+- **No new JavaScript module.** The helper and renderer live in existing `zoteroPane.js`; the
+  markup is XHTML, the layout SCSS, and the strings in the app-owned Fluent files. This stays inside
+  D12's UI exemption.
+- **Reuse the lookup logic, not the lookup panel.** `Zotero_Lookup.addItemsFromIdentifier()` is
+  reused. The old lookup panel's DOM and focus/panel methods are removed; it was purpose-built for
+  a single textarea and progress display, not a type grid.
+- **Rejected: a grid inside the native menu.** Native `menupopup`s cannot host a text field or a
+  four-column grid. A native menu remains the better widget for a simple command list, but not for
+  this creation surface.
+- **Rejected: reusing `_primaryTypeNames` or the MRU as the common list.** `_primaryTypeNames` is
+  five types and also feeds the existing item-type menu; `newItemTypeMRU` is capped at five and
+  changes with use. Neither can express the eight deliberate common types.
+- **Rejected: JavaScript measurement now.** CSS `min()`/`max-height` and auto-fit are enough; a
+  ResizeObserver would add toolbar coupling and timing state without a first-pass benefit. If the
+  native panel's viewport units prove unreliable, add a size-only fallback later.

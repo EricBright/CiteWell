@@ -15,6 +15,10 @@ push target. The product branch may diverge without limit.
 
 ## Current state 2026-12-06
 
+**Owner review pending.** A staged build from `73d1aab6b` is running at
+`app/staging/Zotero_linux-x86_64` for the New Record panel review. No release has been cut since
+`v2026.12.05.001`; the release follows owner approval, a final full gate and a version bump.
+
 **Release:** `v2026.12.05.001` is live from `490050b3d`; `version` is `2026.12.05.SOURCE`.
 
 **Gates:** strict full suite **2807/2807** (`20261206T182716Z-full`), lint floor **780** across 369
