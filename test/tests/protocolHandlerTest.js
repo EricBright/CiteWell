@@ -47,4 +47,31 @@ describe("Protocol Handler", function () {
 			await waitForItemSelect([item1, item2]);
 		});
 	});
+
+	describe("zotero://open-pdf", function () {
+		it("should warn instead of throwing for an invalid ZotFile URL", async function () {
+			var handler = Services.io.getProtocolHandler('zotero').wrappedJSObject;
+			var uri = Services.io.newURI('zotero://open-pdf/not-a-library-key/1', null, null);
+			var warnings = [];
+			var originalWarn = Zotero.warn;
+			var originalParseParams = Zotero.API.parseParams;
+			var originalGetResults = Zotero.API.getResultsFromParams;
+
+			Zotero.warn = message => warnings.push(String(message));
+			// Isolate the invalid-URL branch from the database lookup that follows it.
+			Zotero.API.parseParams = () => {};
+			Zotero.API.getResultsFromParams = async () => [];
+
+			try {
+				await handler._extensions['zotero://open-pdf'].doAction(uri);
+			}
+			finally {
+				Zotero.warn = originalWarn;
+				Zotero.API.parseParams = originalParseParams;
+				Zotero.API.getResultsFromParams = originalGetResults;
+			}
+
+			assert.include(warnings, `Invalid URL ${uri.spec}`);
+		});
+	});
 });
