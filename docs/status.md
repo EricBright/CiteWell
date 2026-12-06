@@ -20,13 +20,13 @@ push target. The product branch may diverge without limit.
 `version` is `2026.12.05.SOURCE`.
 
 **Branch and gates:** `citewell` is pushed. The adopted profile covers lint (floor **780**, 369
-files), typecheck, contract, build and the full nested suite. The full gate reached **2797/2797**
-on 2026-12-05 and again on 2026-12-06 (`20261206T145605Z-full`).
+files), typecheck, contract, build and the full nested suite. The strict full gate is
+**2798/2798** on 2026-12-06 (`20261206T160825Z-full`); the previous run was 2797/2797.
 
 **Done this cycle:** R43 keyboard/accessibility (native Wayland; full Orca deferred), R44 row
 shading (keep), toolbar IA, English record/reference vocabulary, upstream 10.0.10 security sync,
-citeproc-rs removal, localization duplicate-key guard, first-party risk lint sweep, and the
-invalid-DOI test isolation fix.
+citeproc-rs removal, localization duplicate-key guard, first-party risk lint sweep, the
+invalid-DOI test isolation fix, and a protocol-handler regression test for invalid ZotFile URLs.
 
 **Open:** R12 test trust, R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a
 forced high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL
@@ -49,7 +49,7 @@ branch logged an undeclared `url` instead of `uri.spec`. Both are fixed, and the
 
 Limits: classic `.js` files, the `translate`/`utilities` submodules and Zotero API calls are not
 checked. Do not annotate a legacy file that still has dependency noise. Fast gate: lint
-**780/780**, typecheck **0**, contract and build pass. The full gate passed at **2797/2797**. See
+**780/780**, typecheck **0**, contract and build pass. The full gate passed at **2798/2798**. See
 [type-checking.md](type-checking.md).
 
 **Known failures.** None. `test/known-failures.txt` is empty as of 2026-12-06, so `-k` accepts no
@@ -72,7 +72,8 @@ silently.
 
 **Next, in order.**
 
-1. R12 is the next roadmap outcome. R45 is the remaining HIG decision.
+1. R12 is the next roadmap outcome: the suite is strict, and the remaining uncovered change is
+   the `getAsyncInputStream` error callback (`e`). R45 is the remaining HIG decision.
 2. Screenshots and README polish.
 3. Phase 3's duplicate-note fix is in (`importTest` 23/23); a real SIGKILL rerun after the token
    fix is optional evidence, not required for the fix. No permanent SIGKILL harness.
