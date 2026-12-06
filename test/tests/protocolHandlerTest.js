@@ -5,6 +5,29 @@ function runHandler(url) {
 	return handler._extensions['zotero://' + extension].newChannel(uri);
 }
 
+function readChannel(channel) {
+	return new Promise(function (resolve, reject) {
+		var data = '';
+		var stream = Components.classes['@mozilla.org/scriptableinputstream;1']
+			.createInstance(Components.interfaces.nsIScriptableInputStream);
+		channel.asyncOpen({
+			onStartRequest() {},
+			onDataAvailable(request, inputStream, offset, count) {
+				stream.init(inputStream);
+				data += stream.read(count);
+			},
+			onStopRequest(request, status) {
+				if (Components.isSuccessCode(status)) {
+					resolve(data);
+				}
+				else {
+					reject(new Error('Channel failed with status ' + status));
+				}
+			}
+		}).catch(reject);
+	});
+}
+
 describe("Protocol Handler", function () {
 	var win;
 	var zp;
@@ -45,6 +68,31 @@ describe("Protocol Handler", function () {
 			var item3 = await createDataObject('item', { title: 'C' });
 			runHandler(`zotero://select/library/items?itemKey=${item1.key},${item2.key}`);
 			await waitForItemSelect([item1, item2]);
+		});
+	});
+
+	describe("zotero://report", function () {
+		it("should write the error fallback when report generation fails", async function () {
+			var item = await createDataObject('item', { title: 'Report item' });
+			var handler = Services.io.getProtocolHandler('zotero').wrappedJSObject;
+			var uri = Services.io.newURI(
+				`zotero://report/items/${item.libraryID}_${item.key}/html/report.html`,
+				null,
+				null
+			);
+			var original = Zotero.Report.HTML.listGenerator;
+			Zotero.Report.HTML.listGenerator = function* () {
+				throw new Error('report generation failed');
+			};
+
+			try {
+				var data = await readChannel(handler._extensions['zotero://report'].newChannel(uri, null));
+			}
+			finally {
+				Zotero.Report.HTML.listGenerator = original;
+			}
+
+			assert.include(data, 'Error generating report');
 		});
 	});
 
