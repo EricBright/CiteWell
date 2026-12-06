@@ -17,7 +17,7 @@ push target. The product branch may diverge without limit.
 
 **Release:** `v2026.12.05.001` is live from `490050b3d`; `version` is `2026.12.05.SOURCE`.
 
-**Gates:** strict full suite **2799/2799** (`20261206T163728Z-full`), lint floor **780** across 369
+**Gates:** strict full suite **2807/2807** (`20261206T182716Z-full`), lint floor **780** across 369
 files, typecheck, contract and build. `test/known-failures.txt` is empty.
 
 **R12 is done.** The invalid-DOI test is isolated, the batch-edit entry is retired, and both
@@ -26,6 +26,12 @@ suite is the standing guard.
 
 **Type checking:** opt-in first-party ESM only; nine modules are checked. `repo-guard` enforces
 the ratchet. See [type-checking.md](type-checking.md).
+
+**New Record panel (2026-12-06).** New Record is one toolbar button opening a panel with identifier
+lookup, standalone note/file/link actions, and common/more type grids. `COMMON_TYPE_NAMES` and
+`getNewRecordTypeGroups()` live in `zoteroPane.js`; reordering or promoting a type is one data edit,
+and a new type appears in More automatically. `zoteroPaneTest` covers ordering, dedupe, hidden and
+custom types, focus/Escape, identifier add, and adaptive layout. UI copy and localization pass.
 
 **Open:** R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a forced
 high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL rerun.
