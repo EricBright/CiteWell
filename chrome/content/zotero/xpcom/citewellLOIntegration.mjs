@@ -10,6 +10,8 @@
     as transaction-0 events; everything else is request/response.
 */
 
+// @ts-check
+
 const { Zotero } = ChromeUtils.importESModule("chrome://zotero/content/zotero.mjs");
 
 const PROTOCOL = 1;

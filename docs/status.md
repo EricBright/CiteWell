@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-05 · branch `citewell` (release 2026.12.05.001; source reopened) ·
+Last updated 2026-12-06 · branch `citewell` (release 2026.12.05.001; source reopened) ·
 companion to [roadmap.md](../roadmap.md) and [decisions.md](decisions.md), which hold the plan and
 the *why*. This page holds only what a fresh session needs to start without re-deriving it.
 
@@ -13,7 +13,27 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current handoff 2026-12-05 (security, cleanup and lint release)
+## Current handoff 2026-12-06 (JavaScript type-check pilot)
+
+**Type checking is now a fast gate.** `tsconfig.typecheck.json` runs `tsc --noEmit` over
+first-party ESM only. `checkJs` is off, so a module opts in with `// @ts-check`; nine modules are
+annotated and clean. The vendored `types/gecko/` declarations supply DOM and XPCOM types, so no
+`zotero-types` dependency was added. `gates.toml` now carries the `typecheck` gate (TypeScript
+7.0.2 tested) and protects `tsconfig.typecheck.json`. This is a checker, not a compiler in the
+build; D42 stands and D76 records the distinction.
+
+The first run found two real defects in `ZoteroProtocolHandler.mjs`, both on error paths that
+oxlint could not see. The `getAsyncInputStream` error callback declared no `e`, so
+`Zotero.logError(e)` would throw instead of reporting the original error; the invalid-ZotFile-URL
+branch logged an undeclared `url` instead of `uri.spec`. Both are fixed, and the duplicate
+`noquit` key in `modules/commandLineOptions.mjs` was removed.
+
+Limits: classic `.js` files, the `translate`/`utilities` submodules and Zotero API calls are not
+checked. Do not annotate a legacy file that still has dependency noise. Fast gate on this tree:
+lint **780/780**, typecheck **0**, contract and build pass. The full gate is the handoff step
+before pushing. See [type-checking.md](type-checking.md).
+
+## Handoff 2026-12-05 (security, cleanup and lint release)
 
 **Branch:** `citewell` holds the 2026-12-05 work plus the adopted quality-gate profile. R43 merged
 at `c42e4e72b`; the English record vocabulary merged at `156d13932`; release

@@ -14,7 +14,6 @@ export var TestOptions = {
 	tests: false,
 	noquit: false,
 	makeTestData: false,
-	noquit: false,
 	runTests: false,
 	bail: false,
 	startAt: false,

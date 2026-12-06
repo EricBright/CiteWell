@@ -1,3 +1,5 @@
+// @ts-check
+
 Services.scriptloader.loadSubScript("chrome://zotero/content/include.js");
 
 export class Zotero_Import_Folder {

@@ -1,3 +1,5 @@
+// @ts-check
+
 export class ExternalLinkHandlerChild extends JSWindowActorChild {
 	async handleEvent(event) {
 		switch (event.type) {

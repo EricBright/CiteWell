@@ -23,6 +23,8 @@
     ***** END LICENSE BLOCK *****
 */
 
+// @ts-check
+
 /**
  * Get the collapsed state of an <item-pane> or <context-pane>.
  *

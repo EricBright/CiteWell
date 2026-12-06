@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": false,
+    "noImplicitAny": false,
+    "types": ["gecko"],
+    "typeRoots": ["./types"],
+    "paths": {
+      "chrome://zotero/content/*": ["./chrome/content/zotero/*"]
+    }
+  },
+  "include": ["chrome/content/zotero/**/*.mjs"],
+  "exclude": [
+    "chrome/content/zotero/xpcom/translate/**",
+    "chrome/content/zotero/xpcom/utilities/**"
+  ]
+}

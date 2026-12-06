@@ -1793,3 +1793,33 @@ and users who enabled the hidden preference hit errors.
   smaller and there is no hidden second engine to mistake for a supported path.
 - **Docs corrected.** [rust.md](rust.md) no longer presents citeproc-rs as a precedent; the CSL
   validator remains the live Rust/WASM example.
+
+## D76 — Type-check JavaScript in place; do not convert to TypeScript
+
+**Date:** 2026-12-06 · **Status:** accepted · **Reversible:** yes, by removing the config and pragmas
+
+`tsc --noEmit` is a fast gate. The application stays JavaScript; there is no TypeScript build step,
+no `.ts` source migration and no compiler in the release path. D42 rejected a compiler in the UI
+build, and this record does not reopen that decision.
+
+- **The checker found real defects.** A one-off run over `ZoteroProtocolHandler.mjs` found two
+  undeclared identifiers on error paths: an error callback that used `e` without declaring it, and
+  an invalid-URL log that interpolated an undeclared `url`. Both would throw `ReferenceError` and
+  hide the original failure. Oxlint's rule set cannot see either.
+- **The scope is opt-in.** `tsconfig.typecheck.json` has `checkJs: false`; a first-party ESM file is
+  checked only when it starts with `// @ts-check`. Nine modules are annotated and clean. New ESM
+  code should opt in; a legacy file is added only when the whole file is clean.
+- **No new type dependency.** The vendored Mozilla Gecko declarations in `types/gecko/` cover DOM
+  and XPCOM. `zotero-types` is plugin-oriented, still leaves CiteWell-only members undeclared, and
+  would add a dependency for an incomplete model.
+- **Rejected: whole-repo `checkJs`.** A wholesale run reports about 950 diagnostics in
+  `zoteroPane.js` and 1,130 in `xpcom/data/item.js`, mostly missing Zotero globals. That is not a
+  defect list; it is a missing type model.
+- **Rejected: converting to TypeScript.** The upstream codebase has never converted, the migration
+  is mechanical at scale, and it would make every future reference update harder without changing
+  runtime behavior.
+- **Rejected: requiring `@ts-check` on every touched legacy file.** On files of this size that
+  turns a one-line edit into a thousand-error cleanup. A diff-scoped ratchet is the future option
+  if classic scripts need coverage; it is not part of this gate.
+
+Operational details and limits: [type-checking.md](type-checking.md).

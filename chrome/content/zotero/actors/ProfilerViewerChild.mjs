@@ -1,3 +1,5 @@
+// @ts-check
+
 export class ProfilerViewerChild extends JSWindowActorChild {
 	async handleEvent(event) {
 		if (event.type !== "click" || event.defaultPrevented) {

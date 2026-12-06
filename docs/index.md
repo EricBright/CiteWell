@@ -26,6 +26,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/sync.md` | relating CiteWell to upstream | Branch model; upstream is reference only |
 | `docs/decisions.md` | asking why something is | Decision records and dead ends |
 | `docs/plumbing.md` | planning post-R19 refactors | Agent manifest, file plumbing, rules |
+| `docs/type-checking.md` | editing JavaScript or adding a module | `tsc` opt-in, scope, limits |
 | `docs/failure-triage.md` | triaging a red suite | Known-failure classes, evidence and order |
 | `docs/data-hardening.md` | hardening the data layer | Connection ownership, fault injection, invariants; proposed |
 | `docs/naming.md` | touching a name, id, path, or URL | What is CiteWell, what must stay `zotero` |

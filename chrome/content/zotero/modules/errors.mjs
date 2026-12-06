@@ -1,3 +1,5 @@
+// @ts-check
+
 export const CanceledException = function (msg) {
 	this.message = msg;
 	this.stack = new Error().stack;

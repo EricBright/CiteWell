@@ -23,6 +23,8 @@
 	***** END LICENSE BLOCK *****
 */
 
+// @ts-check
+
 /**
  * Regular-expression source matching the body of a `quote`-delimited string: any run of
  * characters -- including newlines -- up to the closing quote. Backslashes are ordinary

@@ -6,7 +6,8 @@ needs before touching code.
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`. R43
 and the English record vocabulary are merged (merges `c42e4e72b` and `156d13932`); release
 **`v2026.12.05.001`** was cut from `490050b3d`. The version file is `2026.12.05.SOURCE` between
-releases. The branch also carries the 2026-12-05 security sync, citeproc-rs removal, lint cleanup and toolbar IA. Current
+releases. The branch also carries the 2026-12-05 security sync, citeproc-rs removal, lint cleanup and toolbar IA. A
+JavaScript type-check pilot is in place: only first-party ESM files with `// @ts-check` are checked (D76). Current
 state and pitfalls: [status.md](status.md).
 
 ## Commands
@@ -32,6 +33,7 @@ Gates:
 
 ```bash
 cargo run --quiet --manifest-path tools/docs-check/Cargo.toml
+tsc -p tsconfig.typecheck.json --pretty false
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-settings
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-agent
 cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-plumbing
@@ -60,6 +62,8 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localiza
   if another window takes focus.
 - Settings are data: change `resource/settings/panes.json`, run the validator, and regenerate the
   inventory with `xtask settings-docs`.
+- New ESM code should start with `// @ts-check`; legacy classic scripts are not swept in. See
+  [type-checking.md](type-checking.md).
 - Release procedure is in [packaging.md](packaging.md); the installed app lives outside the repo.
 
 ## Where to look

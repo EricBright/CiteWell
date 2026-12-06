@@ -530,7 +530,7 @@ export function ZoteroProtocolHandler() {
 						this.contentType = 'text/html';
 						return Zotero.Utilities.Internal.getAsyncInputStream(
 							Zotero.Report.HTML.listGenerator(items, combineChildItems, params.libraryID),
-							function () {
+							function (e) {
 								Zotero.logError(e);
 								return '<span style="color: red; font-weight: 600">Error generating report</span>';
 							}
@@ -804,7 +804,7 @@ export function ZoteroProtocolHandler() {
 			router.add(':id/:page', function () {
 				var lkh = Zotero.Items.parseLibraryKeyHash(params.id);
 				if (!lkh) {
-					Zotero.warn(`Invalid URL ${url}`);
+					Zotero.warn(`Invalid URL ${uri.spec}`);
 					return;
 				}
 				params.libraryID = lkh.libraryID || userLibraryID;

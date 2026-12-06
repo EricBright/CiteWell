@@ -1,3 +1,5 @@
+// @ts-check
+
 export class ProfilerViewerParent extends JSWindowActorParent {
 	async receiveMessage(message) {
 		switch (message.name) {
