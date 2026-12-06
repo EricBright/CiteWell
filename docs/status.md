@@ -25,8 +25,8 @@ on 2026-12-05 and again on 2026-12-06 (`20261206T145605Z-full`).
 
 **Done this cycle:** R43 keyboard/accessibility (native Wayland; full Orca deferred), R44 row
 shading (keep), toolbar IA, English record/reference vocabulary, upstream 10.0.10 security sync,
-citeproc-rs removal, localization duplicate-key guard, first-party risk lint sweep, and R12's
-first isolation fixes.
+citeproc-rs removal, localization duplicate-key guard, first-party risk lint sweep, and the
+invalid-DOI test isolation fix.
 
 **Open:** R12 test trust, R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a
 forced high-contrast capture, optional high-frequency menu keys, an optional real-SIGKILL rerun,
@@ -52,12 +52,14 @@ checked. Do not annotate a legacy file that still has dependency noise. Fast gat
 **780/780**, typecheck **0**, contract and build pass. The full gate passed at **2797/2797**. See
 [type-checking.md](type-checking.md).
 
-**Known failures.** Two entries remain, both documented in
-[failure-triage.md](failure-triage.md): the inherited invalid-DOI focus test (a test defect: it
-writes `editable-text.value` directly and waits for a `modify` event that never arrives) and the
-batch-edit focus flake (passes isolated and `itemPaneTest` 74/74; timed out once in a full run).
-Both passed the 2026-12-06 full run, but `-k` still accepts them, so a regression would be silent.
-Do not treat either as a product failure without new evidence.
+**Known failures.** One entry remains, documented in
+[failure-triage.md](failure-triage.md): the batch-edit focus flake. It passes isolated and in
+`itemPaneTest` 74/74, but timed out once in a full run and is still accepted by `-k`.
+
+The invalid-DOI focus test was fixed on 2026-12-06. It now changes the DOI so blur actually saves,
+registers the notifier waiter before tabbing, re-queries the field after the item-box re-render,
+waits for the save transaction, and moves focus out before teardown. It passes isolated and
+`itemPaneTest` **74/74**, so its known-failure entry is gone.
 
 **Fresh-session gotchas.**
 - The agent API is v2 and `item.update` without `ifMatch` is now a 400. Any old script or note

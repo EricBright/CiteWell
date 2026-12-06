@@ -697,22 +697,35 @@ describe("Item pane", function () {
 			doiField.focus();
 			assert.isTrue(doiField.contains(doc.activeElement));
 
+			// Change the value so blurring actually saves and emits modify.
+			doiField.value = '10.1000/182';
+
+			let modified = waitForItemEvent('modify');
 			Services.focus.moveFocus(win, doc.activeElement, Services.focus.MOVEFOCUS_FORWARD, 0);
-			await waitForItemEvent('modify');
+			await modified;
 
 			// The open-link button for DOI should be focused
 			assert.equal(doc.activeElement.id, 'itembox-field-DOI-link');
 
-			// Now set DOI to an invalid value and tab from it again
+			// The first save re-renders the item box, so re-query before the second edit.
+			doiField = itemBox.querySelector('#itembox-field-value-DOI');
 			doiField.focus();
 			doiField.value = '123';
 
+			modified = waitForItemEvent('modify');
 			Services.focus.moveFocus(win, doc.activeElement, Services.focus.MOVEFOCUS_FORWARD, 0);
-			await waitForItemEvent('modify')
+			await modified;
+			// The notifier fires before the save commits; wait for the transaction so the
+			// test doesn't leave an open connection at teardown.
+			await Zotero.DB.waitForTransaction();
 
 			// Focus should land on the citation key field
 			let citationKeyField = itemBox.querySelector('#itembox-field-value-citationKey');
 			assert.isTrue(citationKeyField.contains(doc.activeElement));
+
+			// Leave the editor before teardown, then let any blur-triggered save commit.
+			ZoteroPane.itemsView.focus();
+			await Zotero.DB.waitForTransaction();
 		});
 	});
 

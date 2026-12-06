@@ -2,10 +2,6 @@
 # Removed 2026-11-30 after the audit:
 #   should select an unselected draggable row on click   (passes isolated and after drag guards)
 #   should trigger add events before modify events        (passes isolated)
-# The next entry is an inherited test defect, not a product failure: it writes
-# editable-text.value directly and waits for a modify event that never arrives; focus ends in the
-# DOI editor's textarea. See docs/failure-triage.md.
-should not loose focus on Tab from invalid DOI
 # Inherited order-dependent flake: passes alone and in itemPaneTest, but timed out once in the
 # full suite after the batch-edit focus tests. Re-audit if it fails outside the full run.
 should undo and redo a batch field edit
