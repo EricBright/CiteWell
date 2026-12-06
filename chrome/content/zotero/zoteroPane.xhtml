@@ -120,7 +120,7 @@
 		<command id="cmd_zotero_rtfScan" oncommand="window.openDialog('chrome://zotero/content/rtfScan.xhtml', 'rtfScan', 'chrome,centerscreen')"/>
 		<command id="cmd_zotero_newCollection" oncommand="ZoteroPane_Local.newCollection(ZoteroPane_Local.getSelectedCollections()[0]?.key)"/>
 		<command id="cmd_zotero_newFeed_fromURL" oncommand="ZoteroPane_Local.newFeedFromURL()"/>
-		<command id="cmd_zotero_addByIdentifier" oncommand="Zotero_Lookup.showPanel()"/>
+		<command id="cmd_zotero_addByIdentifier" oncommand="ZoteroPane.showNewRecordPanel(document.getElementById('zotero-tb-add'))"/>
 		<command id="cmd_zotero_newBrowseTab" oncommand="Zotero_BrowseTab.open()"/>
 		<command id="cmd_zotero_newStandaloneFileAttachment" oncommand="ZoteroPane.addAttachmentFromDialog()"/>
 		<command id="cmd_zotero_newStandaloneLinkedFileAttachment" oncommand="ZoteroPane.addAttachmentFromDialog(true)"/>
@@ -1186,62 +1186,46 @@
 														tabindex="-1"
 														label="&zotero.toolbar.newItem.label;"
 														tooltiptext="&zotero.toolbar.newItem.label;"
-														type="menu"
+														type="button"
 														wantdropmarker="true"
-														onmousedown="if (this.disabled) { event.preventDefault(); return; }">
-													<menupopup onpopupshowing="ZoteroPane_Local.updateNewItemTypes()">
-														<menuseparator id="zotero-tb-add-types-end"/>
-														<menuitem
-															data-l10n-id="menu-new-standalone-note"
-															command="cmd_zotero_newStandaloneNote"
-														/>
-														<menuitem
-															data-l10n-id="menu-add-standalone-file-attachment"
-															command="cmd_zotero_newStandaloneFileAttachment"
-														/>
-														<menuitem
-															data-l10n-id="menu-add-standalone-linked-file-attachment"
-															command="cmd_zotero_newStandaloneLinkedFileAttachment"
-														/>
-													</menupopup>
+														aria-haspopup="true"
+														aria-expanded="false"
+														oncommand="ZoteroPane.showNewRecordPanel(this)">
 												</toolbarbutton>
-												
-												<toolbarbutton
-													id="zotero-tb-lookup"
-													tabindex="-1"
-													class="zotero-tb-button"
-													tooltiptext="&zotero.toolbar.lookup.label;"
-													type="panel"
-													onmousedown="Zotero_Lookup.handleToolbarButtonMouseDown(event)"
-												/>
-												
-												<panel id="zotero-lookup-panel" type="arrow" animate="false"
-														noautohide="true"
-														onpopupshown="Zotero_Lookup.onShown(event)"
-														onpopuphidden="Zotero_Lookup.onHidden(event)"
-														onfocusout="Zotero_Lookup.onFocusOut(event)"
-												>
-													<vbox>
-														<label control="zotero-lookup-textbox">&zotero.lookup.description;</label>
-														<vbox id="zotero-lookup-multiline">
-															<html:textarea
-																id="zotero-lookup-textbox"
-																onkeypress="Zotero_Lookup.onKeyPress(event, this)"
-																oninput="Zotero_Lookup.onInput(event, this)"
-																oncontextmenu="Zotero_Lookup.onContextMenu(event, this)"
-																rows="1"
-																wrap="off"/>
-															<hbox id="zotero-lookup-buttons" align="start" hidden="true">
-																<button
-																	align="start"
-																	oncommand="Zotero_Lookup.accept(document.getElementById('zotero-lookup-textbox'))"
-																	label="&zotero.lookup.button.search;"/>
-																<html:progress id="zotero-lookup-multiline-progress" value="0" hidden="true" style="flex: 1"/>
-															</hbox>
-														</vbox>
-													</vbox>
+
+												<panel id="zotero-new-record-panel" type="arrow" animate="false"
+														onpopupshown="ZoteroPane.onNewRecordPanelShown(event)"
+														onpopuphidden="ZoteroPane.onNewRecordPanelHidden(event)"
+														onkeydown="ZoteroPane.onNewRecordPanelKeyDown(event)">
+													<html:div class="new-record-panel">
+														<html:div class="new-record-title">&zotero.toolbar.newItem.label;</html:div>
+														<html:div class="new-record-identifier">
+															<html:label class="new-record-label" for="zotero-new-record-identifier">&zotero.toolbar.lookup.label;</html:label>
+															<html:div class="new-record-identifier-row">
+																<html:input id="zotero-new-record-identifier" type="text"
+																		data-l10n-id="new-record-identifier-placeholder"
+																		placeholder="ISBN, DOI, PMID, or arXiv ID"
+																		onkeydown="ZoteroPane.onNewRecordIdentifierKeyDown(event)"/>
+																<html:button id="zotero-new-record-add" class="new-record-add"
+																		data-l10n-id="new-record-add"
+																		onclick="ZoteroPane.addFromNewRecordIdentifier()">Add</html:button>
+															</html:div>
+															<html:progress id="zotero-new-record-progress" hidden="true"></html:progress>
+														</html:div>
+														<html:div class="new-record-actions">
+															<html:button class="new-record-action" data-command="cmd_zotero_newStandaloneNote" onclick="ZoteroPane.runNewRecordCommand('cmd_zotero_newStandaloneNote')">&zotero.toolbar.note.standalone;</html:button>
+															<html:button class="new-record-action" data-command="cmd_zotero_newStandaloneFileAttachment" onclick="ZoteroPane.runNewRecordCommand('cmd_zotero_newStandaloneFileAttachment')">&zotero.toolbar.attachment.add;</html:button>
+															<html:button class="new-record-action" data-command="cmd_zotero_newStandaloneLinkedFileAttachment" onclick="ZoteroPane.runNewRecordCommand('cmd_zotero_newStandaloneLinkedFileAttachment')">&zotero.toolbar.attachment.linked;</html:button>
+														</html:div>
+														<html:div class="new-record-types">
+															<html:div class="new-record-section" data-l10n-id="new-record-common-types">Common types</html:div>
+															<html:div id="zotero-new-record-common" class="new-record-grid"></html:div>
+															<html:div class="new-record-section" data-l10n-id="new-record-more-types">More types</html:div>
+															<html:div id="zotero-new-record-more" class="new-record-grid"></html:div>
+														</html:div>
+													</html:div>
 												</panel>
-												
+
 												<toolbarbutton
 														id="zotero-tb-add-to-record"
 														class="zotero-tb-button"

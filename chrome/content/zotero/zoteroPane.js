@@ -48,6 +48,7 @@ var ZoteroPane = new function () {
 	this.handleKeyUp = handleKeyUp;
 	this.handleKeyPress = handleKeyPress;
 	this.getKeyboardContext = getKeyboardContext;
+	this.getNewRecordTypeGroups = getNewRecordTypeGroups;
 	this.getSelectedSavedSearch = getSelectedSavedSearch;
 	this.getSortField = getSortField;
 	this.getSortDirection = getSortDirection;
@@ -347,7 +348,7 @@ var ZoteroPane = new function () {
 		itemTreeToolbar.addEventListener("keydown", (event) => {
 			let actionsMap = {
 				'zotero-tb-add': {
-					ArrowNext: () => document.getElementById("zotero-tb-lookup"),
+					ArrowNext: () => document.getElementById("zotero-tb-add-to-record"),
 					ArrowPrevious: () => null,
 					Tab: () => document.getElementById("zotero-tb-search").focus(),
 					ShiftTab: () => {
@@ -360,17 +361,9 @@ var ZoteroPane = new function () {
 						return document.querySelector("#zotero-tag-selector button");
 					}
 				},
-				'zotero-tb-lookup': {
-					ArrowNext: () => document.getElementById("zotero-tb-add-to-record"),
-					ArrowPrevious: () => document.getElementById("zotero-tb-add"),
-					Tab: () => document.getElementById("zotero-tb-search").focus(),
-					ShiftTab: () => document.getElementById('zotero-tb-collections-search').click(),
-					Enter: () => Zotero_Lookup.showPanel(event.target),
-					' ': () => Zotero_Lookup.showPanel(event.target)
-				},
 				'zotero-tb-add-to-record': {
 					ArrowNext: () => null,
-					ArrowPrevious: () => document.getElementById("zotero-tb-lookup"),
+					ArrowPrevious: () => document.getElementById("zotero-tb-add"),
 					Tab: () => document.getElementById("zotero-tb-search").focus(),
 					ShiftTab: () => document.getElementById('zotero-tb-collections-search').click()
 				},
@@ -632,75 +625,223 @@ var ZoteroPane = new function () {
 	};
 	
 	
-	var _lastPrimaryTypes;
-	this.updateNewItemTypes = function () {
-		var primaryTypes = Zotero.ItemTypes.getPrimaryTypes();
-		var primaryTypesJoined = primaryTypes.join(',');
-		if (_lastPrimaryTypes == primaryTypesJoined) {
-			return;
+	// The New Record panel's common types, in display order. Moving a type is
+	// one line here; a new type appears in "More types" automatically.
+	const COMMON_TYPE_NAMES = Object.freeze([
+		'book',
+		'bookSection',
+		'journalArticle',
+		'newspaperArticle',
+		'blogPost',
+		'videoRecording',
+		'webpage',
+		'document',
+	]);
+
+	/**
+	 * Group visible item types for the New Record panel.
+	 *
+	 * The helper is deliberately injectable: `types`, `commonNames`,
+	 * `hidden`, `localize`, `compare` and `warn` can all be supplied by tests.
+	 *
+	 * @param {Array<{id: number, name: string}>} types
+	 * @param {string[]} [commonNames]
+	 * @param {Object} [options]
+	 * @returns {{common: Array, more: Array}}
+	 */
+	function getNewRecordTypeGroups(types, commonNames = COMMON_TYPE_NAMES, options = {}) {
+		const hidden = options.hidden ?? new Set(Zotero.ItemTypes.getHiddenTypes());
+		const localize = options.localize
+			?? (type => Zotero.ItemTypes.getLocalizedString(type.id));
+		const compare = options.compare
+			?? ((a, b) => Zotero.getLocaleCollation().compareString(1, a, b));
+		const warn = options.warn ?? (message => Zotero.debug(message, 1));
+
+		const byName = new Map();
+		for (const type of types) {
+			if (!type || !type.name || hidden.has(type.name) || byName.has(type.name)) {
+				continue;
+			}
+			byName.set(type.name, type);
 		}
-		
-		var addMenu = document.getElementById('zotero-tb-add').firstElementChild;
-		var typeMarker = document.getElementById('zotero-tb-add-types-end');
-		if (!typeMarker) {
-			return;
-		}
-		
-		// Remove only the generated record types; the standalone note and
-		// attachment commands after the marker are part of the static menu.
-		while (typeMarker.previousElementSibling) {
-			typeMarker.previousElementSibling.remove();
-		}
-		
-		// Primary types from MRU
-		let primaryItemTypes = primaryTypes.map((type) => {
-			return {
-				id: type.id,
-				name: type.name,
-				localized: Zotero.ItemTypes.getLocalizedString(type.id)
-			};
-		});
-		// Item types not in the MRU list
-		let secondaryItemTypes = Zotero.ItemTypes.getSecondaryTypes().map((type) => {
-			return {
-				id: type.id,
-				name: type.name,
-				localized: Zotero.ItemTypes.getLocalizedString(type.id)
-			};
+
+		const descriptor = type => ({
+			id: type.id,
+			name: type.name,
+			localized: localize(type),
 		});
 
-		let allItemTypes = [...primaryItemTypes, ...secondaryItemTypes];
-		
-		var collation = Zotero.getLocaleCollation();
-		primaryItemTypes.sort(function (a, b) {
-			return collation.compareString(1, a.localized, b.localized);
-		});
-		allItemTypes.sort(function (a, b) {
-			return collation.compareString(1, a.localized, b.localized);
-		});
-		// The array of all item types with MRU prepended to the top
-		let itemTypes = primaryItemTypes.concat(allItemTypes);
-		let added = 0;
-		for (let itemType of itemTypes) {
-			let menuitem = document.createXULElement("menuitem");
-			menuitem.setAttribute("label", itemType.localized);
-			menuitem.setAttribute("tooltiptext", "");
-			let type = itemType.id;
-			menuitem.addEventListener("command", function () {
-				ZoteroPane.newItem(type, {}, null, true);
-			});
-			addMenu.insertBefore(menuitem, typeMarker);
-			added++;
-			// Add a separator between primary and secondary types
-			if (added == primaryItemTypes.length) {
-				let separator = document.createXULElement("menuseparator");
-				addMenu.insertBefore(separator, typeMarker);
+		const common = [];
+		const seen = new Set();
+		for (const name of commonNames) {
+			if (seen.has(name)) {
+				continue;
+			}
+			const type = byName.get(name);
+			if (!type) {
+				warn(`New Record: unknown or hidden common type "${name}"`);
+				continue;
+			}
+			seen.add(name);
+			common.push(descriptor(type));
+		}
+
+		const more = [...byName.values()]
+			.filter(type => !seen.has(type.name))
+			.map(descriptor)
+			.sort((a, b) => compare(a.localized, b.localized));
+
+		return { common, more };
+	}
+
+	this.showNewRecordPanel = function (button) {
+		var panel = document.getElementById('zotero-new-record-panel');
+		if (!panel || (button && button.disabled)) {
+			return;
+		}
+		if (panel.state == 'open' || panel.state == 'showing') {
+			panel.hidePopup();
+			return;
+		}
+		renderNewRecordPanel();
+		panel.openPopup(button || document.getElementById('zotero-tb-add'), 'after_start', 0, 0, false, false);
+	};
+
+	this.renderNewRecordPanel = renderNewRecordPanel;
+
+	function renderNewRecordPanel() {
+		var commonEl = document.getElementById('zotero-new-record-common');
+		var moreEl = document.getElementById('zotero-new-record-more');
+		var addButton = document.getElementById('zotero-tb-add');
+		if (!commonEl || !moreEl) {
+			return;
+		}
+
+		commonEl.replaceChildren();
+		moreEl.replaceChildren();
+		var groups = getNewRecordTypeGroups(Zotero.ItemTypes.getTypes());
+		for (let [container, types] of [[commonEl, groups.common], [moreEl, groups.more]]) {
+			for (let type of types) {
+				let button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'new-record-type';
+				button.dataset.type = type.name;
+				button.textContent = type.localized;
+				button.disabled = !!(addButton && addButton.disabled);
+				button.addEventListener('click', () => {
+					var panel = document.getElementById('zotero-new-record-panel');
+					if (panel) panel.hidePopup();
+					ZoteroPane.newItem(type.id, {}, null, true);
+				});
+				container.appendChild(button);
 			}
 		}
-		_lastPrimaryTypes = primaryTypesJoined;
+
+		for (let button of document.querySelectorAll('#zotero-new-record-panel .new-record-action')) {
+			let command = document.getElementById(button.getAttribute('data-command'));
+			button.disabled = !command || command.disabled;
+		}
 	}
-	
-	
+
+	this.runNewRecordCommand = function (commandID) {
+		var command = document.getElementById(commandID);
+		if (!command || command.disabled) {
+			return;
+		}
+		var panel = document.getElementById('zotero-new-record-panel');
+		if (panel) panel.hidePopup();
+		command.doCommand();
+	};
+
+	this.addFromNewRecordIdentifier = async function () {
+		var panel = document.getElementById('zotero-new-record-panel');
+		var input = document.getElementById('zotero-new-record-identifier');
+		var add = document.getElementById('zotero-new-record-add');
+		var progress = document.getElementById('zotero-new-record-progress');
+		if (!input || !add || !progress) {
+			return;
+		}
+		if (!input.value.trim()) {
+			input.focus();
+			return;
+		}
+
+		var newItems;
+		add.disabled = true;
+		progress.hidden = false;
+		try {
+			newItems = await Zotero_Lookup.addItemsFromIdentifier(
+				input,
+				false,
+				on => {
+					progress.hidden = !on;
+					add.disabled = on;
+				}
+			);
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
+		finally {
+			progress.hidden = true;
+			add.disabled = false;
+		}
+
+		if (Array.isArray(newItems) && newItems.length) {
+			input.value = '';
+			if (panel) panel.hidePopup();
+			// The popup restores focus to its opener when it hides; move to the
+			// list after that has settled.
+			await Zotero.Promise.delay(50);
+			ZoteroPane.lastFocusedElement = null;
+			ZoteroPane.itemsView.focus();
+		}
+		else {
+			input.focus();
+		}
+	};
+
+	this.onNewRecordPanelShown = function (event) {
+		if (event.originalTarget.id != 'zotero-new-record-panel') {
+			return;
+		}
+		var button = document.getElementById('zotero-tb-add');
+		if (button) button.setAttribute('aria-expanded', 'true');
+		var input = document.getElementById('zotero-new-record-identifier');
+		if (input) input.focus();
+	};
+
+	this.onNewRecordPanelHidden = function (event) {
+		if (event.originalTarget.id != 'zotero-new-record-panel') {
+			return;
+		}
+		var button = document.getElementById('zotero-tb-add');
+		if (button) button.setAttribute('aria-expanded', 'false');
+		var input = document.getElementById('zotero-new-record-identifier');
+		if (input) input.value = '';
+		var progress = document.getElementById('zotero-new-record-progress');
+		if (progress) progress.hidden = true;
+		var add = document.getElementById('zotero-new-record-add');
+		if (add) add.disabled = false;
+	};
+
+	this.onNewRecordIdentifierKeyDown = function (event) {
+		if (event.key == 'Enter' && !event.shiftKey) {
+			event.preventDefault();
+			this.addFromNewRecordIdentifier();
+		}
+	};
+
+	this.onNewRecordPanelKeyDown = function (event) {
+		if (event.key == 'Escape') {
+			event.preventDefault();
+			var panel = document.getElementById('zotero-new-record-panel');
+			if (panel) panel.hidePopup();
+			var button = document.getElementById('zotero-tb-add');
+			if (button) button.focus();
+		}
+	};
+
 	/*
 	 * Called when the window closes
 	 */
@@ -779,6 +920,11 @@ var ZoteroPane = new function () {
 	 * own keys; app-chrome shortcuts are only handled in the remaining context.
 	 */
 	function getKeyboardContext() {
+		for (let panel of document.querySelectorAll('panel')) {
+			if (panel.state == 'open' || panel.state == 'showing') {
+				return 'menu-popup';
+			}
+		}
 		for (let popup of document.querySelectorAll('menupopup')) {
 			if (popup.state == 'open' || popup.state == 'showing') {
 				return 'menu-popup';
@@ -1389,7 +1535,8 @@ var ZoteroPane = new function () {
 			let itemBox = ZoteroPane.itemPane.querySelector("info-box");
 			// Make sure the item box is opened
 			itemBox.open = true;
-			// Focus the title field
+			// Let the pane render before focusing the now-live title field
+			await Zotero.Promise.delay(0);
 			itemBox.getTitleField().focus();
 		}
 		
@@ -2060,7 +2207,6 @@ var ZoteroPane = new function () {
 			"cmd_zotero_newChildNote",
 			
 			"zotero-tb-add",
-			"zotero-tb-lookup",
 			"zotero-tb-add-to-record",
 		];
 		// Disable item/collection creation when selected rows span multiple libraries
@@ -3197,7 +3343,7 @@ var ZoteroPane = new function () {
 		
 		// Focus the items pane
 		if (found) {
-			document.getElementById(ZoteroPane.itemsView.id).focus();
+			ZoteroPane.itemsView.focus();
 		}
 		
 		if (!noTabSwitch) {

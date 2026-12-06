@@ -169,3 +169,161 @@ toolbox {
 	// fx140: override default toolbar color on linux
 	background: var(--material-sidepane);
 }
+
+// New Record panel. The common-type list and grouping live in
+// zoteroPane.js; this file only owns the adaptive layout.
+#zotero-new-record-panel {
+	--new-record-width: 900px;
+	--new-record-max-height: 700px;
+}
+
+.new-record-panel {
+	box-sizing: border-box;
+	width: min(var(--new-record-width), calc(100vw - 90px));
+	max-height: min(var(--new-record-max-height), calc(100vh - 138px));
+	display: flex;
+	flex-direction: column;
+	padding: 20px 24px 16px;
+	background: var(--material-menu);
+	color: var(--fill-primary);
+	font: message-box;
+	font-size: 13px;
+}
+
+.new-record-title {
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.2;
+	margin-bottom: 16px;
+}
+
+.new-record-identifier {
+	margin-bottom: 16px;
+}
+
+.new-record-label {
+	display: block;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--fill-secondary);
+	margin-bottom: 6px;
+}
+
+.new-record-identifier-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#zotero-new-record-identifier {
+	flex: 1;
+	min-width: 0;
+	height: 34px;
+	box-sizing: border-box;
+	padding: 0 10px;
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	background: var(--material-background);
+	color: var(--fill-primary);
+	font: inherit;
+}
+
+#zotero-new-record-identifier:focus-visible,
+.new-record-add:focus-visible,
+.new-record-action:focus-visible,
+.new-record-type:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 1px;
+}
+
+.new-record-add {
+	min-width: 72px;
+	height: 34px;
+	box-sizing: border-box;
+	padding: 0 14px;
+	border: 1px solid var(--color-accent);
+	border-radius: 6px;
+	background: var(--color-accent);
+	color: var(--color-accent-text);
+	font: inherit;
+	font-weight: 600;
+}
+
+.new-record-add:disabled {
+	opacity: .6;
+}
+
+#zotero-new-record-progress {
+	width: 100%;
+	height: 4px;
+	margin-top: 8px;
+}
+
+.new-record-actions {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.new-record-action,
+.new-record-type {
+	box-sizing: border-box;
+	min-width: 0;
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	background: var(--material-background);
+	color: var(--fill-primary);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.new-record-action {
+	padding: 9px 11px;
+}
+
+.new-record-action:hover,
+.new-record-type:hover {
+	background: var(--fill-quinary);
+}
+
+.new-record-action:disabled,
+.new-record-type:disabled {
+	opacity: .55;
+	cursor: default;
+}
+
+.new-record-types {
+	min-height: 0;
+	overflow-y: auto;
+	padding-right: 4px;
+}
+
+.new-record-section {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--fill-secondary);
+	margin: 16px 0 8px;
+}
+
+.new-record-section:first-child {
+	margin-top: 0;
+}
+
+.new-record-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 8px;
+	align-content: start;
+}
+
+.new-record-type {
+	min-height: 36px;
+	padding: 7px 11px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

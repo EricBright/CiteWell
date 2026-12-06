@@ -1,8 +1,8 @@
 var lookupIdentifier = async function (win, identifier) {
-	var textbox = win.document.getElementById("zotero-lookup-textbox");
+	var textbox = win.document.getElementById("zotero-new-record-identifier");
 	textbox.value = identifier;
 	var promise = waitForItemEvent("add");
-	await win.Zotero_Lookup.accept(textbox);
+	await win.ZoteroPane.addFromNewRecordIdentifier();
 	return promise;
 };
 
@@ -56,8 +56,9 @@ describe("Add Item by Identifier", function () {
 		// Stub the lookup itself so the test doesn't hit external services
 		var stub = sinon.stub(win.Zotero_Lookup, "addItemsFromIdentifier").resolves([{}]);
 		try {
-			var textbox = win.document.getElementById("zotero-lookup-textbox");
-			await win.Zotero_Lookup.accept(textbox);
+			var textbox = win.document.getElementById("zotero-new-record-identifier");
+			textbox.value = "10.4103/0976-500X.85940";
+			await win.ZoteroPane.addFromNewRecordIdentifier();
 			assert.equal(win.document.activeElement.id, win.ZoteroPane.itemsView.id);
 		}
 		finally {

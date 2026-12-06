@@ -655,6 +655,8 @@ describe("Item pane", function () {
 			let itemDetails = ZoteroPane.itemPane._itemDetails;
 			let infoBox = itemDetails.getPane("info");
 
+			win.focus();
+			await Zotero.Promise.delay(50);
 			let titleField = infoBox.querySelector("#itembox-field-value-title");
 			titleField.focus();
 			titleField.value = "Updated title";
@@ -689,8 +691,12 @@ describe("Item pane", function () {
 			item.setField('DOI', '10.3390/fluids10110300');
 			await item.saveTx();
 			await ZoteroPane.selectItem(item.id);
+			win.focus();
+			await Zotero.Promise.delay(100);
 
 			var itemBox = doc.getElementById('zotero-editpane-info-box');
+			itemBox.open = true;
+			await waitForFrame();
 
 			// Focus the valid DOI field and tab from it
 			let doiField = itemBox.querySelector('#itembox-field-value-DOI');

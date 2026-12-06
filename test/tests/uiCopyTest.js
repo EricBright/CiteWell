@@ -288,6 +288,10 @@ describe("UI copy", function () {
 			"data-dir-in-installation-dir-existing",
 			"locate-view-on-service",
 			"locate-open-file",
+			"new-record-add",
+			"new-record-common-types",
+			"new-record-more-types",
+			"new-record-identifier-placeholder",
 		];
 		for (let locale of SUPPORTED_LOCALES) {
 			let fluent = await readLocale(`chrome/locale/${locale}/zotero/citewell.ftl`);

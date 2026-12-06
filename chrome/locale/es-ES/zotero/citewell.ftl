@@ -20,3 +20,9 @@ locate-view-on-service =
 
 locate-open-file =
     .label = Abrir archivo
+
+new-record-add = Add
+new-record-common-types = Common types
+new-record-more-types = More types
+new-record-identifier-placeholder =
+    .placeholder = ISBN, DOI, PMID, or arXiv ID

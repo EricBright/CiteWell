@@ -1999,18 +1999,104 @@ describe("ZoteroPane", function () {
 		});
 	});
 
+	describe("new record type groups", function () {
+		const commonNames = [
+			'book',
+			'bookSection',
+			'journalArticle',
+			'newspaperArticle',
+			'blogPost',
+			'videoRecording',
+			'webpage',
+			'document',
+		];
+		const types = [
+			...commonNames.map((name, index) => ({ id: index + 1, name })),
+			{ id: 90, name: 'thesis' },
+			{ id: 91, name: 'report' },
+			{ id: 92, name: 'customType' },
+			{ id: 93, name: 'hiddenType' },
+		];
+		const options = {
+			hidden: new Set(['hiddenType']),
+			localize: type => `T:${type.name}`,
+			compare: (a, b) => a.localeCompare(b),
+			warn: () => {},
+		};
+
+		it("should preserve common order and put every other visible type in more", function () {
+			let groups = zp.getNewRecordTypeGroups(types, commonNames, options);
+			assert.deepEqual(groups.common.map(type => type.name), commonNames);
+			assert.deepEqual(groups.more.map(type => type.name), ['customType', 'report', 'thesis']);
+			assert.notInclude(groups.more.map(type => type.name), 'hiddenType');
+		});
+
+		it("should dedupe repeated common names and never repeat a type", function () {
+			let groups = zp.getNewRecordTypeGroups(
+				types,
+				['book', 'book', 'bookSection'],
+				options
+			);
+			assert.deepEqual(groups.common.map(type => type.name), ['book', 'bookSection']);
+			let names = [...groups.common, ...groups.more].map(type => type.name);
+			assert.equal(new Set(names).size, names.length);
+		});
+
+		it("should add a new type to more without editing the common list", function () {
+			let groups = zp.getNewRecordTypeGroups(
+				[...types, { id: 94, name: 'dataset' }],
+				commonNames,
+				options
+			);
+			assert.include(groups.more.map(type => type.name), 'dataset');
+			assert.deepEqual(groups.common.map(type => type.name), commonNames);
+		});
+
+		it("should skip an unknown common name and report it", function () {
+			let warnings = [];
+			let groups = zp.getNewRecordTypeGroups(
+				types,
+				['book', 'notAType'],
+				{ ...options, warn: message => warnings.push(message) }
+			);
+			assert.deepEqual(groups.common.map(type => type.name), ['book']);
+			assert.lengthOf(warnings, 1);
+			assert.include(warnings[0], 'notAType');
+		});
+
+		it("should resolve every configured common type and include every visible type once", function () {
+			let groups = zp.getNewRecordTypeGroups(Zotero.ItemTypes.getTypes());
+			assert.deepEqual(
+				groups.common.map(type => type.name),
+				commonNames,
+				"one or more COMMON_TYPE_NAMES entries no longer resolve"
+			);
+			let names = [...groups.common, ...groups.more].map(type => type.name);
+			assert.equal(new Set(names).size, names.length, "a type appears twice");
+			let visible = Zotero.ItemTypes.getTypes()
+				.filter(type => !Zotero.ItemTypes.getHiddenTypes().includes(type.name))
+				.map(type => type.name);
+			assert.sameMembers(names, visible, "a visible type is missing from both groups");
+		});
+	});
+
 	describe("toolbar creation menus", function () {
-		it("should show one Add to Record menu and keep creation in New Record", function () {
+		it("should show one creation panel and keep Add to Record separate", function () {
 			let newRecord = doc.getElementById("zotero-tb-add");
 			let addToRecord = doc.getElementById("zotero-tb-add-to-record");
+			let panel = doc.getElementById("zotero-new-record-panel");
 			assert.ok(newRecord, "New Record button is missing");
 			assert.ok(addToRecord, "Add to Record button is missing");
-			assert.equal(newRecord.getAttribute("type"), "menu");
+			assert.ok(panel, "New Record panel is missing");
+			assert.equal(newRecord.getAttribute("type"), "button");
+			assert.equal(newRecord.getAttribute("aria-haspopup"), "true");
 			assert.equal(addToRecord.getAttribute("type"), "menu");
 			assert.equal(newRecord.getAttribute("label"), "New Record");
 			assert.equal(addToRecord.getAttribute("data-l10n-id"), "toolbar-add-to-record");
 			assert.isNotEmpty(addToRecord.getAttribute("label"),
 				"Add to Record has no localized label");
+			assert.isNull(doc.getElementById("zotero-tb-lookup"),
+				"the separate lookup toolbar button is still present");
 			assert.isNull(doc.getElementById("zotero-tb-attachment-add"),
 				"the old Add Attachment toolbar button is still present");
 			assert.isNull(doc.getElementById("zotero-tb-note-add"),
@@ -2030,28 +2116,119 @@ describe("ZoteroPane", function () {
 			}
 		});
 
-		it("should keep standalone note and attachment creation under New Record", function () {
-			zp.updateNewItemTypes();
-			let popup = doc.querySelector("#zotero-tb-add > menupopup");
-			let staticIDs = [...popup.querySelectorAll("menuitem[data-l10n-id]")]
-				.map(element => element.getAttribute("data-l10n-id"));
-			assert.sameMembers(staticIDs, [
-				"menu-new-standalone-note",
-				"menu-add-standalone-file-attachment",
-				"menu-add-standalone-linked-file-attachment",
-			]);
-			let marker = doc.getElementById("zotero-tb-add-types-end");
-			assert.ok(marker, "New Record type marker is missing");
-			assert.isAbove(
-				[...popup.children].filter(element => element.localName == "menuitem"
-					&& !element.hasAttribute("data-l10n-id")).length,
-				0,
-				"New Record has no generated record types"
+		it("should render common and more types from the data source", function () {
+			zp.renderNewRecordPanel();
+			let common = [...doc.querySelectorAll("#zotero-new-record-common .new-record-type")];
+			let more = [...doc.querySelectorAll("#zotero-new-record-more .new-record-type")];
+			assert.deepEqual(
+				common.map(button => button.dataset.type),
+				["book", "bookSection", "journalArticle", "newspaperArticle",
+					"blogPost", "videoRecording", "webpage", "document"]
 			);
-			// Rebuilding the MRU must not duplicate or remove the static tail.
-			let count = popup.children.length;
-			zp.updateNewItemTypes();
-			assert.equal(popup.children.length, count);
+			assert.isAbove(more.length, 0, "More types is empty");
+			assert.include(more.map(button => button.dataset.type), "conferencePaper");
+			for (let button of common) {
+				assert.notInclude(more.map(other => other.dataset.type), button.dataset.type,
+					`${button.dataset.type} appears in both groups`);
+			}
+			let all = [...common, ...more].map(button => button.dataset.type);
+			assert.equal(new Set(all).size, all.length, "a type appears twice");
+			let actions = [...doc.querySelectorAll("#zotero-new-record-panel .new-record-action")];
+			assert.lengthOf(actions, 3);
+			for (let action of actions) {
+				assert.isNotEmpty(action.textContent.trim(), "quick action has no label");
+				assert.isNotEmpty(action.dataset.command, "quick action has no command");
+			}
+		});
+
+		it("should open at the identifier field and close with Escape", async function () {
+			await zp.collectionsView.selectLibrary(userLibraryID);
+			await waitForItemsLoad(win);
+			await Zotero.Promise.delay(50);
+			let button = doc.getElementById("zotero-tb-add");
+			let panel = doc.getElementById("zotero-new-record-panel");
+			assert.isFalse(button.disabled, "New Record button is disabled");
+			if (panel.state == "open") {
+				panel.hidePopup();
+			}
+			try {
+				zp.showNewRecordPanel(button);
+				await waitForCallback(
+					() => doc.activeElement.id == "zotero-new-record-identifier",
+					50,
+					20
+				);
+				assert.equal(panel.state, "open");
+				assert.equal(zp.getKeyboardContext(), "menu-popup");
+				doc.getElementById("zotero-new-record-identifier").dispatchEvent(
+					new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+				);
+				await waitForCallback(() => panel.state != "open", 50, 20);
+				assert.equal(doc.activeElement.id, "zotero-tb-add");
+			}
+			finally {
+				if (panel.state == "open") {
+					panel.hidePopup();
+				}
+			}
+		});
+
+		it("should fit inside the window and keep an adaptive type grid", async function () {
+			await zp.collectionsView.selectLibrary(userLibraryID);
+			await waitForItemsLoad(win);
+			await Zotero.Promise.delay(50);
+			let button = doc.getElementById("zotero-tb-add");
+			let panel = doc.getElementById("zotero-new-record-panel");
+			if (panel.state == "open") {
+				panel.hidePopup();
+			}
+			try {
+				zp.showNewRecordPanel(button);
+				await waitForCallback(() => panel.state == "open", 50, 20);
+				let rect = panel.getBoundingClientRect();
+				assert.isAtMost(rect.width, win.innerWidth - 40,
+					"the panel is wider than the window");
+				assert.isAtMost(rect.height, win.innerHeight - 80,
+					"the panel is taller than the window");
+				let columns = win.getComputedStyle(
+					doc.getElementById("zotero-new-record-common")
+				).gridTemplateColumns.split(/\s+/).length;
+				assert.isAtLeast(columns, 2);
+				assert.isAtMost(columns, 4);
+			}
+			finally {
+				if (panel.state == "open") {
+					panel.hidePopup();
+				}
+			}
+		});
+
+		it("should add from the identifier field and close the panel", async function () {
+			await zp.collectionsView.selectLibrary(userLibraryID);
+			await waitForItemsLoad(win);
+			await Zotero.Promise.delay(50);
+			let button = doc.getElementById("zotero-tb-add");
+			let panel = doc.getElementById("zotero-new-record-panel");
+			let input = doc.getElementById("zotero-new-record-identifier");
+			let stub = sinon.stub(win.Zotero_Lookup, "addItemsFromIdentifier").resolves([{}]);
+			if (panel.state == "open") {
+				panel.hidePopup();
+			}
+			try {
+				zp.showNewRecordPanel(button);
+				await waitForCallback(() => panel.state == "open", 50, 20);
+				input.value = "10.1000/182";
+				await zp.addFromNewRecordIdentifier();
+				assert.equal(input.value, "");
+				assert.notEqual(panel.state, "open");
+				assert.isTrue(stub.calledOnce);
+			}
+			finally {
+				stub.restore();
+				if (panel.state == "open") {
+					panel.hidePopup();
+				}
+			}
 		});
 
 		it("should keep only child actions in Add to Record", function () {
@@ -2348,12 +2525,8 @@ describe("ZoteroPane", function () {
 			addItem.focus();
 			
 			doc.activeElement.dispatchEvent(rightArrow);
-			assert.equal(doc.activeElement.id, "zotero-tb-lookup");
-			doc.activeElement.dispatchEvent(rightArrow);
 			assert.equal(doc.activeElement.id, "zotero-tb-add-to-record");
 
-			doc.activeElement.dispatchEvent(leftArrow);
-			assert.equal(doc.activeElement.id, "zotero-tb-lookup");
 			doc.activeElement.dispatchEvent(leftArrow);
 			assert.equal(doc.activeElement.id, "zotero-tb-add");
 		});
