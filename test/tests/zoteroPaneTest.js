@@ -2141,6 +2141,23 @@ describe("ZoteroPane", function () {
 			}
 		});
 
+		it("should paint an opaque panel surface with its own frame", function () {
+			let content = doc.querySelector("#zotero-new-record-panel .new-record-panel");
+			assert.ok(content, "New Record panel content is missing");
+			let style = win.getComputedStyle(content);
+			let background = style.backgroundColor;
+			let alpha = background.startsWith("rgba")
+				? Number(background.slice(background.lastIndexOf(",") + 1, -1))
+				: 1;
+			// A translucent surface takes its tone from the striped item list
+			// behind it and stops reading as a panel (D78).
+			assert.equal(alpha, 1,
+				`panel surface is translucent (${background}) and would blend with the item list`);
+			assert.equal(style.borderTopStyle, "solid", "panel has no frame");
+			assert.notEqual(style.borderTopColor, "rgba(0, 0, 0, 0)",
+				"panel frame is transparent");
+		});
+
 		it("should open at the identifier field and close with Escape", async function () {
 			await zp.collectionsView.selectLibrary(userLibraryID);
 			await waitForItemsLoad(win);

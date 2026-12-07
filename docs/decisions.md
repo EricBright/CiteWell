@@ -1860,3 +1860,35 @@ uses an auto-fit grid, so it fits the window without JavaScript measurement.
 - **Rejected: JavaScript measurement now.** CSS `min()`/`max-height` and auto-fit are enough; a
   ResizeObserver would add toolbar coupling and timing state without a first-pass benefit. If the
   native panel's viewport units prove unreliable, add a size-only fallback later.
+
+## D78 — A floating panel owns its surface and its frame
+
+**Date:** 2026-12-07 · **Status:** accepted · **Reversible:** yes, by retiring the panel
+
+The New Record panel first reused `--material-menu`, a translucent colour meant to be layered over
+small popups. Over the striped item list its surface landed two RGB levels from an odd row
+(`#282828` against `#2a2a2a`), so the panel had no visible edge of its own. The panel now owns an
+opaque surface and a hairline frame.
+
+- **One role colour, not a component colour.** `color-panel` is a theme key (`#323232` dark,
+  `#f7f7f7` light) exposed as `--material-panel`. Retuning the surface is one value per theme; no
+  component file holds a colour.
+- **The frame belongs to the app, not to the platform.** Toolkit `popup.css`, which draws a panel's
+  border, radius and shadow, is not in this window's stylesheet chain, so the panel was left with
+  whatever the GTK popup drew. `#zotero-new-record-panel` sets `appearance: none` with a transparent
+  background and neutralises `--panel-background-color`/`--panel-border-color` on `::part(content)`,
+  while `.new-record-panel` paints the opaque surface. The result is one edge on every build, and
+  stays inert if the platform sheet is ever loaded.
+- **The hairline is shared on purpose.** The border is `--material-border`, the same 1px
+  `--color-border` every control uses. It is translucent, so it recomputes when the surface moves:
+  lift the panel later and the edge follows without a second hex. A dedicated `color-panel-border`
+  is a one-line split if independent tuning ever matters.
+- **Geometry stays local.** Width, height cap and radius are `--new-record-*` knobs beside the
+  component, next to the layout they belong to. A regression test asserts the computed surface is
+  opaque and framed, so a return to a translucent material fails a test instead of silently
+  disappearing.
+- **Rejected: a larger shadow.** On a `#1e1e1e` list a black shadow is invisible, and the popup
+  window clips any CSS shadow at its edge; a bigger shadow margin would also eat the width and
+  height budget the adaptive layout tests guard.
+- **Rejected: tuning the item stripes instead.** The stripes are the library's own language; the
+  panel is the newcomer and should lift, not repaint the list behind it.

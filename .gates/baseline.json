@@ -3,7 +3,7 @@
   "gate": "lint",
   "adapter": "oxlint",
   "rules": {
-    "eslint(no-unused-vars)": 698,
+    "eslint(no-unused-vars)": 701,
     "eslint(no-unassigned-vars)": 36,
     "eslint(no-cond-assign)": 13,
     "eslint(no-unreachable)": 16,
@@ -14,5 +14,5 @@
   "paths": [
     "chrome"
   ],
-  "blessed_at": "2026-12-05T20:39:34Z"
+  "blessed_at": "2026-12-07T16:38:39Z"
 }

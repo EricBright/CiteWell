@@ -171,10 +171,25 @@ toolbox {
 }
 
 // New Record panel. The common-type list and grouping live in
-// zoteroPane.js; this file only owns the adaptive layout.
+// zoteroPane.js; this file owns the frame, the surface and the adaptive
+// layout. A surface change is one `color-panel` value per theme; a geometry
+// change is one knob below. See D78.
 #zotero-new-record-panel {
 	--new-record-width: 900px;
 	--new-record-max-height: 700px;
+	--new-record-radius: 8px;
+
+	// Toolkit popup.css draws a panel's border, radius and shadow; this
+	// window does not load it. Own the frame here so the surface looks the
+	// same on every build, and stay inert if that sheet ever does load.
+	appearance: none;
+	-moz-appearance: none;
+	background: transparent;
+
+	&::part(content) {
+		--panel-background-color: transparent;
+		--panel-border-color: transparent;
+	}
 }
 
 .new-record-panel {
@@ -184,7 +199,9 @@ toolbox {
 	display: flex;
 	flex-direction: column;
 	padding: 20px 24px 16px;
-	background: var(--material-menu);
+	background: var(--material-panel);
+	border: var(--material-border);
+	border-radius: var(--new-record-radius);
 	color: var(--fill-primary);
 	font: message-box;
 	font-size: 13px;
