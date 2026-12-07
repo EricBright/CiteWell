@@ -1,6 +1,24 @@
 # Status history
 
-Dated handoffs through 2026-12-06, kept for context. The current state is in [status.md](status.md).
+Dated handoffs through 2026-12-07, kept for context. The current state is in [status.md](status.md).
+
+## Handoff 2026-12-07 (panel surface)
+
+**Panel surface.** The New Record panel reused `--material-menu`, a translucent popup colour. Over
+the striped list its surface (`#282828`) sat two RGB levels from an odd row (`#2a2a2a`), so the
+panel had no visible edge. The panel now has a role colour, `color-panel` (`#323232` dark,
+`#f7f7f7` light), exposed as `--material-panel`, and owns its frame: the toolkit `popup.css` that
+would draw a panel border, radius and shadow is not in this window's stylesheet chain, so
+`#zotero-new-record-panel` is transparent with no native appearance and the content box paints the
+opaque surface, the shared hairline and an 8 px radius. D78 records the token, the frame ownership
+and the rejected options. `zoteroPaneTest` gains a computed-style guard that the surface is opaque
+and framed.
+
+**Lint floor.** oxlint 1.97.0, installed that morning, reports three dead variables in the vendored
+citeproc-js bundle that 1.96 missed. The bundle is third-party and replaced wholesale on update, so
+the floor was adopted at 783 with the owner's agreement rather than patching it. Fast tier green;
+the panel tests pass 8/8. Release `v2026.12.07.000` was cut from `f27af65a7` and its AppImage was
+downloaded back and hashed.
 
 ## Handoff 2026-12-06 (type checking, R12 closure, strict gate)
 

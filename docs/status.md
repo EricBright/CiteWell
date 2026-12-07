@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-06 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
+Last updated 2026-12-07 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
 [decisions.md](decisions.md), which hold the plan and the *why*. This page holds only what a fresh
 session needs to start without re-deriving it.
 
@@ -13,20 +13,21 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current state 2026-12-06
+## Current state 2026-12-07
 
-**Release:** `v2026.12.06.000` is live from `d36cfb84e`; `version` is `2026.12.06.SOURCE`. The
-AppImage has 101 files, 116,312,568 bytes and SHA-256
-`fce59f2bafae39f0f592afa6ee45f58d4e36388ca4701874bf97ca1775c281fc`; zsync SHA-1
-`e6472ffc04da3f7518f6dd4c5a3247e78ad6d44b`. Embedded version:
-`2026.12.06.000.SOURCE.d36cfb84e`.
+**Release:** `v2026.12.07.000` is live from `f27af65a7`; `version` is `2026.12.07.SOURCE`. The
+AppImage has 101 files, 116,316,664 bytes and SHA-256
+`ad15f8530c24410d8423b92fb56920b6146cac4e760b7c2a80ffb114a1abdb2f`; zsync SHA-1
+`de972da2b9c92c6051ff8f9744a1ed450b6a58be`. Embedded version:
+`2026.12.07.000.SOURCE.f27af65a7`.
 
-**Gates:** strict full suite **2807/2807** (`20261206T184600Z-full`), lint floor **780** across 369
-files, typecheck, contract and build. `test/known-failures.txt` is empty.
+**Gates:** fast tier green on the release commit (`20261207T163910Z-fast`), lint floor **783**
+across 369 files. The last strict full suite was **2807/2807** on `2026.12.06.000`; this release
+changed style, docs and the floor, so only the fast tier and the panel tests were rerun.
+`test/known-failures.txt` is empty. The floor rose 780 → 783 for an oxlint upgrade (see history).
 
 **R12 is done.** The invalid-DOI test is isolated, the batch-edit entry is retired, and both
-protocol-handler error paths have failing-before tests. No random-order audit was run; the strict
-suite is the standing guard.
+protocol-handler error paths have failing-before tests; the strict suite is the standing guard.
 
 **Type checking:** opt-in first-party ESM only; nine modules are checked. `repo-guard` enforces
 the ratchet. See [type-checking.md](type-checking.md).
@@ -34,8 +35,10 @@ the ratchet. See [type-checking.md](type-checking.md).
 **New Record panel (2026-12-06).** New Record is one toolbar button opening a panel with identifier
 lookup, standalone note/file/link actions, and common/more type grids. `COMMON_TYPE_NAMES` and
 `getNewRecordTypeGroups()` live in `zoteroPane.js`; reordering or promoting a type is one data edit,
-and a new type appears in More automatically. `zoteroPaneTest` covers ordering, dedupe, hidden and
-custom types, focus/Escape, identifier add, and adaptive layout. UI copy and localization pass.
+and a new type appears in More automatically. The panel owns an opaque surface (`color-panel`,
+`#323232` dark) and a hairline frame, because the platform panel stylesheet is not loaded (D78).
+`zoteroPaneTest` covers ordering, dedupe, hidden and custom types, focus/Escape, identifier add,
+adaptive layout and surface opacity.
 
 **Open:** R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a forced
 high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL rerun.

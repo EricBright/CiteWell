@@ -4,9 +4,10 @@ Read this after `AGENTS.md`. The README is the human front page; this page holds
 needs before touching code.
 
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`; release
-`v2026.12.06.000` was cut from `d36cfb84e`, and `version` is `2026.12.06.SOURCE` between releases.
-The branch carries the security/cleanup pass, a JavaScript type-check pilot (D76) and the New
-Record creation panel (D77). Current state and pitfalls: [status.md](status.md).
+`v2026.12.07.000` was cut from `f27af65a7`, and `version` is `2026.12.07.SOURCE` between releases.
+The branch carries the security/cleanup pass, a JavaScript type-check pilot (D76), the New Record
+creation panel (D77) and its app-owned surface (D78). Current state and pitfalls:
+[status.md](status.md).
 
 ## Commands
 
