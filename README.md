@@ -93,6 +93,13 @@ Building from source needs Rust and Git LFS; Node is not required. Start with
 [docs/agent-context.md](docs/agent-context.md) for commands, the repository map and current state,
 and [AGENTS.md](AGENTS.md) for the rules a change must not break.
 
+## Authorship
+
+CiteWell is an AI-assisted project: the code and documentation it adds on top of upstream Zotero
+are written by AI models, with Eric Bright setting the requirements, reviewing every change and
+testing each release. The [decisions](docs/decisions.md) are his. Upstream Zotero's code and its
+authors remain credited in `NOTICE` and the git history.
+
 ## License and reporting
 
 CiteWell is distributed under the GNU Affero General Public License, version 3 or later. The full

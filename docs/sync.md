@@ -89,6 +89,10 @@ than inventing one, and port the app-side commits in the same series. Then run
 `test/runtests.sh searchTest.js advancedSearchTest.js pluginAPITest.js` and open the AppImage
 before committing.
 
+Cadence is the working rule in D79: a security-only release on the pinned branch is rebuilt and
+published within about two weeks, and the tripwire issue is closed by the release that ships it. A
+branch transition waits for upstream's matching `fxNNN` series.
+
 ## Conflict policy for selective picks
 
 | File | Resolution |

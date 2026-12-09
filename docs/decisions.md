@@ -1892,3 +1892,30 @@ opaque surface and a hairline frame.
   height budget the adaptive layout tests guard.
 - **Rejected: tuning the item stripes instead.** The stripes are the library's own language; the
   panel is the newcomer and should lift, not repaint the list behind it.
+
+## D79 — Security-patch intake is a maintainer working rule, not a user promise
+
+**Date:** 2026-12-09 · **Status:** accepted · **Reversible:** yes
+
+CiteWell inherits the Gecko security base it runs on (D15), and D47 says ESR security patches are
+pulled promptly. What was missing was any obligation attached to the weekly tripwire (D49): it
+opened an issue and stopped. The rule below closes that gap without a scanner, a dashboard or a
+service-level commitment.
+
+- **What the rule is.** A maintainer working rule with no user-facing commitment. CiteWell has one
+  user, who is also the maintainer, so there is no service level to honour and no in-app notice to
+  design; D49's decision to keep the tripwire maintainer-only stands unchanged.
+- **Same-branch security release.** When Mozilla ships a security-only ESR release on the branch
+  already pinned, the target is a rebuilt, published AppImage within about two weeks. The pin is
+  `GECKO_VERSION_LINUX` plus `application.ini`, the runtime comes from `fetch_xulrunner`, and the
+  build goes through the normal tested release path (R21). The tripwire issue is closed by that
+  release, which is the only record kept.
+- **Branch transition.** Moving to the next ESR branch still waits for upstream's matching `fxNNN`
+  port series; D15's refusal to run ahead of Zotero's port is unchanged. While Mozilla still updates
+  the pinned branch, CiteWell stays on it. If Mozilla retires the pinned branch before upstream has
+  ported, that is a decision point rather than an automatic action: either port it from upstream's
+  in-progress commits, or hold and record the exposure in the tripwire issue.
+- **Rejected: a user-facing patch window or an in-app update notice.** It would create a commitment
+  this project cannot guarantee, and D49 already concluded a user could not act on such a notice.
+- **Rejected: a CI job that bumps the pin or cherry-picks fixes.** The bump needs a person to read
+  the `fetch_xulrunner` aborts, which is the same reasoning D101 applies to advisory jobs.

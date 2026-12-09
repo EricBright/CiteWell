@@ -54,6 +54,7 @@ Nothing queued. R6 is the active outcome; R45 is the next HIG decision.
 | R31 | Translator safeguards without freezing updates (D33) | **Parked 2026-11-22 by owner**: Zotero's translator integration risk is accepted for now; revisit only if the threat model changes | Updates install/roll back; Firefox and Google Docs insertion tested; permissions/sandbox documented |
 | R33 | Numeric-style citation renumbering: measure and batch field updates | Correctness first; numbered styles are inherently O(k) per insertion and no numeric batching exists yet; benchmark before optimising | 200-citation insertion in the middle stays under 1 s and 500 under 3 s; only changed fields are rewritten |
 | R45 | Config Editor and Memory Info troubleshooting decision | They remain in Maintenance after D71; HIG's simple-by-default rule says developer tooling should not be ordinary settings | Decide visible, source-build-only, or separate troubleshooting surface; record the decision |
+| R46 | Security-patch intake carried through once, under the rule in D79 | The weekly ESR tripwire opens an issue and stops; the decision exists, the habit does not yet | One tripwire issue is closed by the release that ships the patched ESR, and the procedure in [docs/sync.md](docs/sync.md) reflects the rule |
 
 ## Not doing
 
