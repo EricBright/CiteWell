@@ -25,11 +25,13 @@ disappears cleanly, it was a pass-through and should not exist.
 
 ## A1 — Agent verb manifest (first) — shipped 2026-11-28
 
-**The cost today.** The agent surface is described three times: 18 capabilities in the JS dispatcher
-(`server_agent.js`), 17 tools with schemas in Rust (`tools/cli/src/mcp.rs`), and a third list in
-`docs/agent.md`. They already disagree — `citation.preview` is in the JS list but not the MCP list,
-and names differ (`item.get` vs `get_item`). Adding a verb means editing three files in two
-languages with no check that they agree.
+**The cost before this shipped (2026-11-28).** The agent surface was described three times: 18
+capabilities in the JS dispatcher (`server_agent.js`), 17 tools with schemas in Rust
+(`tools/cli/src/mcp.rs`), and a third list in `docs/agent.md`. They already disagreed —
+`citation.preview` was in the JS list but not the MCP list, and names differed (`item.get` vs
+`get_item`). Adding a verb meant editing three files in two languages with no check that they
+agree. The manifest below resolved it; `xtask validate-agent` now checks the three against each
+other.
 
 **The shape.** One file, `resource/agent/verbs.json`, one entry per verb: protocol name, MCP name,
 description, input schema, and whether it mutates. Three consumers:

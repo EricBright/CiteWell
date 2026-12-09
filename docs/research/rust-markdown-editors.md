@@ -4,6 +4,10 @@ Research note, 2026-11-20 · branch `citewell` · companion to [decisions.md](..
 (D4, D12, D20), [rust.md](../rust.md) and [export.md](../export.md). Question: can notes be
 Markdown-only, and is a Rust editor practical? No application code was changed.
 
+**Archival.** Links into `note-editor/` no longer resolve: the vendored ProseMirror submodule and
+its `js-build` path were removed later (see [notes.md](../notes.md)). The quoted paths and line
+numbers describe the tree as it stood on 2026-11-20, not the tree today.
+
 Method: notecraft was cloned and read at `b4c385a` (2026-11-20, v0.0.16); versions and licences
 come from the crates.io API; everything else is from the project's own repository, crate docs or
 vendor documentation. ⚠ marks inference rather than documentation.

@@ -12,6 +12,10 @@ risk. See [decisions.md](decisions.md) D14 context and [rust.md](rust.md) for th
 
 ## Shape
 
+**Not implemented.** R20 is open in [roadmap.md](../roadmap.md) and `xtask` has no
+`export-obsidian` command, so nothing below runs today. The command shown is the proposed
+interface, not a working one.
+
 A Rust command, because the policy says new code is Rust and because it must never write to the
 database:
 
