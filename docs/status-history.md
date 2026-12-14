@@ -1,6 +1,26 @@
 # Status history
 
-Dated handoffs through 2026-12-07, kept for context. The current state is in [status.md](status.md).
+Dated handoffs through 2026-12-14, kept for context. The current state is in [status.md](status.md).
+
+## Handoff 2026-12-14 (security release and upstream fixes)
+
+**Upstream triage.** `upstream/10.0` had not moved since 2026-12-05; the 21 new commits were on
+`upstream/main` (11.0 development). Ported four small fixes from that line: the data-directory
+startup picker waits for the main window to load and parents its warnings (`0702845f0`), an
+IOUtils `NotAllowedError` opens the access-denied dialog (`8404ffd67`), an exact child attachment
+or annotation key matches in Title/Creator/Year quick search (`7371c34ca`), and the tabs menu
+filters case- and accent-insensitively (`f56e46912`). The tabs menu also no longer assumes every
+non-library tab has an item; Browse/Settings tabs use their own icons. Skipped: reader/EPUB,
+Transifex and locale updates, Windows installer and CI commits, the sync-shaped local-API settings
+feature, and the window-state tolerance already covered by `_getHook`.
+
+**ESR.** Linux moved from Firefox 153.7.0esr to **153.9.0esr**, two same-branch point releases;
+`fetch_xulrunner` downloaded and patched the runtime. D15 and the current docs record the new pin.
+
+**Release.** `v2026.12.14.000` is live from `96a5dccad`. Full gate `20261214T153637Z-full` passes
+lint 783, typecheck, contract, build and **2810/2810** tests. AppImage: 101 files, 115,558,904
+bytes; SHA-256 `8a0d54f42a2f8143386d79b0c33de51ea0c6ce96b36eacead139aba70faeef41`; zsync SHA-1
+`45463d8328674aa6b89c4b4ccdc4194b6aaa9d81`. Post-release version is `2026.12.14.SOURCE`.
 
 ## Handoff 2026-12-07 (panel surface)
 

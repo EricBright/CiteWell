@@ -198,7 +198,7 @@ replacement story is clear.
 
 **Date:** 2026-11-20 · **Status:** accepted · **Reversible:** yes
 
-**Updated 2026-12-14:** the Linux pin moved from 153.7.0esr to 153.9.0esr, covering two same-branch ESR point releases; nothing else in this decision changed.
+**Updated 2026-12-14:** the Linux pin moved from 153.7.0esr to 153.9.0esr, covering two same-branch ESR point releases; the release tree passed the full suite 2810/2810. Nothing else in this decision changed.
 
 The Linux build moved from Firefox 140.17.0esr to **153.9.0esr**, the current ESR branch. The
 release channel is at 160.0.1, but Zotero upstream builds against ESR and its compatibility work
