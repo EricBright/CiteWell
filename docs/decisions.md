@@ -194,11 +194,13 @@ Rejected: leaving sync enabled for personal builds — the owner does not want t
 Rejected: deleting the subsystem now — it should be removed deliberately, in one pass, once the
 replacement story is clear.
 
-## D15 — Firefox ESR 153.7.0esr, not the release channel
+## D15 — Firefox ESR 153.9.0esr, not the release channel
 
 **Date:** 2026-11-20 · **Status:** accepted · **Reversible:** yes
 
-The Linux build moved from Firefox 140.17.0esr to **153.7.0esr**, the current ESR branch. The
+**Updated 2026-12-14:** the Linux pin moved from 153.7.0esr to 153.9.0esr, covering two same-branch ESR point releases; nothing else in this decision changed.
+
+The Linux build moved from Firefox 140.17.0esr to **153.9.0esr**, the current ESR branch. The
 release channel is at 160.0.1, but Zotero upstream builds against ESR and its compatibility work
 lives in the `fx153` series on `main`. Taking that series is a supported path; taking 160.0.1
 would put CiteWell ahead of every Zotero port with no upstream testing.
@@ -1060,7 +1062,7 @@ over Gecko's own sandbox for marginal gain, and complexity is itself a security 
 
 The Firefox engine does not hot-update. The engine *is* the application binary; swapping
 platform code under a running app invites version-mismatched failure. Instead a weekly scheduled
-check — same cadence as the CodeQL audit (D44) — compares the pinned ESR (`153.7.0esr`, D15)
+check — same cadence as the CodeQL audit (D44) — compares the pinned ESR (`153.9.0esr`, D15)
 with Mozilla's published ESR release and flags the repository when a new one ships; platform
 security patches then land promptly under the D47 carve-out to D28 and ship through the normal,
 tested release path. Delivery of those releases rides R21's AppImage update channel.

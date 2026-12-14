@@ -22,7 +22,7 @@ cargo run --manifest-path tools/Cargo.toml -p xtask -- appimage
 
 Output: `dist/CiteWell-x86_64.AppImage` (about 120 MiB).
 
-The Gecko runtime is Firefox **153.7.0esr**, fetched by `app/scripts/fetch_xulrunner -p l -a
+The Gecko runtime is Firefox **153.9.0esr**, fetched by `app/scripts/fetch_xulrunner -p l -a
 x86_64` and ignored by git. It is prepared in place, so a later rebuild needs no re-download while
 the tarball stays in `app/xulrunner/`.
 

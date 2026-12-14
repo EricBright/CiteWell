@@ -891,7 +891,10 @@ ChromeUtils.defineESModuleGetters(globalThis, {
 	
 	
 	function _checkDataDirAccessError(e) {
-		if (e.name != 'NS_ERROR_FILE_ACCESS_DENIED' && !e.message.includes('2152857621')) {
+		// IOUtils reports access errors as a NotAllowedError DOMException
+		if (e.name != 'NS_ERROR_FILE_ACCESS_DENIED'
+				&& e.name != 'NotAllowedError'
+				&& !e.message.includes('2152857621')) {
 			return false;
 		}
 		

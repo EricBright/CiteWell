@@ -69,7 +69,7 @@ changes belong to the product branch.
 
 ## Firefox ESR upgrades
 
-CiteWell's Linux build is on **153.7.0esr** (D15), while `upstream/10.0` stays on 140.x. The
+CiteWell's Linux build is on **153.9.0esr** (D15), while `upstream/10.0` stays on 140.x. The
 runtime is therefore our own port, not something a routine sync brings in. When upstream `main`
 moves to the next ESR, or when a new ESR patch needs the same treatment:
 
