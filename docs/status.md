@@ -31,6 +31,11 @@ access errors, child-item key search in Title/Creator/Year, and accent-insensiti
 filtering (plus a guard for non-item tab icons). The Linux ESR pin moved to 153.9.0esr. See the
 handoff for what was skipped.
 
+**Tripwire (2026-12-14).** The ESR tripwire failed on its only scheduled run because it read
+downloaded tarballs; it now reads the pin from `app/config.sh` and strips Mozilla's `esr` suffix.
+Manual dispatch succeeded (run `49331302629`: pin and latest both 153.9.0); the issue path awaits
+a newer ESR (R46).
+
 **R12 is done.** The invalid-DOI test is isolated, the batch-edit entry is retired, and both
 protocol-handler error paths have failing-before tests; the strict suite is the standing guard.
 
@@ -45,7 +50,7 @@ and a new type appears in More automatically. The panel owns an opaque surface (
 `zoteroPaneTest` covers ordering, dedupe, hidden and custom types, focus/Escape, identifier add,
 adaptive layout and surface opacity.
 
-**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, the Orca checklist, a forced
+**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, R46's first real intake, the Orca checklist, a forced
 high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL rerun.
 
 **Known failures:** none.

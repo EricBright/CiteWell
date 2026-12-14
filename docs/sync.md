@@ -93,6 +93,10 @@ Cadence is the working rule in D79: a security-only release on the pinned branch
 published within about two weeks, and the tripwire issue is closed by the release that ships it. A
 branch transition waits for upstream's matching `fxNNN` series.
 
+The weekly tripwire reads `GECKO_VERSION_LINUX` from `app/config.sh` and compares it with
+Mozilla's `FIREFOX_ESR`. GitHub can disable or drop a scheduled workflow on a fork; if the weekly
+run is missing, dispatch it with `gh workflow run esr-tripwire.yml --ref citewell`.
+
 ## Conflict policy for selective picks
 
 | File | Resolution |

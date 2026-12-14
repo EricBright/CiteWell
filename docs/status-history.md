@@ -22,6 +22,12 @@ lint 783, typecheck, contract, build and **2810/2810** tests. AppImage: 101 file
 bytes; SHA-256 `8a0d54f42a2f8143386d79b0c33de51ea0c6ce96b36eacead139aba70faeef41`; zsync SHA-1
 `45463d8328674aa6b89c4b4ccdc4194b6aaa9d81`. Post-release version is `2026.12.14.SOURCE`.
 
+**Tripwire.** The ESR tripwire's only scheduled run (2026-11-30) failed before comparing: it
+read downloaded xulrunner tarballs, which CI does not have. It now reads `GECKO_VERSION_LINUX` from
+`app/config.sh` and strips Mozilla's `esr` suffix (`9a49bb9f5`). Manual dispatch run `49331302629`
+succeeded with `pinned=153.9.0 latest=153.9.0 newer=no`; no issue was expected. R46 records the
+remaining gap (`6d049f41d`).
+
 ## Handoff 2026-12-07 (panel surface)
 
 **Panel surface.** The New Record panel reused `--material-menu`, a translucent popup colour. Over
