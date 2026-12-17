@@ -327,6 +327,8 @@ describe("Zotero.Attachments", function () {
 			downloadPDFStub.callsFake(async (_url, path) => {
 				await OS.File.copy(OS.Path.join(getTestDataDirectory().path, 'test.pdf'), path);
 			});
+			let getEntryForURLStub = sinon.stub(Zotero.BrowserRequest, 'getEntryForURL')
+				.returns({ captchaLocator: 'html' });
 			try {
 				var item = await Zotero.Attachments.importFromURL({
 					libraryID: Zotero.Libraries.userLibraryID,
@@ -340,6 +342,7 @@ describe("Zotero.Attachments", function () {
 				// Clean up
 				await Zotero.Items.erase(item.id);
 				downloadPDFStub.restore();
+				getEntryForURLStub.restore();
 			}
 		});
 	});
