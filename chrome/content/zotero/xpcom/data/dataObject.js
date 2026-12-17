@@ -934,6 +934,22 @@ Zotero.DataObject.prototype._getUndoData = function () {
 
 
 /**
+ * Whether undoing this new object's creation can move it to the trash. New annotations
+ * and objects in libraries without a trash are not undoable.
+ *
+ * @return {Boolean}
+ */
+Zotero.DataObject.prototype._canUndoCreation = function () {
+	if (this._objectType != 'item' && this._objectType != 'collection') {
+		return false;
+	}
+	let library = Zotero.Libraries.get(this.libraryID);
+	return !!library && library.hasTrash
+		&& !(this._objectType == 'item' && this.isAnnotation());
+};
+
+
+/**
  * Whether the object still holds the values captured in an undo snapshot for
  * the given side -- the read-and-compare counterpart of _getUndoData(). Used by
  * Zotero.UndoHistory to avoid replaying a snapshot over an external change.
@@ -1000,7 +1016,8 @@ Zotero.DataObject.prototype.isEditable = function (_op = 'edit') {
  * @param {Boolean} [options.skipSyncedUpdate] - Don't automatically set 'synced' to false
  * @param {String} [options.undoAction] - Fluent message ID for the undo entry's action label
  *                                        (e.g. 'undo-action-edit-creator'); without this the save
- *                                        is captured but discarded at commit
+ *                                        is captured but discarded at commit. For a new item or
+ *                                        collection this also opts in to creation undo.
  * @param {Object} [options.undoActionArgs] - Fluent message arguments for the action label
  *                                            (e.g. { count: 3 })
  * @return {Promise<Integer|Boolean>}  Promise for itemID of new item,
@@ -1075,6 +1092,11 @@ Zotero.DataObject.prototype.save = async function (options = {}) {
 				env.undoData.skipDateModified = !!env.options.skipDateModifiedUpdate;
 			}
 		}
+		// New item/collection creation is undoable only when the caller opts in by
+		// supplying an action label; other callers keep the existing behavior.
+		let undoCreation = Zotero.UndoHistory && env.isNew
+			&& !!env.options.undoAction
+			&& this._canUndoCreation();
 
 		// Create transaction
 		let result
@@ -1083,11 +1105,14 @@ Zotero.DataObject.prototype.save = async function (options = {}) {
 				Zotero.DataObject.prototype._saveData.call(this, env);
 				await this._saveData(env);
 				await Zotero.DataObject.prototype._finalizeSave.call(this, env);
-				if (env.undoData) {
+				if (undoCreation) {
+					Zotero.UndoHistory.stageCreation(this);
+				}
+				else if (env.undoData) {
 					Zotero.UndoHistory.stageChange(env.undoData);
-					if (env.options.undoAction) {
-						Zotero.UndoHistory.stageAction(env.options.undoAction, env.options.undoActionArgs);
-					}
+				}
+				if ((undoCreation || env.undoData) && env.options.undoAction) {
+					Zotero.UndoHistory.stageAction(env.options.undoAction, env.options.undoActionArgs);
 				}
 				return this._finalizeSave(env);
 			}.bind(this), env.transactionOptions);
@@ -1099,11 +1124,14 @@ Zotero.DataObject.prototype.save = async function (options = {}) {
 			await this._saveData(env);
 			await Zotero.DataObject.prototype._finalizeSave.call(this, env);
 			result = this._finalizeSave(env);
-			if (env.undoData) {
+			if (undoCreation) {
+				Zotero.UndoHistory.stageCreation(this);
+			}
+			else if (env.undoData) {
 				Zotero.UndoHistory.stageChange(env.undoData);
-				if (env.options.undoAction) {
-					Zotero.UndoHistory.stageAction(env.options.undoAction, env.options.undoActionArgs);
-				}
+			}
+			if ((undoCreation || env.undoData) && env.options.undoAction) {
+				Zotero.UndoHistory.stageAction(env.options.undoAction, env.options.undoActionArgs);
 			}
 		}
 		this._postSave(env);

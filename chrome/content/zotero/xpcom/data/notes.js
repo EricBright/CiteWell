@@ -68,7 +68,9 @@ Zotero.Notes = new function () {
 	 * @param {Integer[]|String[]} [options.collections]
 	 * @return {Promise<Zotero.Item>}
 	 */
-	this.createMarkdownAttachment = async function ({ parentItemID, libraryID, title, text, collections }) {
+	this.createMarkdownAttachment = async function ({
+		parentItemID, libraryID, title, text, collections, saveOptions,
+	}) {
 		if (typeof text != 'string') {
 			throw new Error('Markdown note text must be a string');
 		}
@@ -94,7 +96,8 @@ Zotero.Notes = new function () {
 				collections,
 				fileBaseName,
 				contentType: 'text/markdown',
-				moveFile: true
+				moveFile: true,
+				saveOptions,
 			});
 		}
 		catch (e) {

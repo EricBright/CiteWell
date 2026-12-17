@@ -35,6 +35,7 @@ const AGENT_API_VERSION = 2;
 const AGENT_TOKEN_FILENAME = "agent-token";
 const AGENT_AUDIT_FILENAME = "agent-actions.log";
 const AGENT_MAX_SEARCH_RESULTS = 100;
+const AGENT_UNDO_ACTION = "undo-action-agent-changes";
 
 /**
  * Stable JSON for the content etag. Object keys are sorted; array order is preserved because
@@ -518,7 +519,7 @@ Zotero.Server.Agent = {
 			if (collectionIDs.length) {
 				item.setCollections(collectionIDs);
 			}
-			await item.save();
+			await item.save({ undoAction: AGENT_UNDO_ACTION });
 			return {
 				key: item.key,
 				item: this._summary(item),
@@ -563,7 +564,7 @@ Zotero.Server.Agent = {
 				item.setTags([]);
 				this._applyTags(item, tags);
 			}
-			await item.save();
+			await item.save({ undoAction: AGENT_UNDO_ACTION });
 		});
 		return {
 			key: item.key,
@@ -626,6 +627,7 @@ Zotero.Server.Agent = {
 		let note = await Zotero.Notes.createMarkdownAttachment({
 			parentItemID: parent.id,
 			text,
+			saveOptions: { undoAction: AGENT_UNDO_ACTION },
 		});
 		return { key: note.key, parentKey: parent.key, format: 'markdown' };
 	},
@@ -644,6 +646,7 @@ Zotero.Server.Agent = {
 			parentItemID: parent.id,
 			title: title || undefined,
 			moveFile: !!move,
+			saveOptions: { undoAction: AGENT_UNDO_ACTION },
 		});
 		return {
 			key: attachment.key,
@@ -661,6 +664,7 @@ Zotero.Server.Agent = {
 			url,
 			parentItemID: parent.id,
 			title: title || undefined,
+			saveOptions: { undoAction: AGENT_UNDO_ACTION },
 		});
 		return {
 			key: attachment.key,
@@ -887,7 +891,7 @@ Zotero.Server.Agent = {
 				if (!parent) throw new AgentError(404, `Unknown collection: ${parentKey}`);
 				collection.parentID = parent.id;
 			}
-			await collection.save();
+			await collection.save({ undoAction: AGENT_UNDO_ACTION });
 			return { key: collection.key, name: collection.name };
 		};
 		if (requestId) {
@@ -908,6 +912,7 @@ Zotero.Server.Agent = {
 		let ids = itemKeys.map(key => this._requireItem(key).id);
 		await Zotero.DB.executeTransaction(async () => {
 			await collection.addItems(ids);
+			Zotero.UndoHistory.stageAction(AGENT_UNDO_ACTION);
 		});
 		return { collectionKey: collection.key, added: itemKeys.length };
 	},

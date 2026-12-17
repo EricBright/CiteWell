@@ -507,4 +507,192 @@ describe("Agent bridge", function () {
 			win.close();
 		}
 	});
+
+	describe("undo", function () {
+		beforeEach(function () {
+			Zotero.UndoHistory.clear();
+		});
+
+		it("should undo and redo item creation and update", async function () {
+			let created = await Zotero.Server.Agent.dispatch("item.create", {
+				itemType: "book",
+				fields: { title: "Undo item " + Zotero.Utilities.randomString() },
+			});
+			let item = Zotero.Items.getByLibraryAndKey(1, created.key);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(item.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(item.deleted);
+
+			let got = await Zotero.Server.Agent.dispatch("item.get", { key: created.key });
+			Zotero.UndoHistory.clear();
+			await Zotero.Server.Agent.dispatch("item.update", {
+				key: created.key,
+				ifMatch: got.etag,
+				fields: { date: "2024" },
+			});
+			assert.equal(item.getField("date"), "2024");
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.notEqual(item.getField("date"), "2024");
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.equal(item.getField("date"), "2024");
+		});
+
+		it("should undo collection creation and adding items as one step each", async function () {
+			let collectionResult = await Zotero.Server.Agent.dispatch("collection.create", {
+				name: "Undo collection " + Zotero.Utilities.randomString(),
+			});
+			let collection = Zotero.Collections.getByLibraryAndKey(1, collectionResult.key);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(collection.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(collection.deleted);
+
+			let items = [];
+			for (let i = 0; i < 2; i++) {
+				let created = await Zotero.Server.Agent.dispatch("item.create", {
+					itemType: "book",
+					fields: { title: "Undo collection item " + Zotero.Utilities.randomString() },
+				});
+				items.push(Zotero.Items.getByLibraryAndKey(1, created.key));
+			}
+			Zotero.UndoHistory.clear();
+			await Zotero.Server.Agent.dispatch("collection.addItems", {
+				collectionKey: collection.key,
+				itemKeys: items.map(item => item.key),
+			});
+			assert.isTrue(items.every(item => item.inCollection(collection.id)));
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(items.every(item => !item.inCollection(collection.id)));
+			assert.isFalse(Zotero.UndoHistory.canUndo());
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isTrue(items.every(item => item.inCollection(collection.id)));
+		});
+
+		it("should undo a Markdown note created by a job", async function () {
+			let parent = await Zotero.Server.Agent.dispatch("item.create", {
+				itemType: "book",
+				fields: { title: "Undo note parent " + Zotero.Utilities.randomString() },
+			});
+			Zotero.UndoHistory.clear();
+			let requestId = "req-" + Zotero.Utilities.randomString();
+			let started = await Zotero.Server.Agent.dispatch("item.addNote", {
+				key: parent.key,
+				text: "Undo job note",
+				requestId,
+			});
+			let status;
+			for (let i = 0; i < 100; i++) {
+				status = await Zotero.Server.Agent.dispatch("job.status", { requestId });
+				if (status.status != "queued" && status.status != "running") break;
+				await Zotero.Promise.delay(20);
+			}
+			assert.equal(status.status, "done");
+			let note = Zotero.Items.getByLibraryAndKey(1, status.result.key);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(note.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(note.deleted);
+		});
+
+		it("should undo file and URL attachments at the row level", async function () {
+			let parent = await Zotero.Server.Agent.dispatch("item.create", {
+				itemType: "book",
+				fields: { title: "Undo attachment parent " + Zotero.Utilities.randomString() },
+			});
+			Zotero.UndoHistory.clear();
+			let file = await Zotero.Server.Agent.dispatch("item.attachFile", {
+				key: parent.key,
+				path: OS.Path.join(getTestDataDirectory().path, "test.pdf"),
+			});
+			let attachment = Zotero.Items.getByLibraryAndKey(1, file.key);
+			let attachmentPath = await attachment.getFilePathAsync();
+			assert.isString(attachmentPath);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(attachment.deleted);
+			assert.isTrue(await Zotero.File.exists(attachmentPath));
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(attachment.deleted);
+
+			Zotero.UndoHistory.clear();
+			let link = await Zotero.Server.Agent.dispatch("item.attachURL", {
+				key: parent.key,
+				url: "https://example.com/undo-test",
+			});
+			let linkItem = Zotero.Items.getByLibraryAndKey(1, link.key);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				"undo-action-agent-changes"
+			);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(linkItem.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(linkItem.deleted);
+		});
+
+		it("should keep returning the cached result for a requestId after undo", async function () {
+			let requestId = "req-" + Zotero.Utilities.randomString();
+			let params = {
+				itemType: "book",
+				fields: { title: "Undo replay " + Zotero.Utilities.randomString() },
+				requestId,
+			};
+			let created = await Zotero.Server.Agent.dispatch("item.create", params);
+			let item = Zotero.Items.getByLibraryAndKey(1, created.key);
+			let before = await Zotero.Server.Agent.dispatch("item.create", params);
+			assert.equal(before.key, created.key);
+			assert.isFalse(item.deleted);
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(item.deleted);
+			let after = await Zotero.Server.Agent.dispatch("item.create", params);
+			assert.equal(after.key, created.key);
+			assert.isTrue(item.deleted);
+		});
+
+		it("should show the app-owned label in the Edit menu", async function () {
+			let win = await loadZoteroPane();
+			try {
+				Zotero.UndoHistory.clear();
+				await Zotero.Server.Agent.dispatch("item.create", {
+					itemType: "book",
+					fields: { title: "Undo menu " + Zotero.Utilities.randomString() },
+				});
+				win.document.commandDispatcher.focusedElement?.blur();
+				win.eval("ZoteroStandalone._updateUndoRedoLabels()");
+				assert.equal(
+					Zotero.CiteWell.getString("undo-action-agent-changes"),
+					"Agent changes"
+				);
+				let menuItem = win.document.getElementById("menu_undo");
+				assert.equal(menuItem.getAttribute("label"), "Undo Agent changes");
+			}
+			finally {
+				win.close();
+			}
+		});
+	});
 });

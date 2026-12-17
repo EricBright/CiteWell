@@ -27,8 +27,8 @@
  * In-memory undo/redo stack for DataObject field changes.
  *
  * Hooks into DB transaction lifecycle to batch all saves within a single
- * executeTransaction() into one undo step. Only tracks modifications to
- * existing objects.
+ * executeTransaction() into one undo step. Tracks modifications to existing
+ * objects and opt-in creation of new item/collection objects.
  *
  * Capture is opt-in via a two-call staging protocol within a transaction:
  *   - stageChange(record) -- append a change record to the pending entry
@@ -36,7 +36,9 @@
  * Both must be called within the same transaction for the entry to land on
  * the undo stack. A transaction that stages changes without an action (or
  * vice versa, with no staged changes) is silently discarded at commit.
- * DataObject.save() calls stageChange unconditionally for non-isNew saves;
+ * DataObject.save() calls stageChange unconditionally for non-isNew saves.
+ * A new item or collection saved with undoAction is staged with
+ * stageCreation(), so undo moves it to the trash and redo restores it.
  * stageAction is opt-in via save({ undoAction, undoActionArgs }) or by an
  * outer caller invoking Zotero.UndoHistory.stageAction() directly inside
  * the transaction.
@@ -386,6 +388,25 @@ Zotero.UndoHistory = {
 		else {
 			this._pendingEntry.changes.push(changeRecord);
 		}
+	},
+
+	/**
+	 * Stage a newly created object for undo. Undo sets its deleted flag, moving it to the
+	 * trash; redo clears the flag. The caller must stage an action label in the same
+	 * transaction or the entry is discarded at commit.
+	 *
+	 * @param {Zotero.DataObject} object
+	 */
+	stageCreation(object) {
+		this.stageChange({
+			objectType: object.objectType,
+			id: object.id,
+			libraryID: object.libraryID,
+			key: object.key,
+			fields: {
+				deleted: { old: true, new: false }
+			}
+		});
 	},
 
 	/**

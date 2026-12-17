@@ -257,6 +257,12 @@ const ZoteroStandalone = new function () {
 		this.onUpdateCustomMenus(event, 'edit');
 	};
 
+	const formatUndoActionLabel = (action) => {
+		let args = action.actionArgs || undefined;
+		return Zotero.CiteWell.getString(action.action, null, args)
+			|| Zotero.ftl.formatValueSync(action.action, args);
+	};
+
 	this._updateUndoRedoLabels = function () {
 		let undoItem = document.getElementById('menu_undo');
 		let redoItem = document.getElementById('menu_redo');
@@ -269,9 +275,7 @@ const ZoteroStandalone = new function () {
 
 		let undoAction = !nativeUndo && Zotero.UndoHistory.getUndoAction();
 		if (undoAction) {
-			let actionLabel = Zotero.ftl.formatValueSync(
-				undoAction.action, undoAction.actionArgs || undefined
-			);
+			let actionLabel = formatUndoActionLabel(undoAction);
 			let fullLabel = Zotero.ftl.formatValueSync(
 				'menu-edit-undo-action', { action: actionLabel }
 			);
@@ -284,9 +288,7 @@ const ZoteroStandalone = new function () {
 
 		let redoAction = !nativeRedo && Zotero.UndoHistory.getRedoAction();
 		if (redoAction) {
-			let actionLabel = Zotero.ftl.formatValueSync(
-				redoAction.action, redoAction.actionArgs || undefined
-			);
+			let actionLabel = formatUndoActionLabel(redoAction);
 			let fullLabel = Zotero.ftl.formatValueSync(
 				'menu-edit-redo-action', { action: actionLabel }
 			);

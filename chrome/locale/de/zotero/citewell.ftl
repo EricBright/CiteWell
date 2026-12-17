@@ -26,3 +26,5 @@ new-record-common-types = Common types
 new-record-more-types = More types
 new-record-identifier-placeholder =
     .placeholder = ISBN, DOI, PMID, or arXiv ID
+
+undo-action-agent-changes = Agent changes

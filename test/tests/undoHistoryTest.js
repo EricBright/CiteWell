@@ -1254,4 +1254,44 @@ describe("Zotero.UndoHistory", function () {
 			assert.equal(collection.name, 'First');
 		});
 	});
+
+	describe("creating objects", function () {
+		it("should undo and redo creating an item", async function () {
+			let item = createUnsavedDataObject('item', { title: 'Created item' });
+			await item.saveTx({ undoAction: 'undo-action-agent-changes' });
+			assert.isFalse(item.deleted);
+			assert.equal(
+				Zotero.UndoHistory.getUndoAction().action,
+				'undo-action-agent-changes'
+			);
+
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(item.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(item.deleted);
+		});
+
+		it("should undo and redo creating a collection", async function () {
+			let collection = createUnsavedDataObject('collection', { name: 'Created collection' });
+			await collection.saveTx({ undoAction: 'undo-action-agent-changes' });
+			assert.isFalse(collection.deleted);
+
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(collection.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(collection.deleted);
+		});
+
+		it("should not record creation without an undoAction", async function () {
+			let item = createUnsavedDataObject('item', { title: 'Unrecorded item' });
+			await item.saveTx();
+			assert.isFalse(Zotero.UndoHistory.canUndo());
+		});
+
+		it("should not record creation of unsupported object types", async function () {
+			let search = createUnsavedDataObject('search', { name: 'Unrecorded search' });
+			await search.saveTx({ undoAction: 'undo-action-agent-changes' });
+			assert.isFalse(Zotero.UndoHistory.canUndo());
+		});
+	});
 });
