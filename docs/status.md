@@ -15,19 +15,19 @@ push target. The product branch may diverge without limit.
 
 ## Current state 2026-12-17
 
-**Release:** `v2026.12.14.000` is live from `96a5dccad`; `version` is `2026.12.14.SOURCE`. The
-AppImage has 101 files, 115,558,904 bytes and SHA-256
-`8a0d54f42a2f8143386d79b0c33de51ea0c6ce96b36eacead139aba70faeef41`; zsync SHA-1
-`45463d8328674aa6b89c4b4ccdc4194b6aaa9d81`. Embedded version:
-`2026.12.14.000.SOURCE.96a5dccad`. The Linux runtime is Firefox **153.9.0esr** (D15).
+**Release:** `v2026.12.17.000` is live from `86126ced5`; `version` is `2026.12.17.SOURCE`. The
+AppImage has 101 files, 118,995,448 bytes and SHA-256
+`1ae706cd6b6c98fe1e907e267c824dad5572318e085d875baf7aa55ab284e310`; zsync SHA-1
+`14d1dd3f4369abb951d05b7dfb5df4c30652b0a4`. Embedded version:
+`2026.12.17.000.SOURCE.86126ced5`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
-**Gates:** full nested suite green on the release tree (`20261214T153637Z-full`, **2810/2810**)
-and on the 10.0.11 port tree (`20261217T180051Z-full`): lint floor **783** across 369 files,
-typecheck, contract, build, **2815/2815** tests. `test/known-failures.txt` is empty.
+**Gates:** full nested suite green on the release tree (`20261217T182330Z-full`): lint floor
+**783** across 369 files, typecheck, contract, build, **2815/2815** tests. `test/known-failures.txt`
+is empty.
 
 **Upstream (2026-12-17).** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable
-security fixes: stored-file path confinement, XPI document-load blocking, BrowserRequest hostname
-matching, connector attachment URL enforcement, HTTP-only feed loading, and `OS.Path.join`
+security fixes now shipped in this release: stored-file path confinement, XPI document-load
+blocking, BrowserRequest hostname matching, connector attachment URL enforcement, HTTP-only feed loading, and `OS.Path.join`
 fallback normalization. The 2026-12-14 ports remain as recorded in the handoff. Per-commit
 dispositions, including skipped and not-taken commits, are in
 [upstream-ports.md](upstream-ports.md); the `main` mirror is synced to `upstream/main` at

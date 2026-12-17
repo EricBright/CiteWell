@@ -2,16 +2,14 @@
 
 Dated handoffs through 2026-12-17, kept for context. The current state is in [status.md](status.md).
 
-## Handoff 2026-12-17 (10.0.11 port and upstream ledger)
+## Handoff 2026-12-17 (10.0.11 port, release and upstream ledger)
 
 **Upstream port.** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable security
 fixes in `45c1155bc`: stored-file path confinement (`b5986b714`), `OS.Path.join` fallback
 normalization (`1b27312a7`), XPI document-load blocking (`8e78f9050`), BrowserRequest hostname
 matching (`5f149f3d8` and its test follow-up `7218448ae`), connector attachment URL enforcement
 (`c612cb2c6`), and HTTP-only feed loading (`0d292cb50`). The upstream MIME handler test is merged
-into `mimeTest.js` rather than adding a new JavaScript module (D4/D12). Focused suites **429/429**;
-full gate `20261217T180051Z-full` passes lint 783, typecheck, contract, build and **2815/2815**
-tests.
+into `mimeTest.js` rather than adding a new JavaScript module (D4/D12). Focused suites **429/429**.
 
 **Skipped.** The PDF export filename filter has no write path behind the stub PDFWorker; external
 page validation and AppleScript changes are dead in the system-handler path; the note editor and
@@ -23,6 +21,12 @@ separate maintenance.
 but untaken candidates (Unfiled Items drops, Mendeley relink/import wizard, Advanced Search in
 Feeds, tag-swatch spacing, bookmarklet CORS headers and bundled translators) so they do not need
 to be rediscovered.
+
+**Release.** `v2026.12.17.000` is live from `86126ced5`. Full gate `20261217T182330Z-full` passes
+lint 783, typecheck, contract, build and **2815/2815** tests. AppImage: 101 files, 118,995,448
+bytes; SHA-256 `1ae706cd6b6c98fe1e907e267c824dad5572318e085d875baf7aa55ab284e310`; zsync SHA-1
+`14d1dd3f4369abb951d05b7dfb5df4c30652b0a4`. Embedded version:
+`2026.12.17.000.SOURCE.86126ced5`. Post-release version is `2026.12.17.SOURCE`.
 
 **Mirror.** Local `main` was fast-forwarded from `c4077a9e3` to `upstream/main` `f765caea8`;
 `origin/main` carries the same mirror. Upstream remains fetch-only (D1, D2, D28).
