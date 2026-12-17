@@ -3,7 +3,7 @@
 The product is CiteWell. The code is Zotero's, and most of its identifiers must keep saying
 `zotero` forever. This file is the boundary between the two, and the reason it is worth a
 document is that both directions of the mistake are silent: a missing rename looks unfinished, a
-wrong rename looks like it works until a plugin, a sync account, or a user's data directory
+wrong rename looks like it works until a plugin, an add-on, or a user's data directory
 stops resolving.
 
 ## The rule
@@ -11,14 +11,14 @@ stops resolving.
 | Surface | Say | Examples |
 |---|---|---|
 | What a user sees | **CiteWell** | Window title, About panel, installer, desktop entry, icons, user-facing docs |
-| What code and services call this app | `zotero` | `chrome://zotero/…`, `resource://zotero/…`, `Zotero.*`, `APP_ID`, `extensions.zotero.*`, data directory, sync client identity, plugin manifest targets |
+| What code and services call this app | `zotero` | `chrome://zotero/…`, `resource://zotero/…`, `Zotero.*`, `APP_ID`, `extensions.zotero.*`, data directory, plugin manifest targets |
 | The upstream project | **Zotero**, always | Legal text, attribution, upstream issue links, commit messages referencing upstream |
 
 ## Never rename
 
 | Identifier | Where it lives | What breaks if renamed |
 |---|---|---|
-| `APP_ID` (`zotero@zotero.org`) | [app/config.sh](../app/config.sh) | Add-on installation and update matching; sync client identity |
+| `APP_ID` (`zotero@zotero.org`) | [app/config.sh](../app/config.sh) | Add-on installation and update matching |
 | `chrome://zotero/…`, `resource://zotero/…` | `chrome.manifest`, module imports | Every plugin that imports or links a Zotero module |
 | `Zotero.*` global namespace | `chrome/content/zotero/**` | Every plugin, and every internal call site |
 | `extensions.zotero.*` prefs | Defaults and preference panes | User settings silently reset |

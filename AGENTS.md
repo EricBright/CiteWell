@@ -8,7 +8,7 @@ Read [docs/agent-context.md](docs/agent-context.md) first: commands, repository 
 1. **New code is Rust.** Do not add JavaScript, Python, or shell programs. Markdown, YAML, JSON,
    CSS and HTML are data and are exempt. Tooling lives under `tools/`. Rationale: D4.
 2. **Internal identifiers stay `zotero`.** Never rename `chrome://zotero/…`, the `Zotero.*`
-   namespace, `APP_ID`, `extensions.zotero.*` keys, the data directory or the sync protocol. See
+   namespace, `APP_ID`, `extensions.zotero.*` keys or the data directory. See
    [docs/naming.md](docs/naming.md).
 3. **Documentation has one index.** New documents go under `docs/`, are registered in
    [docs/index.md](docs/index.md), and carry the back-reference line. `tools/docs-check` enforces
