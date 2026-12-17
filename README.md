@@ -10,9 +10,9 @@ the citation styles — and leaves the rest to the tools you already use. PDFs o
 Notes are Markdown files. Writing happens in Word, LibreOffice, LaTeX or Markdown. CiteWell holds
 the library and makes the citations work.
 
-It is built on [Zotero](https://github.com/zotero/zotero)'s engine and data model, under the
-AGPL-3.0. It is an independent fork, not produced or endorsed by the Zotero project or the
-Corporation for Digital Scholarship, and it is not the place to report Zotero bugs.
+It uses [Zotero](https://github.com/zotero/zotero)'s engine and data model under the AGPL-3.0.
+It is an independent application, not produced or endorsed by the Zotero project or the
+Corporation for Digital Scholarship.
 
 ## Why another citation manager?
 
@@ -51,8 +51,8 @@ another window.
 ## What it does not do
 
 No PDF viewer, annotation tools, in-app note editor or plugin runtime. No online sync,
-collaboration, mobile app, Windows or macOS build. CiteWell is deliberately smaller than Zotero;
-[why-citewell.md](docs/why-citewell.md) explains each trade and what it costs.
+collaboration, mobile app, Windows or macOS build. CiteWell is deliberately smaller than a
+research workspace; [why-citewell.md](docs/why-citewell.md) explains each trade and what it costs.
 
 ## Install
 
