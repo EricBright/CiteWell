@@ -72,3 +72,5 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localiza
 - Why a choice was made: [decisions.md](decisions.md)
 - How to build and ship: [packaging.md](packaging.md)
 - Data-layer hardening plan: [data-hardening.md](data-hardening.md)
+
+*For the full documentation index, see [index.md](index.md).*

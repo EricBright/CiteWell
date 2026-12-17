@@ -22,13 +22,13 @@ stops resolving.
 | `chrome://zotero/…`, `resource://zotero/…` | `chrome.manifest`, module imports | Every plugin that imports or links a Zotero module |
 | `Zotero.*` global namespace | `chrome/content/zotero/**` | Every plugin, and every internal call site |
 | `extensions.zotero.*` prefs | Defaults and preference panes | User settings silently reset |
-| Data directory (`~/Zotero`) | `Zotero.DataDirectory` | Users appear to lose their library |
+| Data directory (`~/CiteWell` default; inherited `~/Zotero` paths kept for compatibility) | `Zotero.DataDirectory` | Users appear to lose their library |
 | `zotero://` URI scheme | Protocol handler registration | Word processor integration, connector handoff |
-| Sync server endpoints | `xpcom/sync` | Accounts and libraries stop syncing |
 
 ## What may be renamed
 
-- Display strings, once R4/R7 in [roadmap.md](../roadmap.md) are underway.
+- Display strings: the localisation strategy is done (R7, D72) — app-owned strings live in
+  per-locale `citewell.ftl`; upstream locale files stay untouched.
 - New files, directories, docs, and tooling: use CiteWell in names.
 - Icons, logos, installer metadata, desktop entry `Name=`.
 - Documentation prose, which is why this file exists.

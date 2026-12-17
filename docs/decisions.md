@@ -1752,13 +1752,6 @@ inherited-identifier and comparison pages, where Zotero is the correct subject.
 - **Enforcement:** `uiCopyTest` checks the desktop entry; the naming table and this record guide
   review. R10 closes against this boundary.
 
-## Dead ends
-
-Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is
-not repeated. None yet.
-
-*For the full documentation index, see [index.md](index.md).*
-
 ## D74 — English UI uses “record”; “item” stays internal
 
 **Date:** 2026-12-03 · **Status:** accepted · **Reversible:** yes, copy-only
@@ -1920,4 +1913,15 @@ service-level commitment.
 - **Rejected: a user-facing patch window or an in-app update notice.** It would create a commitment
   this project cannot guarantee, and D49 already concluded a user could not act on such a notice.
 - **Rejected: a CI job that bumps the pin or cherry-picks fixes.** The bump needs a person to read
-  the `fetch_xulrunner` aborts, which is the same reasoning D101 applies to advisory jobs.
+  the `fetch_xulrunner` aborts.
+
+## Dead ends
+
+Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is
+not repeated.
+
+- **The citeproc-rs bridge.** A second CSL engine behind the hidden `cite.useCiteprocRs`
+  preference. Upstream abandoned it as unmaintained and removed it in `e679473db`; CiteWell
+  removed the bridge and its WASM binary in D75. Reviving it would be a new project, not a fix.
+
+*For the full documentation index, see [index.md](index.md).*

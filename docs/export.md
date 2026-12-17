@@ -21,7 +21,7 @@ database:
 
 ```bash
 cargo run --manifest-path tools/Cargo.toml -p xtask -- export-obsidian \
-    --data-dir ~/Zotero --vault ~/Documents/Vault [--attachments symlink|copy|none] [--prune]
+    --data-dir ~/CiteWell --vault ~/Documents/Vault [--attachments symlink|copy|none] [--prune]
 ```
 
 The connection is opened **read-only**. The app remains the only writer, so no locking or

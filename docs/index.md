@@ -20,6 +20,7 @@ new; start with the agent context if you are working in the repository.
 | File | Read it when | Purpose |
 |---|---|---|
 | `AGENTS.md` | working as an AI agent | Agent contract and hard rules |
+| `SKILL.md` | an agent needs the compact skill | Self-contained skill definition served for agents (see docs/agent.md) |
 | `docs/agent-context.md` | starting any session | Build, test, repository map, state |
 | `docs/packaging.md` | building or shipping a release | AppImage pipeline, prerequisites |
 | `docs/rust.md` | choosing a language or dependency | Where Rust may land, crates |
