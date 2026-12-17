@@ -80,6 +80,19 @@ agent ──CLI JSON────► citewell ─────HTTP──► /agent
   outcome — not note text or field contents). The log is the audit trail when an agent goes wrong,
   and **Preferences → Agent access** can reveal it.
 
+## Undo
+
+Writes that CiteWell wraps in its own transaction enter the undo stack as one step labelled
+**Undo Agent changes**: `item.create`, `item.update`, `collection.create`, `collection.addItems`,
+`item.addNote`, `item.attachFile` and `item.attachURL`, including the job forms. Undo moves a new
+item or collection to the trash and restores edits; redo restores it. The human still has no agent
+delete verb; undo is the recovery path.
+
+- Undo is row-level. Files copied or moved into storage are not removed or moved back.
+- `translate.save` is not undoable yet; its translator writes span several transactions.
+- Request and job records do not roll back. Repeating a `requestId` after a user undo returns the
+  cached result, so inspect the item or collection before assuming it is still active.
+
 ## Settings and setup
 
 **Preferences → Agent access** is the whole setup surface:
@@ -194,8 +207,9 @@ Reading collection, and show me."
 - Arbitrary JavaScript execution. An agent gets verbs, not `eval`.
 - Remote access. The bridge is loopback-only; exposing it to a network is a different product with
   a different security model.
-- Bypassing Zotero's data layer. Every write goes through `Zotero.Items.save()` and friends, so
-  notifier events, undo and sync-disabled state behave exactly as they do for a click.
+- Bypassing Zotero's data layer. Every write goes through `Zotero.*` save and transaction APIs, so
+  notifier events and sync-disabled state behave exactly as they do for a click; undoable writes
+  enter the same undo history (D80).
 - Replacing the local API. CRUD clients that only need data keep using `/api/`; the bridge is for
   actions that require the running app.
 

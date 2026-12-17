@@ -1915,6 +1915,43 @@ service-level commitment.
 - **Rejected: a CI job that bumps the pin or cherry-picks fixes.** The bump needs a person to read
   the `fetch_xulrunner` aborts.
 
+## D80 — Agent writes are undoable in one step where the write is transactional
+
+**Date:** 2026-12-17 · **Status:** accepted · **Reversible:** yes
+
+An agent's successful write now enters the user's undo stack as one step labelled **Agent
+changes**. Undoing a new item or collection moves it to the trash; redo restores it. The person can
+reverse an agent mistake without reconstructing metadata, and the bridge still exposes no delete
+verb.
+
+- **Scope.** `item.create`, `item.update`, `collection.create`, `collection.addItems`,
+  `item.addNote`, `item.attachFile` and `item.attachURL`, including the job forms of the latter
+  three. `translate.save` is excluded: its translator writes span transactions, so grouping them
+  into one undo step needs a different design.
+- **Opt-in seam.** `DataObject.save` uses the existing `undoAction` option. Only a new item or
+  collection saved with that option, in a library with a trash, is staged for creation undo;
+  annotations and non-library objects are excluded. Callers that do not request undo are unchanged.
+  The bridge passes `undoAction` through the existing transactions and `saveOptions` channels;
+  `Notes.createMarkdownAttachment` forwards optional `saveOptions` to
+  `Attachments.importFromFile`. No new undo store, JavaScript module, Rust bridge or process is
+  introduced.
+- **Limits.** Undo restores library rows, not files on disk. A copied or moved source file remains
+  in storage and is not moved back. Request and job records are not rolled back; repeating a
+  `requestId` after a user undo returns the stored result under the existing idempotency contract.
+  The bridge documentation states both limits.
+- **Menu label.** The action label is app-owned in the eight `citewell.ftl` files. The Edit menu
+  resolves app-owned action labels before falling back to Zotero's bundle, so it reads "Undo
+  Agent changes".
+- **Rejected: recording every new object automatically.** That widens the blast radius to objects
+  no agent created and changes unrelated UI history.
+- **Rejected: staging synchronous writes in a later transaction.** The write would be committed
+  before its undo entry, leaving a crash or user action window with no entry.
+- **Rejected: a Rust sidecar.** It could not participate in the in-process transaction or update
+  the in-memory undo stack without a new bridge.
+- **Rejected: the reviewed `adomasven/zotero` branch's embedded MCP server and per-app permission
+  UI.** The token bridge and no-destructive-verbs policy stay; only the undo pattern was taken from
+  that review.
+
 ## Dead ends
 
 Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is

@@ -6,7 +6,7 @@ needs before touching code.
 CiteWell is a citation catalogue built on Zotero's engine. The base branch is `citewell`; release
 `v2026.12.17.000` was cut from `86126ced5`, and `version` is `2026.12.17.SOURCE` between releases.
 The branch carries the security/cleanup pass, a JavaScript type-check pilot (D76), the New Record
-creation panel (D77) and its app-owned surface (D78). Current state and pitfalls:
+creation panel (D77), its app-owned surface (D78), and agent-write undo (D80). Current state and pitfalls:
 [status.md](status.md).
 
 ## Commands

@@ -110,6 +110,11 @@ Example: “Add 10.1038/nphys1170, attach ~/Downloads/paper.pdf, and show me.”
   It may listen on 23119 only for Zotero’s browser connector; that is not your route.
 - **There is no delete or empty-trash verb.** Anything destructive stays a human action in the
   app. Never read or write `zotero.sqlite` or `ftindex` directly.
+- **A completed write can be undone by the person.** Undo covers item/collection creation and
+  updates, collection membership, Markdown notes and file/URL attachments; it moves new records to
+  the trash. Files copied or moved into storage are not restored. `save_identifier` is not undoable.
+  A cached `requestId` still returns the old result after an undo, so inspect the item before
+  assuming it is active.
 - **Read before update.** `update_item` requires the `etag` from `get_item` as `ifMatch`. A 409
   means the item changed; fetch it again and reapply. An exact retry with the old etag is a 200
   no-op only when the item already matches your payload.

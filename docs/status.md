@@ -21,17 +21,22 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 `14d1dd3f4369abb951d05b7dfb5df4c30652b0a4`. Embedded version:
 `2026.12.17.000.SOURCE.86126ced5`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
-**Gates:** full nested suite green on the release tree (`20261217T182330Z-full`): lint floor
-**783** across 369 files, typecheck, contract, build, **2815/2815** tests. `test/known-failures.txt`
-is empty.
+**Gates:** full nested suite green on the release tree (`20261217T182330Z-full`, **2815/2815**)
+and on the agent-undo source tree (`20261217T194130Z-full`): lint floor **783** across 369 files,
+typecheck, contract, build, **2825/2825** tests. `test/known-failures.txt` is empty.
 
 **Upstream (2026-12-17).** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable
 security fixes now shipped in this release: stored-file path confinement, XPI document-load
-blocking, BrowserRequest hostname matching, connector attachment URL enforcement, HTTP-only feed loading, and `OS.Path.join`
-fallback normalization. The 2026-12-14 ports remain as recorded in the handoff. Per-commit
-dispositions, including skipped and not-taken commits, are in
+blocking, BrowserRequest hostname matching, connector attachment URL enforcement, HTTP-only feed
+loading, and `OS.Path.join` fallback normalization. The 2026-12-14 ports remain as recorded in the
+handoff. Per-commit dispositions, including skipped and not-taken commits, are in
 [upstream-ports.md](upstream-ports.md); the `main` mirror is synced to `upstream/main` at
 `f765caea8`.
+
+**Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
+now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;
+undo is row-level, and `translate.save` is not yet undoable. Token, requestId, job and no-delete
+contracts are unchanged. Focused suites **88/88**.
 
 **Tripwire (2026-12-14).** The ESR tripwire failed on its only scheduled run because it read
 downloaded tarballs; it now reads the pin from `app/config.sh` and strips Mozilla's `esr` suffix.

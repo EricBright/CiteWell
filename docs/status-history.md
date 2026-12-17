@@ -2,6 +2,19 @@
 
 Dated handoffs through 2026-12-17, kept for context. The current state is in [status.md](status.md).
 
+## Handoff 2026-12-17 (agent-write undo)
+
+**Agent undo.** Committed `dd683a727`, D80. Agent writes for item creation/updates, collection
+creation and membership, Markdown notes, and file/URL attachments now enter the undo stack as one
+step labelled **Agent changes**; job variants reuse the same handlers. New rows move to trash on
+undo and redo restores them. The opt-in creation seam is `DataObject.save({ undoAction })`, limited
+to item/collection objects in libraries with a trash. `translate.save` is excluded because its
+translator writes span transactions; undo is row-level and does not restore files. Request/job
+records stay immutable, so a repeated `requestId` after undo returns the cached result. Reviewed
+`adomasven/zotero` `mcp-clean` for agent-interface ideas but took only the undo pattern, not its
+embedded server, permissions, or reader/note tools. Focused suites **88/88**; full gate
+`20261217T194130Z-full` passes lint 783, typecheck, contract, build and **2825/2825** tests.
+
 ## Handoff 2026-12-17 (10.0.11 port, release and upstream ledger)
 
 **Upstream port.** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable security
