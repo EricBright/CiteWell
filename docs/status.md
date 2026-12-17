@@ -22,8 +22,9 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 `2026.12.17.000.SOURCE.86126ced5`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
 **Gates:** full nested suite green on the release tree (`20261217T182330Z-full`, **2815/2815**)
-and on the agent-undo source tree (`20261217T194130Z-full`): lint floor **783** across 369 files,
-typecheck, contract, build, **2825/2825** tests. `test/known-failures.txt` is empty.
+and on the complete agent-undo tree (`20261217T195109Z-full`): lint floor **783** across 369 files,
+typecheck, contract, build, **2825/2825** tests. The final README-only edit passed fast gate
+`20261217T202355Z-fast`. `test/known-failures.txt` is empty.
 
 **Upstream (2026-12-17).** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable
 security fixes now shipped in this release: stored-file path confinement, XPI document-load

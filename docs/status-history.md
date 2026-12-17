@@ -13,7 +13,12 @@ translator writes span transactions; undo is row-level and does not restore file
 records stay immutable, so a repeated `requestId` after undo returns the cached result. Reviewed
 `adomasven/zotero` `mcp-clean` for agent-interface ideas but took only the undo pattern, not its
 embedded server, permissions, or reader/note tools. Focused suites **88/88**; full gate
-`20261217T194130Z-full` passes lint 783, typecheck, contract, build and **2825/2825** tests.
+`20261217T195109Z-full` passes lint 783, typecheck, contract, build and **2825/2825** tests. The
+final README-only edit (`7975de033`) passed fast gate `20261217T202355Z-fast`.
+
+**README.** Committed `7975de033`: the current Zotero engine/data-model relationship and attribution
+stay; "fork" wording and the duplicated bug-reporting note are gone; the limits section compares
+CiteWell with a research workspace. Branch genealogy stays in technical docs.
 
 ## Handoff 2026-12-17 (10.0.11 port, release and upstream ledger)
 
