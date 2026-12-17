@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-14 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
+Last updated 2026-12-17 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
 [decisions.md](decisions.md), which hold the plan and the *why*. This page holds only what a fresh
 session needs to start without re-deriving it.
 
@@ -13,7 +13,7 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current state 2026-12-14
+## Current state 2026-12-17
 
 **Release:** `v2026.12.14.000` is live from `96a5dccad`; `version` is `2026.12.14.SOURCE`. The
 AppImage has 101 files, 115,558,904 bytes and SHA-256
@@ -21,15 +21,17 @@ AppImage has 101 files, 115,558,904 bytes and SHA-256
 `45463d8328674aa6b89c4b4ccdc4194b6aaa9d81`. Embedded version:
 `2026.12.14.000.SOURCE.96a5dccad`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
-**Gates:** full nested suite green on the release tree (`20261214T153637Z-full`): lint floor
-**783** across 369 files, typecheck, contract, build, **2810/2810** tests. `test/known-failures.txt`
-is empty.
+**Gates:** full nested suite green on the release tree (`20261214T153637Z-full`, **2810/2810**)
+and on the 10.0.11 port tree (`20261217T180051Z-full`): lint floor **783** across 369 files,
+typecheck, contract, build, **2815/2815** tests. `test/known-failures.txt` is empty.
 
-**Upstream (2026-12-14).** `upstream/10.0` had not moved since 2026-12-05; the 21 new commits were
-on `upstream/main` (11.0 development). Ported four fixes: data-directory startup prompts, IOUtils
-access errors, child-item key search in Title/Creator/Year, and accent-insensitive tabs-menu
-filtering (plus a guard for non-item tab icons). The Linux ESR pin moved to 153.9.0esr. See the
-handoff for what was skipped.
+**Upstream (2026-12-17).** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable
+security fixes: stored-file path confinement, XPI document-load blocking, BrowserRequest hostname
+matching, connector attachment URL enforcement, HTTP-only feed loading, and `OS.Path.join`
+fallback normalization. The 2026-12-14 ports remain as recorded in the handoff. Per-commit
+dispositions, including skipped and not-taken commits, are in
+[upstream-ports.md](upstream-ports.md); the `main` mirror is synced to `upstream/main` at
+`f765caea8`.
 
 **Tripwire (2026-12-14).** The ESR tripwire failed on its only scheduled run because it read
 downloaded tarballs; it now reads the pin from `app/config.sh` and strips Mozilla's `esr` suffix.
@@ -58,6 +60,8 @@ high-contrast capture, optional high-frequency menu keys, and an optional real-S
 **Fresh-session gotchas.**
 - The agent API is v2 and `item.update` without `ifMatch` is a 400. Any old note saying `/agent/v1`
   is stale.
+- Before re-triaging upstream commits, read `docs/upstream-ports.md`; it records ported, covered,
+  skipped and still-open candidates.
 - `requestId` is optional; only requests that carry it are idempotent or become jobs.
 - Schema 132/133 are applied by the normal schema updater; new databases get them from
   `resource/schema/userdata.sql`.

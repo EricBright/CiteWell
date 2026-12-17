@@ -69,6 +69,7 @@ cargo run --quiet --manifest-path tools/Cargo.toml -p xtask -- validate-localiza
 
 - Documentation index: [index.md](index.md)
 - Current state: [status.md](status.md)
+- Upstream port decisions: [upstream-ports.md](upstream-ports.md)
 - Why a choice was made: [decisions.md](decisions.md)
 - How to build and ship: [packaging.md](packaging.md)
 - Data-layer hardening plan: [data-hardening.md](data-hardening.md)

@@ -1,6 +1,31 @@
 # Status history
 
-Dated handoffs through 2026-12-14, kept for context. The current state is in [status.md](status.md).
+Dated handoffs through 2026-12-17, kept for context. The current state is in [status.md](status.md).
+
+## Handoff 2026-12-17 (10.0.11 port and upstream ledger)
+
+**Upstream port.** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable security
+fixes in `45c1155bc`: stored-file path confinement (`b5986b714`), `OS.Path.join` fallback
+normalization (`1b27312a7`), XPI document-load blocking (`8e78f9050`), BrowserRequest hostname
+matching (`5f149f3d8` and its test follow-up `7218448ae`), connector attachment URL enforcement
+(`c612cb2c6`), and HTTP-only feed loading (`0d292cb50`). The upstream MIME handler test is merged
+into `mimeTest.js` rather than adding a new JavaScript module (D4/D12). Focused suites **429/429**;
+full gate `20261217T180051Z-full` passes lint 783, typecheck, contract, build and **2815/2815**
+tests.
+
+**Skipped.** The PDF export filename filter has no write path behind the stub PDFWorker; external
+page validation and AppleScript changes are dead in the system-handler path; the note editor and
+reader commits target removed surfaces; and the translator/submodule/version updates are
+separate maintenance.
+
+**Tracking.** New [upstream-ports.md](upstream-ports.md) records every reviewed commit after the
+`864b2d47e` fork base as ported, covered, not taken or skipped. It also surfaces older still-applicable
+but untaken candidates (Unfiled Items drops, Mendeley relink/import wizard, Advanced Search in
+Feeds, tag-swatch spacing, bookmarklet CORS headers and bundled translators) so they do not need
+to be rediscovered.
+
+**Mirror.** Local `main` was fast-forwarded from `c4077a9e3` to `upstream/main` `f765caea8`;
+`origin/main` carries the same mirror. Upstream remains fetch-only (D1, D2, D28).
 
 ## Handoff 2026-12-14 (security release and upstream fixes)
 

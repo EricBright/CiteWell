@@ -150,8 +150,10 @@ mistyped. `gh auth status` shows whether the current token is user-wide OAuth (`
 
 Review upstream when a specific fix is needed, or at a low-frequency maintenance point. Do not
 schedule a routine merge: fetch `upstream/10.0` (and `upstream/main` for reference), read the
-log, and cherry-pick only reviewed commits with `-x`. A pick that is structural, or that conflicts
-badly, belongs in a decision record — not in a bulk merge.
+log, and cherry-pick only reviewed commits with `-x`. Fast-forward the `main` mirror to
+`upstream/main` during the same review. Record every reviewed commit, including skipped and
+not-taken ones, in [upstream-ports.md](upstream-ports.md). A pick that is structural, or that
+conflicts badly, belongs in a decision record — not in a bulk merge.
 
 ## When something goes wrong
 

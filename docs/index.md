@@ -25,6 +25,7 @@ new; start with the agent context if you are working in the repository.
 | `docs/packaging.md` | building or shipping a release | AppImage pipeline, prerequisites |
 | `docs/rust.md` | choosing a language or dependency | Where Rust may land, crates |
 | `docs/sync.md` | relating CiteWell to upstream | Branch model; upstream is reference only |
+| `docs/upstream-ports.md` | triaging an upstream commit | Per-commit port, coverage and skip ledger |
 | `docs/decisions.md` | asking why something is | Decision records and dead ends |
 | `docs/plumbing.md` | planning post-R19 refactors | Agent manifest, file plumbing, rules |
 | `docs/type-checking.md` | editing JavaScript or adding a module | `tsc` opt-in, scope, limits |
