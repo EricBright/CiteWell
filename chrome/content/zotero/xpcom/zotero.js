@@ -240,8 +240,8 @@ ChromeUtils.defineESModuleGetters(globalThis, {
 		// version: the translator repo, the X-Zotero-Version header and LibreOffice
 		// document metadata. It names the upstream base this fork is compatible with,
 		// never the CiteWell release number (D59). Update it when the data layer or the
-		// field encoding diverges from that base.
-		this.zoteroCompatVersion = "10.0.9";
+		// field encoding diverges from that base; D81 adopted the 11.0 date/schema encoding.
+		this.zoteroCompatVersion = "11.0.0";
 		
 		// OS platform
 		var os = Services.appinfo.OS;

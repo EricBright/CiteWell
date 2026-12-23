@@ -10,7 +10,8 @@ describe("Version", function () {
 	});
 
 	it("should keep the CiteWell number out of the Zotero compatibility claim", function () {
-		assert.equal(Zotero.zoteroCompatVersion, "10.0.9");
+		// D81/R48 adopted the 11.0 date/schema encoding; the compatibility claim is the 11.0 base.
+		assert.equal(Zotero.zoteroCompatVersion, "11.0.0");
 		assert.isTrue(/^\d+\.\d+\.\d+$/.test(Zotero.zoteroCompatVersion));
 		assert.notInclude(Zotero.zoteroCompatVersion, "SOURCE");
 		assert.notEqual(Zotero.zoteroCompatVersion, Zotero.version);

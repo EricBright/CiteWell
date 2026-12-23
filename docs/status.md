@@ -47,7 +47,8 @@ date search and saved-search text operators are in place; the local API exposes 
 and formatted item JSON; item-pane date rows, tooltips and the Original Date relative-date
 exception use the same classifier. The compatibility surface is in-process Zotero APIs, local-API
 schema metadata and database storage; connector, translator, LibreOffice and agent wire formats
-are unchanged. No new JS module or adapter was added.
+are unchanged, and D59's compatibility claim is `11.0.0` for the 11.0 date/schema encoding. No
+new JS module or adapter was added.
 
 **Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
 now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;

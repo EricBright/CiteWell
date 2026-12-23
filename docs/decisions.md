@@ -1976,6 +1976,10 @@ deliberate later compatibility decision, not a reversal of that ledger entry.
   the database storage format. Connector, translator, LibreOffice and agent wire formats (field
   names, item-JSON shape, citation output) stay unchanged. General plugin loading remains parked
   (D31, D51); no separate compatibility adapter is built.
+- **Zotero compatibility claim.** Because the date/schema encoding now follows 11.0, the
+  `Zotero.zoteroCompatVersion` value sent to the translator/style repository checks,
+  `X-Zotero-Version` and LibreOffice metadata is `11.0.0` under D59 rather than `10.0.9`;
+  `versionTest` pins it.
 - **One authority, two readers.** Schema metadata plus base-field mappings are the source of truth.
   `ItemFields.isDate()` is the single runtime classifier used by item storage, search and UI. The
   schema-upgrade migration derives date field IDs directly from the same metadata and mappings

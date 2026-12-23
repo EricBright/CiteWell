@@ -20,7 +20,8 @@ behavior is unchanged. Item-pane tooltips and date rows classify through `isDate
 exception that keeps Original Date from parsing today/yesterday/tomorrow. In-process Zotero APIs,
 `/api/schema`/`Zotero-Schema-Version`, local-API item JSON and the database format are the
 compatibility surface; connector, translator, LibreOffice and agent wire formats are unchanged,
-and no adapter or new JS module was added.
+and no adapter or new JS module was added. The D59 compatibility claim is `11.0.0` for the 11.0
+date/schema encoding.
 
 **Test stabilization.** The pre-existing read-only label-focus test flaked again (the window
 reported active before document focus was granted). It now calls `win.focus()`, waits for the
