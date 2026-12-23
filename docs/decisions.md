@@ -1956,6 +1956,56 @@ verb.
   UI.** The token bridge and no-destructive-verbs policy stay; only the undo pattern was taken from
   that review.
 
+## D81 — Backport the 11.0 typed Original Date field contract onto the 10.0 engine
+
+**Date:** 2026-12-23 · **Status:** accepted · **Reversible:** code yes; upgraded data only through
+the pre-upgrade backup
+
+CiteWell stays on the `upstream/10.0` code base (D1) but adopts upstream 11.0's typed Original Date
+field contract so 10.0-era libraries, in-process Zotero APIs and local-API clients agree with
+11.0/12.0 on how `originalDate` and its base-mapped `priorityDate` are stored, displayed and
+queried. The upstream pieces are the global schema at `d090a8b` (v48; the normalized structural
+diff from CiteWell's v44 is only `meta.fields.originalDate = {"type":"date"}`), `73f4273e2`
+(field-type behavior and the one-time migration), and `04796dff2` (date operators for all
+date-typed fields). The typed field was found during the 2026-12-23 `main` triage; this is a
+deliberate later compatibility decision, not a reversal of that ledger entry.
+
+- **Compatibility surface.** In scope are the in-process Zotero JavaScript APIs
+  (`Zotero.ItemFields.isDate`, `Zotero.Item.getField/setField/toJSON`, and `Zotero.Schema`
+  metadata), the local HTTP API's schema metadata (`/api/schema` and `Zotero-Schema-Version`), and
+  the database storage format. Connector, translator, LibreOffice and agent wire formats (field
+  names, item-JSON shape, citation output) stay unchanged. General plugin loading remains parked
+  (D31, D51); no separate compatibility adapter is built.
+- **One authority, two readers.** Schema metadata plus base-field mappings are the source of truth.
+  `ItemFields.isDate()` is the single runtime classifier used by item storage, search and UI. The
+  schema-upgrade migration derives date field IDs directly from the same metadata and mappings
+  because it runs before `ItemFields.init()`; it is a documented, tested second reader, not a
+  second source of truth.
+- **Search.** `04796dff2` is search-only: it does not change the database format or any
+  connector/translator/LibreOffice wire format. CiteWell adopts upstream's explicit date-operator
+  list (name-scoped to the existing date conditions) and keeps text operators valid for saved
+  searches. The planned per-condition operator-map refinement is not taken: it fixes no present
+  bug and would diverge from upstream.
+- **Migration and rollback.** Upgrade runs automatically inside the existing global-schema
+  transaction with the existing forced database backup, converts raw date-field values to
+  multipart dates, and calls `Zotero.Date.init()` before using `strToMultipart()`. There is no SQL
+  table or userdata-schema change and no separate migration UI. Rollback after a successful upgrade
+  is by restoring the pre-upgrade backup; compatibility with a pre-backport build is not promised.
+- **UI.** Original Date uses the existing date-row and tooltip paths. The rule that Original Date
+  does not parse `yesterday`/`today`/`tomorrow` remains a small local UI predicate; no custom
+  property is added to the shared schema.
+- **No new module.** This is an in-place change to existing JavaScript seams (D4,
+  [rust.md](rust.md)); no new JavaScript module or Rust/WASM bridge is introduced.
+
+Rejected: a schema-only bump (advertises v48 while `priorityDate`, search and existing values
+remain inconsistent). Rejected: narrowing the search change to Original Date only (leaves the
+typed contract incomplete and requires a special case). Rejected: a new date-policy module or
+bridge (adds a seam and splits the existing field metadata). Rejected: a separate extension
+adapter (no current surface consumes field types outside the in-process and local-API schema
+metadata). Rejected: a manual migration UI or a base-line switch to 11.0.
+
+Implementation is tracked as R48 in [roadmap.md](../roadmap.md).
+
 ## Dead ends
 
 Failed experiments and abandoned approaches go here, each with *why* it was abandoned, so it is

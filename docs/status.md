@@ -36,6 +36,13 @@ ported the Firefox 153 local-URL read fix (`ae95feae0`) and advanced the bundled
 10.0's `90d3b66f` pin; the remaining commits are covered, not taken or skipped. CiteWell stays on
 10.0 (D1). Per-commit dispositions are in [upstream-ports.md](upstream-ports.md).
 
+**Planned compatibility work (2026-12-23).** D81/R48 accept a narrow backport of the 11.0 typed
+Original Date contract onto the 10.0 engine: schema v48, the `73f4273e2` schema-upgrade migration
+and `04796dff2` date-search behavior, with the compatibility surface limited to in-process Zotero
+APIs, the local API's schema metadata and the database format. No code is implemented yet; the plan
+is settled and tracked as R48. Connector, translator, LibreOffice and agent wire formats stay
+unchanged.
+
 **Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
 now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;
 undo is row-level, and `translate.save` is not yet undoable. Token, requestId, job and no-delete
@@ -60,8 +67,9 @@ and a new type appears in More automatically. The panel owns an opaque surface (
 `zoteroPaneTest` covers ordering, dedupe, hidden and custom types, focus/Escape, identifier add,
 adaptive layout and surface opacity.
 
-**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, R46's first real intake, the Orca checklist, a forced
-high-contrast capture, optional high-frequency menu keys, and an optional real-SIGKILL rerun.
+**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, R46's first real intake, R48 typed
+Original Date compatibility backport, the Orca checklist, a forced high-contrast capture, optional
+high-frequency menu keys, and an optional real-SIGKILL rerun.
 
 **Known failures:** none.
 
@@ -82,7 +90,8 @@ high-contrast capture, optional high-frequency menu keys, and an optional real-S
 
 1. R6 behaviour spec and a test per behaviour change.
 2. R45 Config Editor/Memory Info decision.
-3. Screenshots and README polish; the optional real-SIGKILL rerun.
+3. R48 typed Original Date compatibility backport (D81).
+4. Screenshots and README polish; the optional real-SIGKILL rerun.
 
 Older handoffs are in [status-history.md](status-history.md); they are dated snapshots, not current
 claims.

@@ -44,7 +44,11 @@ Completed outcomes, kept for context.
 
 ## Next
 
-Nothing queued. R6 is the active outcome; R45 is the next HIG decision.
+R6 is the active outcome; R45 is the next HIG decision.
+
+| ID | Outcome | Why now | Exit criterion |
+|---|---|---|---|
+| R48 | Backport the 11.0 typed Original Date field contract onto the 10.0 engine ([D81](docs/decisions.md)) | The 12.0 triage exposed a typed field the 10.0 engine and its API consumers must agree on; the plan is settled | The schema v48 pin, migration and date-search behavior pass the structural preflight and focused/full gates; `originalDate`/`priorityDate` read, write, search and JSON behavior matches upstream 11.0 without changing connector/translator/LibreOffice wire formats or promising plugin compatibility |
 
 ## Later
 
