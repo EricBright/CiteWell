@@ -29,10 +29,18 @@ Reviewed the commits on `upstream/main` after the 2026-12-17 mirror `f765caea8`.
 | `738790170` | Update reader submodule | **Skipped** — reader is removed (D30) |
 | `37672415f` | Citation dialog: Hide input placeholder while page suggestion is highlighted | **Skipped** — page suggestions require the reader and are absent |
 | `c11b165f1` | Update locales from Transifex | **Skipped** — locale data only |
-| `6584c087e` | Update global schema (locales) | **Skipped** — 11/12 schema (v45, typed Original Date); CiteWell's pin matches 10.0 |
+| `6584c087e` | Update global schema (locales) | **Skipped** — 11/12 schema v48 (typed Original Date added in v45); CiteWell's pin matches 10.0 |
 | `6a0f31565` | Update translators | **Not taken** — moves to `3c096d46`, one commit beyond 10.0's stable pin; keep for a later translator update |
 | `05bb14227` | Update release script to 11.0 branch | **Skipped** — upstream release machinery |
 | `9007b363d` | Update version to 12.0 | **Skipped** — CiteWell versions by date (D59) |
+
+The global-schema submodule on 11.0/main is `d090a8b` (schema v48); the structural change from
+CiteWell's `70c3aa9` (v44) is only the `meta.fields.originalDate` date type, with the rest locale
+data. That type is not standalone: `upstream/11.0` and `upstream/main` also carry `73f4273e2`
+(schema migration, `ItemFields.isDate()` and item-box changes) and `04796dff2` (date operators for
+all date-type fields), both dated 2026-08-19. They predate the fork base and are not part of the
+twelve commits above. Any later 11/12-compatible backport needs the schema pin plus those two
+commits and the one-time conversion of stored text values to multipart dates.
 
 ## 10.0.11 (reviewed 2026-12-17)
 
