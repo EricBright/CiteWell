@@ -18,12 +18,19 @@ CSL XSL, Locate files and scaffold templates. Focused `fileTest`: **53/53**.
 `upstream/10.0`'s 10.0.11 pin, and updated `resource/schema/repotime.txt` (`6ff0e143d`). Main's
 later `3c096d46` (beck-online) is one commit beyond the stable pin and stays not taken for now.
 
+**Test stabilization.** The initial full gate on the adoption tree failed only the existing
+`itemPaneTest` label-focus test. The same test failed on baseline `211b21550`; one frame after
+`activateZoteroPane` makes it pass. Added that wait in `77e1357ad`; no product behavior or assertion
+changed.
+
 **Mirror and branch notes.** Local `main` was fast-forwarded from `f765caea8` to `9007b363d` and
 `origin/main` was updated to match. Upstream promoted `main` to 12.0 development on 2026-12-21;
 `11.0` is the stable branch. CiteWell remains on `upstream/10.0` (D1). The current branch docs
 record the new topology; dated older handoffs are left as written.
 
-**Gates.** Fast gate `20261223T202702Z-fast` passes lint, typecheck, contract and build.
+**Gates.** The first full gate failed only the focus test above. Full gate `20261223T205216Z-full`
+then passed **2828/2828** tests (lint 783, typecheck, contract, build), and `gate.py verify` matched
+the tree. Focused `fileTest` **53/53** and the repaired focus test passed before the full run.
 
 ## Handoff 2026-12-17 (agent-write undo)
 

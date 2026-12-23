@@ -21,11 +21,13 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 `14d1dd3f4369abb951d05b7dfb5df4c30652b0a4`. Embedded version:
 `2026.12.17.000.SOURCE.86126ced5`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
-**Gates:** full nested suite green on the release tree (`20261217T182330Z-full`, **2815/2815**)
-and on the complete agent-undo tree (`20261217T195109Z-full`): lint floor **783** across 369 files,
-typecheck, contract, build, **2825/2825** tests. The final README-only edit passed fast gate
-`20261217T202355Z-fast`. The 2026-12-23 local-URL/translator tree passed focused `fileTest`
-**53/53** and fast gate `20261223T202702Z-fast`. `test/known-failures.txt` is empty.
+**Gates:** the 2026-12-23 upstream-adoption tree passed full gate `20261223T205216Z-full`
+(**2828/2828** tests), with lint floor **783** across 369 files, typecheck, contract and build;
+focused `fileTest` was **53/53**. The initial full run exposed a pre-existing focus-timing race in
+`itemPaneTest`, fixed in `77e1357ad` without changing product behavior. Earlier full gates:
+release tree `20261217T182330Z-full` (**2815/2815**) and agent-undo tree `20261217T195109Z-full`
+(**2825/2825**). The README-only edit passed fast gate `20261217T202355Z-fast`.
+`test/known-failures.txt` is empty.
 
 **Upstream (2026-12-23).** `upstream/10.0` remains at 10.0.11 (`9861934b5`); `upstream/11.0` is
 the stable branch at `05bb14227`, and `upstream/main` is 12.0 development at `9007b363d`. The
