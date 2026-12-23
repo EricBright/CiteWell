@@ -4,7 +4,7 @@ Dated handoffs through 2026-12-23, kept for context. The current state is in [st
 
 ## Handoff 2026-12-23 (release 2026.12.23.000)
 
-**Release.** `v2026.12.23.000` is live from `f32e9e23e` (published 2026-12-23T23:32:25Z). Full
+**Release.** [`v2026.12.23.000`](https://github.com/EricBright/CiteWell/releases/tag/v2026.12.23.000) is live from `f32e9e23e` (published 2026-12-23T23:32:25Z). Full
 gate on the release tree `20261223T232119Z-full` passed lint **783**, typecheck, contract, build
 and **2837/2837** tests. The tag points at the release commit; the release is latest and not a
 prerelease. The three uploaded assets match the local digests: AppImage **102 files**,
@@ -24,6 +24,10 @@ rolling back after conversion requires restoring that backup.
 
 **Post-release.** The tagged release commit is the source; the post-release commit resets
 `version` and records this handoff. No code changes follow the release-tree full gate.
+
+**Resume.** The release is complete and no release work is queued. Start with R6 (behaviour spec
+and tests), then R45 (Config Editor/Memory Info decision), then the screenshots/README polish;
+[status.md](status.md) is the current state.
 
 ## Handoff 2026-12-23 (typed Original Date compatibility)
 

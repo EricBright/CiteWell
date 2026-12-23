@@ -15,7 +15,7 @@ push target. The product branch may diverge without limit.
 
 ## Current state 2026-12-23
 
-**Release:** `v2026.12.23.000` is live from `f32e9e23e`; `version` is `2026.12.23.SOURCE`. The
+**Release:** [`v2026.12.23.000`](https://github.com/EricBright/CiteWell/releases/tag/v2026.12.23.000) is live from `f32e9e23e`; `version` is `2026.12.23.SOURCE`. The
 AppImage has 102 files, 119,028,216 bytes and SHA-256
 `ea6f9b08936d50e75b02bf40d91e748a45366d2fa1cee29747cecf89d8fb805c`; zsync SHA-1
 `8e711099c8bbf7426a0a37cf283c82b5e11da665`. Embedded version:
@@ -96,6 +96,8 @@ real-SIGKILL rerun.
   `ZOTERO_TEST=1 app/scripts/dir_build -p l -f` before rerunning.
 
 **Next, in order.**
+
+The release is complete and no release work is queued; start here on a fresh session.
 
 1. R6 behaviour spec and a test per behaviour change.
 2. R45 Config Editor/Memory Info decision.
