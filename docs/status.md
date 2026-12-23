@@ -15,11 +15,11 @@ push target. The product branch may diverge without limit.
 
 ## Current state 2026-12-23
 
-**Release:** `v2026.12.17.000` is live from `86126ced5`; `version` is `2026.12.17.SOURCE`. The
-AppImage has 101 files, 118,995,448 bytes and SHA-256
-`1ae706cd6b6c98fe1e907e267c824dad5572318e085d875baf7aa55ab284e310`; zsync SHA-1
-`14d1dd3f4369abb951d05b7dfb5df4c30652b0a4`. Embedded version:
-`2026.12.17.000.SOURCE.86126ced5`. The Linux runtime is Firefox **153.9.0esr** (D15).
+**Release:** `v2026.12.23.000` is live from `f32e9e23e`; `version` is `2026.12.23.SOURCE`. The
+AppImage has 102 files, 119,028,216 bytes and SHA-256
+`ea6f9b08936d50e75b02bf40d91e748a45366d2fa1cee29747cecf89d8fb805c`; zsync SHA-1
+`8e711099c8bbf7426a0a37cf283c82b5e11da665`. Embedded version:
+`2026.12.23.000.SOURCE.f32e9e23e`. The Linux runtime is Firefox **153.9.0esr** (D15).
 
 **Gates:** the 2026-12-23 upstream-adoption tree passed full gate `20261223T205216Z-full`
 (**2828/2828** tests), with lint floor **783** across 369 files, typecheck, contract and build;
@@ -28,7 +28,8 @@ focused `fileTest` was **53/53**. The initial full run exposed a pre-existing fo
 tree (`752c99b6f`) passed full gate `20261223T224549Z-full` (**2837/2837** tests), and the
 compatibility-claim update (`2f6b81a5e`) passed full gate `20261223T230820Z-full` (**2837/2837**
 tests); focused data suites were **407/407**, item pane **76/76**, and translator/connector/
-fixture suites **136/136**. Earlier full gates:
+fixture suites **136/136**. The release tree (`f32e9e23e`) passed full gate
+`20261223T232119Z-full` (**2837/2837** tests). Earlier full gates:
 release tree `20261217T182330Z-full` (**2815/2815**) and agent-undo tree `20261217T195109Z-full`
 (**2825/2825**). The README-only edit passed fast gate `20261217T202355Z-fast`.
 `test/known-failures.txt` is empty.

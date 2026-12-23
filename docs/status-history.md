@@ -2,6 +2,29 @@
 
 Dated handoffs through 2026-12-23, kept for context. The current state is in [status.md](status.md).
 
+## Handoff 2026-12-23 (release 2026.12.23.000)
+
+**Release.** `v2026.12.23.000` is live from `f32e9e23e` (published 2026-12-23T23:32:25Z). Full
+gate on the release tree `20261223T232119Z-full` passed lint **783**, typecheck, contract, build
+and **2837/2837** tests. The tag points at the release commit; the release is latest and not a
+prerelease. The three uploaded assets match the local digests: AppImage **102 files**,
+**119,028,216** bytes, SHA-256
+`ea6f9b08936d50e75b02bf40d91e748a45366d2fa1cee29747cecf89d8fb805c`; zsync SHA-1
+`8e711099c8bbf7426a0a37cf283c82b5e11da665`; embedded version
+`2026.12.23.000.SOURCE.f32e9e23e`. The zsync `File-Hash` matches the AppImage digest, and
+`releases/latest/download/CiteWell-x86_64.AppImage.zsync` resolves. Post-release `version` is
+`2026.12.23.SOURCE`.
+
+**Contents.** Agent writes are undoable in one step (D80); the typed Original Date contract is
+backported with schema v48 and a one-time migration (D81/R48); local-resource reads avoid the
+Firefox 153 slow synchronous XHR path; and bundled translators match the 10.0.11 pin
+(`90d3b66f`). The D59 compatibility claim is `11.0.0` for the 11.0 date/schema encoding. The
+release notes carry the upgrade warning: a forced backup precedes the schema conversion, and
+rolling back after conversion requires restoring that backup.
+
+**Post-release.** The tagged release commit is the source; the post-release commit resets
+`version` and records this handoff. No code changes follow the release-tree full gate.
+
 ## Handoff 2026-12-23 (typed Original Date compatibility)
 
 **Decision.** D81/R48 accepts the narrow backport of 11.0's typed Original Date contract onto the
