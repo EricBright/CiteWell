@@ -2403,6 +2403,8 @@ describe("Item pane", function () {
 			await itemDetails._renderPromise;
 
 			await activateZoteroPane();
+			// Let window activation settle before clicking the label
+			await waitForFrame();
 
 			let itemBox = itemPane.querySelector('#zotero-editpane-info-box');
 
