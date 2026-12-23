@@ -4,14 +4,35 @@ CiteWell's product branch tracks `upstream/10.0` without merging it (D1, D28). T
 how reviewed upstream commits were handled, so a later session does not re-triage the same commit.
 Branch rules and the conflict policy live in [sync.md](sync.md).
 
-The ledger starts at the fork base `864b2d47e` (2026-11-19). On 2026-12-17, `upstream/10.0` was at
-`9861934b5` (`10.0.11.SOURCE`) and the reference mirror `main` was fast-forwarded to
-`upstream/main` at `f765caea8`. Dispositions mean:
+The ledger starts at the fork base `864b2d47e` (2026-11-19). On 2026-12-23, `upstream/10.0` was at
+`9861934b5` (`10.0.11.SOURCE`), `upstream/11.0` at `05bb14227` (`11.0.SOURCE`), and the reference
+mirror `main` at `upstream/main` `9007b363d` (`12.0.SOURCE`). Dispositions mean:
 
 - **Ported** — the behaviour is in CiteWell, with the local commit named.
 - **Covered** — CiteWell already has the behaviour through another change.
 - **Not taken** — the change is still applicable but was outside the reviewed batch.
 - **Skipped** — the path is absent, unsupported or has no net effect in CiteWell.
+
+## 12.0 development line (reviewed 2026-12-23)
+
+Reviewed the commits on `upstream/main` after the 2026-12-17 mirror `f765caea8`. Upstream promoted
+`main` to 12.0 development and created the stable `11.0` branch on 2026-12-21; CiteWell remains on
+10.0 (D1).
+
+| Upstream | Subject | Disposition |
+|---|---|---|
+| `02d5b6065` | Include a web session token in the Manage Storage link | **Skipped** — sync and storage are removed |
+| `5c170d4e2` | Update locales from Transifex | **Skipped** — locale data; it also advances the global schema on the 11/12 line |
+| `19912a954` | Update translators | **Covered** in `6ff0e143d` — its result pin `90d3b66f` is now bundled |
+| `9e1d5e2d0` | Update reader submodule | **Skipped** — reader is removed (D30) |
+| `ae95feae0` | fx153: Read local URLs in getContentsFromURL() without a sync XHR | **Ported** in `47e266eb5` |
+| `738790170` | Update reader submodule | **Skipped** — reader is removed (D30) |
+| `37672415f` | Citation dialog: Hide input placeholder while page suggestion is highlighted | **Skipped** — page suggestions require the reader and are absent |
+| `c11b165f1` | Update locales from Transifex | **Skipped** — locale data only |
+| `6584c087e` | Update global schema (locales) | **Skipped** — 11/12 schema (v45, typed Original Date); CiteWell's pin matches 10.0 |
+| `6a0f31565` | Update translators | **Not taken** — moves to `3c096d46`, one commit beyond 10.0's stable pin; keep for a later translator update |
+| `05bb14227` | Update release script to 11.0 branch | **Skipped** — upstream release machinery |
+| `9007b363d` | Update version to 12.0 | **Skipped** — CiteWell versions by date (D59) |
 
 ## 10.0.11 (reviewed 2026-12-17)
 
@@ -31,7 +52,7 @@ The ledger starts at the fork base `864b2d47e` (2026-11-19). On 2026-12-17, `ups
 | `aeff5a00c` | Show data directory access dialog for IOUtils access errors | **Covered** in `b96a5289e` |
 | `7218448ae` | Fixes CI failure after e0d27382bd | **Ported** in `45c1155bc` |
 | `c5bdd7af1` | Update Word for Mac submodule | **Skipped** — macOS-only submodule |
-| `abf9dfd11` | Update translators | **Not taken** — bundled translator pin stays separate from security intake |
+| `abf9dfd11` | Update translators | **Ported** in `6ff0e143d` — bundled pin now matches 10.0's `90d3b66f` |
 | `9861934b5` | Update version | **Skipped** — upstream version; CiteWell versions by date (D59) |
 
 ## 10.0.10 and earlier on the 10.0 line
@@ -67,7 +88,7 @@ The ledger starts at the fork base `864b2d47e` (2026-11-19). On 2026-12-17, `ups
 | `e087754d1` | Import embedded images only from http(s) and data: URLs | **Skipped** — note editor removed |
 | `5f208d744` | Remove markers from item values synced by older versions | **Skipped** — sync removed (R19) |
 | `9d584e235` | Update version | **Skipped** — upstream version; CiteWell versions by date (D59) |
-| `5623730fd` | Update translators | **Not taken** — bundled translator pin stays separate |
+| `5623730fd` | Update translators | **Covered** by `6ff0e143d` — its `b8ffbf0f` pin is an ancestor of the bundled `90d3b66f` |
 | `0c4b57ea7` | Update citeproc-js | **Ported** in `e3dcb6130` |
 | `0bb71e3d9` | ZoteroProtocolHandler: Refuse actions loaded as resources | **Ported** in `91e35e8f2` |
 

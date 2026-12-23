@@ -1,6 +1,29 @@
 # Status history
 
-Dated handoffs through 2026-12-17, kept for context. The current state is in [status.md](status.md).
+Dated handoffs through 2026-12-23, kept for context. The current state is in [status.md](status.md).
+
+## Handoff 2026-12-23 (main-line triage, local-URL fix and translator refresh)
+
+**Upstream triage.** `upstream/main` moved from `f765caea8` to `9007b363d` (12 commits) and is now
+12.0 development; `upstream/11.0` is the stable branch at `05bb14227`, while `upstream/10.0` stays
+at 10.0.11 (`9861934b5`). There were no security fixes. Reviewed all twelve and recorded them in
+[upstream-ports.md](upstream-ports.md).
+
+**Local-URL read fix.** Ported `ae95feae0` in `47e266eb5`, with three upstream regression tests in
+`fileTest.js`. The reader-specific trigger is gone, but CiteWell's Linux runtime is Firefox
+153.9.0esr and still calls `getContentsFromURL()` for preference panes, citation data, locale XML,
+CSL XSL, Locate files and scaffold templates. Focused `fileTest`: **53/53**.
+
+**Translators.** Bumped the bundled translators from `9d04f4b` to `90d3b66f`, matching
+`upstream/10.0`'s 10.0.11 pin, and updated `resource/schema/repotime.txt` (`6ff0e143d`). Main's
+later `3c096d46` (beck-online) is one commit beyond the stable pin and stays not taken for now.
+
+**Mirror and branch notes.** Local `main` was fast-forwarded from `f765caea8` to `9007b363d` and
+`origin/main` was updated to match. Upstream promoted `main` to 12.0 development on 2026-12-21;
+`11.0` is the stable branch. CiteWell remains on `upstream/10.0` (D1). The current branch docs
+record the new topology; dated older handoffs are left as written.
+
+**Gates.** Fast gate `20261223T202702Z-fast` passes lint, typecheck, contract and build.
 
 ## Handoff 2026-12-17 (agent-write undo)
 

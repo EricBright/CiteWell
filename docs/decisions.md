@@ -7,6 +7,10 @@ reconstructed later; a decision without its rejected alternatives is just a desc
 
 **Date:** 2026-11-20 · **Status:** accepted · **Reversible:** yes, at rising cost
 
+**Dated note 2026-12-23:** when this decision was written, `main` was the 11.0 development line.
+Upstream promoted `main` to 12.0 development and created the stable `11.0` branch on 2026-12-21.
+CiteWell still tracks `upstream/10.0`; the choice and reasoning below are unchanged.
+
 `main` is the 11.0 development line; `10.0` is the stable line that receives fixes without UI
 churn, and it matches the Zotero version the author actually runs.
 

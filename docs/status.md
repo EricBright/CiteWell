@@ -1,6 +1,6 @@
 # Status and resumption
 
-Last updated 2026-12-17 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
+Last updated 2026-12-23 · branch `citewell` · companion to [roadmap.md](../roadmap.md) and
 [decisions.md](decisions.md), which hold the plan and the *why*. This page holds only what a fresh
 session needs to start without re-deriving it.
 
@@ -13,7 +13,7 @@ PDFs open in the host; notes are Markdown file attachments edited in the host; p
 Upstream compatibility is not a goal. `zotero/zotero` is reference material only and is never a
 push target. The product branch may diverge without limit.
 
-## Current state 2026-12-17
+## Current state 2026-12-23
 
 **Release:** `v2026.12.17.000` is live from `86126ced5`; `version` is `2026.12.17.SOURCE`. The
 AppImage has 101 files, 118,995,448 bytes and SHA-256
@@ -24,15 +24,15 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 **Gates:** full nested suite green on the release tree (`20261217T182330Z-full`, **2815/2815**)
 and on the complete agent-undo tree (`20261217T195109Z-full`): lint floor **783** across 369 files,
 typecheck, contract, build, **2825/2825** tests. The final README-only edit passed fast gate
-`20261217T202355Z-fast`. `test/known-failures.txt` is empty.
+`20261217T202355Z-fast`. The 2026-12-23 local-URL/translator tree passed focused `fileTest`
+**53/53** and fast gate `20261223T202702Z-fast`. `test/known-failures.txt` is empty.
 
-**Upstream (2026-12-17).** `upstream/10.0` moved to 10.0.11 (`9861934b5`). Ported the applicable
-security fixes now shipped in this release: stored-file path confinement, XPI document-load
-blocking, BrowserRequest hostname matching, connector attachment URL enforcement, HTTP-only feed
-loading, and `OS.Path.join` fallback normalization. The 2026-12-14 ports remain as recorded in the
-handoff. Per-commit dispositions, including skipped and not-taken commits, are in
-[upstream-ports.md](upstream-ports.md); the `main` mirror is synced to `upstream/main` at
-`f765caea8`.
+**Upstream (2026-12-23).** `upstream/10.0` remains at 10.0.11 (`9861934b5`); `upstream/11.0` is
+the stable branch at `05bb14227`, and `upstream/main` is 12.0 development at `9007b363d`. The
+`main` mirror is synced to `9007b363d`. Reviewed the twelve main-line commits since `f765caea8`:
+ported the Firefox 153 local-URL read fix (`ae95feae0`) and advanced the bundled translators to
+10.0's `90d3b66f` pin; the remaining commits are covered, not taken or skipped. CiteWell stays on
+10.0 (D1). Per-commit dispositions are in [upstream-ports.md](upstream-ports.md).
 
 **Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
 now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;
@@ -66,6 +66,8 @@ high-contrast capture, optional high-frequency menu keys, and an optional real-S
 **Fresh-session gotchas.**
 - The agent API is v2 and `item.update` without `ifMatch` is a 400. Any old note saying `/agent/v1`
   is stale.
+- Upstream's `main` is now 12.0 development and `11.0` is the stable branch; CiteWell's base is
+  still `upstream/10.0` (D1). Do not switch base branches just because a fix appears on main.
 - Before re-triaging upstream commits, read `docs/upstream-ports.md`; it records ported, covered,
   skipped and still-open candidates.
 - `requestId` is optional; only requests that carry it are idempotent or become jobs.
