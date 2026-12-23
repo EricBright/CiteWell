@@ -2001,8 +2001,7 @@
 			let tooltipText;
 			if (fieldID && !this._extraItems.length) {
 				// Display the SQL date as a tooltip for date fields
-				// TEMP - filingDate
-				if (Zotero.ItemFields.isFieldOfBase(fieldID, 'date') || fieldName == 'filingDate') {
+				if (Zotero.ItemFields.isDate(fieldID)) {
 					tooltipText = Zotero.Date.multipartToSQL(this.item.getField(fieldName, true));
 				}
 			}
@@ -2551,8 +2550,7 @@
 							break;
 						
 						default:
-							// TODO: generalize to all date rows/fields
-							if (Zotero.ItemFields.isFieldOfBase(fieldName, 'date')) {
+							if (this._shouldParseRelativeDate(fieldName)) {
 								// Parse 'yesterday'/'today'/'tomorrow'
 								value = Zotero.Date.parseDescriptiveString(value);
 							}
@@ -2590,6 +2588,15 @@
 			return !this.clickByRow
 					&& ((this.clickable && !Zotero.Items.isPrimaryField(fieldName))
 					|| this._clickableFields.indexOf(fieldName) != -1);
+		}
+
+		/**
+		 * Whether a date field should parse descriptive relative dates such as 'today'.
+		 * Original Date is historical, so it does not.
+		 */
+		_shouldParseRelativeDate(fieldName) {
+			return Zotero.ItemFields.isDate(fieldName)
+					&& !Zotero.ItemFields.isFieldOfBase(fieldName, 'originalDate');
 		}
 		
 		/**

@@ -320,6 +320,24 @@ describe("Zotero.Item", function () {
 			item.setField("accessDate", date);
 			assert.strictEqual(item.getField('accessDate'), date);
 		});
+
+		it("should store originalDate and priorityDate as multipart dates", async function () {
+			var book = new Zotero.Item('book');
+			book.setField('originalDate', 'March 1969');
+			await book.saveTx();
+			book = await Zotero.Items.getAsync(book.id);
+			assert.isTrue(Zotero.Date.isMultipart(book.getField('originalDate', true)));
+			assert.equal(book.getField('originalDate'), 'March 1969');
+			assert.equal(book.toJSON().originalDate, 'March 1969');
+			
+			var patent = new Zotero.Item('patent');
+			patent.setField('priorityDate', '1969-04-20');
+			await patent.saveTx();
+			patent = await Zotero.Items.getAsync(patent.id);
+			assert.isTrue(Zotero.Date.isMultipart(patent.getField('priorityDate', true)));
+			assert.equal(patent.getField('priorityDate'), '1969-04-20');
+			assert.equal(patent.toJSON().priorityDate, '1969-04-20');
+		});
 		
 		it("should ignore unknown accessDate values", async function () {
 			var fields = {

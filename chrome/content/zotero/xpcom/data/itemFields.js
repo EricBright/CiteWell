@@ -190,11 +190,20 @@ Zotero.ItemFields = new function () {
 	this.isDate = function (field) {
 		var fieldID = this.getID(field);
 		var fieldName = this.getName(field);
-		if (Zotero.ItemFields.isFieldOfBase(fieldID, 'date')) {
-			return true;
+		let meta = Zotero.Schema.globalSchemaMeta.fields;
+		// Explicit schema metadata wins; type-specific fields without metadata
+		// inherit the type of their base field
+		if (meta[fieldName]) {
+			return meta[fieldName].type == 'date';
 		}
-		if (Zotero.Schema.globalSchemaMeta.fields[fieldName]) {
-			return Zotero.Schema.globalSchemaMeta.fields[fieldName].type == 'date'
+		for (let baseFieldID in _typeFieldIDsByBase) {
+			if (!_typeFieldIDsByBase[baseFieldID].includes(fieldID)) {
+				continue;
+			}
+			let baseName = this.getName(parseInt(baseFieldID));
+			if (meta[baseName] && meta[baseName].type == 'date') {
+				return true;
+			}
 		}
 		return false;
 	};

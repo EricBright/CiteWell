@@ -733,6 +733,47 @@ describe("Item pane", function () {
 			ZoteroPane.itemsView.focus();
 			await Zotero.DB.waitForTransaction();
 		});
+		
+		describe("date fields", function () {
+			it("should render Original Date as a date row", async function () {
+				let book;
+				try {
+					book = await createDataObject('item', { itemType: 'book' });
+					book.setField('originalDate', 'March 1969');
+					await book.saveTx();
+					
+					await ZoteroPane.selectItem(book.id);
+					await ZoteroPane.itemPane._itemDetails._renderPromise;
+					await waitForFrame();
+					
+					let itemBox = doc.getElementById('zotero-editpane-info-box');
+					itemBox.open = true;
+					let field = itemBox.querySelector('editable-text[fieldname="originalDate"]');
+					assert.exists(field);
+					let dateBox = field.closest('.date-box');
+					assert.exists(dateBox);
+					assert.exists(dateBox.querySelector('#zotero-date-field-status'));
+					assert.equal(field.value, 'March 1969');
+					assert.equal(
+						field.getAttribute('tooltiptext'),
+						Zotero.Date.multipartToSQL(book.getField('originalDate', true))
+					);
+				}
+				finally {
+					if (book) {
+						await Zotero.Items.erase(book.id);
+					}
+				}
+			});
+			
+			it("should parse relative dates only for non-historical date fields", function () {
+				let itemBox = doc.getElementById('zotero-editpane-info-box');
+				assert.isTrue(itemBox._shouldParseRelativeDate('date'));
+				assert.isFalse(itemBox._shouldParseRelativeDate('originalDate'));
+				assert.isFalse(itemBox._shouldParseRelativeDate('priorityDate'));
+				assert.isFalse(itemBox._shouldParseRelativeDate('title'));
+			});
+		});
 	});
 
 	describe("Libraries and collections pane", function () {
@@ -2403,8 +2444,13 @@ describe("Item pane", function () {
 			await itemDetails._renderPromise;
 
 			await activateZoteroPane();
-			// Let window activation settle before clicking the label
-			await waitForFrame();
+			win.focus();
+			// The window can report active before the document receives focus
+			await waitForCallback(
+				() => Services.focus.activeWindow === win && win.document.hasFocus(),
+				10,
+				5
+			);
 
 			let itemBox = itemPane.querySelector('#zotero-editpane-info-box');
 
@@ -2421,7 +2467,7 @@ describe("Item pane", function () {
 			let dateAddedLabel = itemBox.querySelector('#itembox-field-dateAdded-label');
 			assert.ok(dateAddedLabel, "dateAdded label should exist");
 			dateAddedLabel.click();
-			await waitForFrame();
+			await waitForCallback(() => dateAddedField.focused, 10, 5);
 
 			assert.isTrue(dateAddedField.focused, "clicking a read-only field's label should focus it");
 			// The field stays read-only, so it can't actually be edited

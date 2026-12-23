@@ -94,6 +94,84 @@ describe("Zotero.Schema", function () {
 			});
 		});
 		
+		describe("date-type field conversion", function () {
+			async function setRawFieldValue(item, field, value) {
+				var fieldID = Zotero.ItemFields.getID(field);
+				var valueID = Zotero.ID.get('itemDataValues');
+				await Zotero.DB.queryAsync(
+					"INSERT INTO itemDataValues (valueID, value, valueNormalized) VALUES (?, ?, ?)",
+					[valueID, value, null]
+				);
+				await Zotero.DB.queryAsync(
+					"INSERT INTO itemData VALUES (?, ?, ?)",
+					[item.id, fieldID, valueID]
+				);
+			}
+			
+			async function getStoredFieldValue(item, field) {
+				return Zotero.DB.valueQueryAsync(
+					"SELECT value FROM itemData JOIN itemDataValues USING (valueID) "
+						+ "WHERE itemID=? AND fieldID=?",
+					[item.id, Zotero.ItemFields.getID(field)]
+				);
+			}
+			
+			it("should convert stored text values of date-type fields to multipart dates", async function () {
+				var book = await createDataObject('item', { itemType: 'book' });
+				var patent = await createDataObject('item', { itemType: 'patent' });
+				// Values stored while the fields were text fields
+				await setRawFieldValue(book, 'originalDate', 'March 1969');
+				await setRawFieldValue(patent, 'priorityDate', '1969-04-20');
+				
+				assert.isTrue(Zotero.ItemFields.isDate('originalDate'));
+				assert.isTrue(Zotero.ItemFields.isDate('priorityDate'));
+				
+				var initSpy = sinon.spy(Zotero.Date, 'init');
+				var convertSpy = sinon.spy(Zotero.Date, 'strToMultipart');
+				try {
+					schema.version++;
+					await Zotero.Schema._updateGlobalSchemaForTest(schema);
+					
+					assert.isTrue(initSpy.called, "Zotero.Date.init() should be called");
+					assert.isTrue(convertSpy.called, "stored date values should be converted");
+					assert.isTrue(
+						initSpy.calledBefore(convertSpy),
+						"Zotero.Date.init() should precede strToMultipart()"
+					);
+				}
+				finally {
+					initSpy.restore();
+					convertSpy.restore();
+				}
+				
+				await book.reload(['itemData'], true);
+				await patent.reload(['itemData'], true);
+				
+				var originalStored = await getStoredFieldValue(book, 'originalDate');
+				var priorityStored = await getStoredFieldValue(patent, 'priorityDate');
+				assert.isTrue(Zotero.Date.isMultipart(originalStored));
+				assert.isTrue(Zotero.Date.isMultipart(priorityStored));
+				assert.equal(book.getField('originalDate'), 'March 1969');
+				assert.equal(patent.getField('priorityDate'), '1969-04-20');
+				assert.isTrue(Zotero.Date.isMultipart(book.getField('originalDate', true)));
+				assert.isTrue(Zotero.Date.isMultipart(patent.getField('priorityDate', true)));
+				
+				// Rerunning the schema update leaves converted values unchanged
+				schema.version++;
+				await Zotero.Schema._updateGlobalSchemaForTest(schema);
+				assert.equal(await getStoredFieldValue(book, 'originalDate'), originalStored);
+				assert.equal(await getStoredFieldValue(patent, 'priorityDate'), priorityStored);
+				
+				// Converted values match a date search on the base field
+				var search = new Zotero.Search();
+				search.libraryID = book.libraryID;
+				search.addCondition('originalDate', 'isBefore', '1970');
+				var matches = await search.search();
+				assert.include(matches, book.id);
+				assert.include(matches, patent.id);
+			});
+		});
+		
 		describe("#migrateExtraFields()", function () {
 			async function migrate(options) {
 				schema.version++;

@@ -174,6 +174,13 @@ describe("Local API Server", function () {
 			});
 			assert.isNotEmpty(xhr.getResponseHeader('Zotero-API-Version'));
 		});
+		
+		it("should expose the schema version and the typed Original Date field", async function () {
+			let xhr = await apiGet('/schema');
+			assert.equal(xhr.getResponseHeader('Zotero-Schema-Version'), '48');
+			assert.equal(xhr.response.version, 48);
+			assert.equal(xhr.response.meta.fields.originalDate.type, 'date');
+		});
 	});
 	
 	describe("Zotero-Server-ID", function () {
@@ -2391,6 +2398,33 @@ describe("Local API Server", function () {
 				);
 				assert.oneOf(status, [400, 405]);
 			});
+		});
+	});
+
+	describe("Item date JSON", function () {
+		it("should return formatted Original Date values", async function () {
+			let book, patent;
+			try {
+				book = await createDataObject('item', { itemType: 'book' });
+				patent = await createDataObject('item', { itemType: 'patent' });
+				book.setField('originalDate', 'March 1969');
+				await book.saveTx();
+				patent.setField('priorityDate', '1969-04-20');
+				await patent.saveTx();
+				
+				let { response: bookData } = await apiGet(`/users/0/items/${book.key}`);
+				assert.equal(bookData.data.originalDate, 'March 1969');
+				let { response: patentData } = await apiGet(`/users/0/items/${patent.key}`);
+				assert.equal(patentData.data.priorityDate, '1969-04-20');
+			}
+			finally {
+				if (book) {
+					await book.eraseTx();
+				}
+				if (patent) {
+					await patent.eraseTx();
+				}
+			}
 		});
 	});
 });

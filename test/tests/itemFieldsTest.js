@@ -45,6 +45,32 @@ describe("Zotero.ItemFields", function () {
 		});
 	});
 	
+	describe("#isDate()", function () {
+		it("should treat date metadata and base-mapped date fields as dates", function () {
+			for (let [fieldName, meta] of Object.entries(Zotero.Schema.globalSchemaMeta.fields)) {
+				assert.equal(
+					Zotero.ItemFields.isDate(fieldName),
+					meta.type == 'date',
+					`${fieldName} should${meta.type == 'date' ? '' : ' not'} be a date field`
+				);
+				if (meta.type == 'date') {
+					for (let typeFieldID of Zotero.ItemFields.getTypeFieldsFromBase(fieldName) || []) {
+						assert.isTrue(
+							Zotero.ItemFields.isDate(typeFieldID),
+							`${Zotero.ItemFields.getName(typeFieldID)} should be a date field`
+						);
+					}
+				}
+			}
+			
+			assert.isTrue(Zotero.ItemFields.isDate('date'));
+			assert.isTrue(Zotero.ItemFields.isDate('dateDecided'));
+			assert.isTrue(Zotero.ItemFields.isDate('originalDate'));
+			assert.isTrue(Zotero.ItemFields.isDate('priorityDate'));
+			assert.isFalse(Zotero.ItemFields.isDate('title'));
+		});
+	});
+	
 	describe("#getDirection()", function () {
 		it("should follow app locale for primary field", function () {
 			assert.equal(Zotero.ItemFields.getDirection('book', 'dateAdded', ''), Zotero.dir)
