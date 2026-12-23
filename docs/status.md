@@ -25,9 +25,10 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 (**2828/2828** tests), with lint floor **783** across 369 files, typecheck, contract and build;
 focused `fileTest` was **53/53**. The initial full run exposed a pre-existing focus-timing race in
 `itemPaneTest`, fixed in `77e1357ad` without changing product behavior. The typed Original Date
-tree (`752c99b6f`) passed full gate `20261223T224549Z-full` (**2837/2837** tests); focused data
-suites were **407/407**, item pane **76/76**, and translator/connector/fixture suites **136/136**.
-Earlier full gates:
+tree (`752c99b6f`) passed full gate `20261223T224549Z-full` (**2837/2837** tests), and the
+compatibility-claim update (`2f6b81a5e`) passed full gate `20261223T230820Z-full` (**2837/2837**
+tests); focused data suites were **407/407**, item pane **76/76**, and translator/connector/
+fixture suites **136/136**. Earlier full gates:
 release tree `20261217T182330Z-full` (**2815/2815**) and agent-undo tree `20261217T195109Z-full`
 (**2825/2825**). The README-only edit passed fast gate `20261217T202355Z-fast`.
 `test/known-failures.txt` is empty.
@@ -47,8 +48,8 @@ date search and saved-search text operators are in place; the local API exposes 
 and formatted item JSON; item-pane date rows, tooltips and the Original Date relative-date
 exception use the same classifier. The compatibility surface is in-process Zotero APIs, local-API
 schema metadata and database storage; connector, translator, LibreOffice and agent wire formats
-are unchanged, and D59's compatibility claim is `11.0.0` for the 11.0 date/schema encoding. No
-new JS module or adapter was added.
+are unchanged, and D59's compatibility claim is `11.0.0` (`2f6b81a5e`) for the 11.0 date/schema
+encoding. No new JS module or adapter was added.
 
 **Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
 now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;

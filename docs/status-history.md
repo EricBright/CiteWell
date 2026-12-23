@@ -31,7 +31,8 @@ remains. No product behavior changed.
 **Gates.** Full gate `20261223T224549Z-full`: lint floor **783**, typecheck, contract, build and
 **2837/2837** tests. Focused data suites **407/407**, `itemPaneTest` **76/76**, and
 translator/connector/fixture suites **136/136**. `test/known-failures.txt` is empty. No release;
-version remains `2026.12.17.SOURCE`.
+version remains `2026.12.17.SOURCE`. The compatibility-claim update (`2f6b81a5e`,
+`zoteroCompatVersion = 11.0.0`) passed full gate `20261223T230820Z-full` with the same counts.
 
 ## Handoff 2026-12-23 (main-line triage, local-URL fix and translator refresh)
 
