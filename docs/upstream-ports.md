@@ -40,8 +40,8 @@ data. That type is not standalone: `upstream/11.0` and `upstream/main` also carr
 (schema migration, `ItemFields.isDate()` and item-box changes) and `04796dff2` (date operators for
 all date-type fields), both dated 2026-08-19. They predate the fork base and are not part of the
 twelve commits above. Any later 11/12-compatible backport needs the schema pin plus those two
-commits and the one-time conversion of stored text values to multipart dates. That backport is now
-accepted as [D81](decisions.md) and tracked as R48; it is not part of the 12-commit triage.
+commits and the one-time conversion of stored text values to multipart dates. That backport was
+implemented on 2026-12-23 as [D81](decisions.md)/R48; it is not part of the 12-commit triage.
 
 ## 10.0.11 (reviewed 2026-12-17)
 

@@ -2004,7 +2004,7 @@ bridge (adds a seam and splits the existing field metadata). Rejected: a separat
 adapter (no current surface consumes field types outside the in-process and local-API schema
 metadata). Rejected: a manual migration UI or a base-line switch to 11.0.
 
-Implementation is tracked as R48 in [roadmap.md](../roadmap.md).
+Implementation is R48 in [roadmap.md](../roadmap.md); completed 2026-12-23 in `752c99b6f`.
 
 ## Dead ends
 

@@ -24,7 +24,10 @@ AppImage has 101 files, 118,995,448 bytes and SHA-256
 **Gates:** the 2026-12-23 upstream-adoption tree passed full gate `20261223T205216Z-full`
 (**2828/2828** tests), with lint floor **783** across 369 files, typecheck, contract and build;
 focused `fileTest` was **53/53**. The initial full run exposed a pre-existing focus-timing race in
-`itemPaneTest`, fixed in `77e1357ad` without changing product behavior. Earlier full gates:
+`itemPaneTest`, fixed in `77e1357ad` without changing product behavior. The typed Original Date
+tree (`752c99b6f`) passed full gate `20261223T224549Z-full` (**2837/2837** tests); focused data
+suites were **407/407**, item pane **76/76**, and translator/connector/fixture suites **136/136**.
+Earlier full gates:
 release tree `20261217T182330Z-full` (**2815/2815**) and agent-undo tree `20261217T195109Z-full`
 (**2825/2825**). The README-only edit passed fast gate `20261217T202355Z-fast`.
 `test/known-failures.txt` is empty.
@@ -36,12 +39,15 @@ ported the Firefox 153 local-URL read fix (`ae95feae0`) and advanced the bundled
 10.0's `90d3b66f` pin; the remaining commits are covered, not taken or skipped. CiteWell stays on
 10.0 (D1). Per-commit dispositions are in [upstream-ports.md](upstream-ports.md).
 
-**Planned compatibility work (2026-12-23).** D81/R48 accept a narrow backport of the 11.0 typed
-Original Date contract onto the 10.0 engine: schema v48, the `73f4273e2` schema-upgrade migration
-and `04796dff2` date-search behavior, with the compatibility surface limited to in-process Zotero
-APIs, the local API's schema metadata and the database format. No code is implemented yet; the plan
-is settled and tracked as R48. Connector, translator, LibreOffice and agent wire formats stay
-unchanged.
+**Typed Original Date (2026-12-23).** R48/D81 is implemented in `752c99b6f`. The global schema is
+v48; the schema upgrade converts stored date-field text to multipart dates in the existing
+transaction/backup with `Zotero.Date.init()` before `strToMultipart()`, and
+`ItemFields.isDate()` resolves base-mapped fields such as `priorityDate`. Upstream `04796dff2`
+date search and saved-search text operators are in place; the local API exposes schema v48/header
+and formatted item JSON; item-pane date rows, tooltips and the Original Date relative-date
+exception use the same classifier. The compatibility surface is in-process Zotero APIs, local-API
+schema metadata and database storage; connector, translator, LibreOffice and agent wire formats
+are unchanged. No new JS module or adapter was added.
 
 **Agent undo (2026-12-17).** Agent writes for items, collections, notes and file/URL attachments
 now enter the undo stack as one **Undo Agent changes** step (D80). New rows move to trash on undo;
@@ -67,9 +73,9 @@ and a new type appears in More automatically. The panel owns an opaque surface (
 `zoteroPaneTest` covers ordering, dedupe, hidden and custom types, focus/Escape, identifier add,
 adaptive layout and surface opacity.
 
-**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, R46's first real intake, R48 typed
-Original Date compatibility backport, the Orca checklist, a forced high-contrast capture, optional
-high-frequency menu keys, and an optional real-SIGKILL rerun.
+**Open:** R6 behaviour spec, R45 Config Editor/Memory Info, R46's first real intake, the Orca
+checklist, a forced high-contrast capture, optional high-frequency menu keys, and an optional
+real-SIGKILL rerun.
 
 **Known failures:** none.
 
@@ -90,8 +96,7 @@ high-frequency menu keys, and an optional real-SIGKILL rerun.
 
 1. R6 behaviour spec and a test per behaviour change.
 2. R45 Config Editor/Memory Info decision.
-3. R48 typed Original Date compatibility backport (D81).
-4. Screenshots and README polish; the optional real-SIGKILL rerun.
+3. Screenshots and README polish; the optional real-SIGKILL rerun.
 
 Older handoffs are in [status-history.md](status-history.md); they are dated snapshots, not current
 claims.

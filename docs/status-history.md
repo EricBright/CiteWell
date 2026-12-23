@@ -2,6 +2,36 @@
 
 Dated handoffs through 2026-12-23, kept for context. The current state is in [status.md](status.md).
 
+## Handoff 2026-12-23 (typed Original Date compatibility)
+
+**Decision.** D81/R48 accepts the narrow backport of 11.0's typed Original Date contract onto the
+10.0 engine. The global schema pin is `d090a8b` (v48); the normalized v44 (`70c3aa9`) to v48 diff,
+excluding `version` and locales, adds only `meta.fields.originalDate = {"type":"date"}`. The
+migration is automatic inside the existing global-schema transaction/forced backup, with no
+migration UI and backup-restore rollback only.
+
+**Implementation (`752c99b6f`).** `ItemFields.isDate()` resolves base-mapped type fields such as
+`priorityDate`. The schema upgrade converts raw date-field values to multipart dates through
+`_getDateFieldIDs`/`_updateItemDataValues`, after `Zotero.Date.init()` and inside the existing
+transaction; it is idempotent and adds no DDL. Search follows upstream `04796dff2`: field/datefield
+aliases come from the current schema, datefield text operators stay valid for saved searches, and
+`search.js` uses upstream's explicit date-operator list; `dateAdded`/`dateModified`/`lastRead`
+behavior is unchanged. Item-pane tooltips and date rows classify through `isDate`, with a local
+exception that keeps Original Date from parsing today/yesterday/tomorrow. In-process Zotero APIs,
+`/api/schema`/`Zotero-Schema-Version`, local-API item JSON and the database format are the
+compatibility surface; connector, translator, LibreOffice and agent wire formats are unchanged,
+and no adapter or new JS module was added.
+
+**Test stabilization.** The pre-existing read-only label-focus test flaked again (the window
+reported active before document focus was granted). It now calls `win.focus()`, waits for the
+active window and `document.hasFocus()`, then polls for the focused field; the focus assertion
+remains. No product behavior changed.
+
+**Gates.** Full gate `20261223T224549Z-full`: lint floor **783**, typecheck, contract, build and
+**2837/2837** tests. Focused data suites **407/407**, `itemPaneTest` **76/76**, and
+translator/connector/fixture suites **136/136**. `test/known-failures.txt` is empty. No release;
+version remains `2026.12.17.SOURCE`.
+
 ## Handoff 2026-12-23 (main-line triage, local-URL fix and translator refresh)
 
 **Upstream triage.** `upstream/main` moved from `f765caea8` to `9007b363d` (12 commits) and is now

@@ -41,14 +41,11 @@ Completed outcomes, kept for context.
 | R44 | Row-shading visual experiment | **Done 2026-12-05.** The list already carries the `_item-tree.scss` `odd`/`even` row stripe. Light and dark captures show it is legible and does not compete with selection; keep it and record the HIG item as resolved |
 | R12 | Test coverage for the changed behaviour | **Done 2026-12-06.** Strict full suite **2799/2799**; `known-failures.txt` is empty; the invalid-DOI test is isolated; the batch-edit entry is retired; `protocolHandlerTest` is 4/4 with failing-before tests for both error paths. No random-order audit; the strict suite is the standing guard |
 | R47 | Agent writes are undoable in one step where the write is transactional ([D80](docs/decisions.md)) | **Done 2026-12-17.** Item/collection creation, item updates, collection membership, Markdown notes and file/URL attachments (including job forms) produce one **Agent changes** undo step; new rows move to trash; `translate.save` is excluded and row-level file limits are documented; focused 88/88, full gate 2825/2825 |
+| R48 | Backport the 11.0 typed Original Date field contract onto the 10.0 engine ([D81](docs/decisions.md)) | **Done 2026-12-23.** Global schema v48; one-time multipart migration with `Zotero.Date.init()` ordering, existing backup/transaction and no DDL; `ItemFields.isDate()` resolves base-mapped `priorityDate`; upstream date search and saved-search text operators; local API exposes v48/header; item-pane date rows/tooltips and the Original Date relative-date exception use the same classifier; connector/translator/LibreOffice wire formats unchanged. Full gate `20261223T224549Z-full` **2837/2837**; focused data 407/407, itemPane 76/76, translator/connector/fixtures 136/136 |
 
 ## Next
 
-R6 is the active outcome; R45 is the next HIG decision.
-
-| ID | Outcome | Why now | Exit criterion |
-|---|---|---|---|
-| R48 | Backport the 11.0 typed Original Date field contract onto the 10.0 engine ([D81](docs/decisions.md)) | The 12.0 triage exposed a typed field the 10.0 engine and its API consumers must agree on; the plan is settled | The schema v48 pin, migration and date-search behavior pass the structural preflight and focused/full gates; `originalDate`/`priorityDate` read, write, search and JSON behavior matches upstream 11.0 without changing connector/translator/LibreOffice wire formats or promising plugin compatibility |
+Nothing queued. R6 is the active outcome; R45 is the next HIG decision.
 
 ## Later
 
